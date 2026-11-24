@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: foret-des-pendus
+type: location
+name: Forêt des Pendus
+parent: val-brumeux
+conditions: [brouillard]
+description: |
+  Des pins noirs, serrés. Des cordes effilochées pendent encore à certaines branches.
+contents:
+  - id: foret-loups
+    type: mob
+    from: meute-de-loups
+    presence: la nuit
+  - id: foret-rencontres
+    type: encounter-table
+    die: d6
+    when: chaque heure de marche
+    entries:
+      - range: 1-2
+        mob: meute-de-loups
+      - range: 3-5
+        text: Rien, sinon le craquement des branches.
+      - range: 6
+        text: Un pendu fraîchement attaché, une lettre dans la poche.

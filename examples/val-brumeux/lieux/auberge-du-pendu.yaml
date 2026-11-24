@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: auberge-du-pendu
+type: location
+name: Auberge du Pendu
+parent: village-de-brume
+access: passages
+where: face au puits
+tags: [auberge]

@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: auberge-cave
+type: location
+name: Cave
+parent: auberge-du-pendu
+conditions: [obscurité]
+description: |
+  Tonneaux, jambons suspendus, et une odeur de terre humide qui ne devrait pas être là.

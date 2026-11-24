@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: village-de-brume
+type: location
+name: Village de Brume
+parent: val-brumeux
+access: open
+tags: [village]
+description: |
+  > [!lire]
+  > Une vingtaine de maisons serrées autour d'un puits. Les volets sont clos, même en plein jour.
+contents:
+  - id: brume-cloches-minuit
+    type: event
+    trigger: Chaque nuit à minuit
+    effect: La cloche de la chapelle sonne treize coups. Personne au village n'en parle.
+    repeat: each

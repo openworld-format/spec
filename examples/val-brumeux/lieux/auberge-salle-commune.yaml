@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: auberge-salle-commune
+type: location
+name: Salle commune
+parent: auberge-du-pendu
+conditions: [enfumé]
+description: |
+  > [!lire]
+  > Un feu crépite dans l'âtre. Une douzaine de clients boivent en silence.
+notes: |
+  Si les personnages parlent de la crypte à voix haute, la salle se vide en deux minutes.
+contents:
+  - id: salle-commune-rumeur
+    type: clue
+    content: Un client ivre jure avoir vu de la lumière sous la chapelle, la nuit.
+    targets: [crypte-oubliee]
+    discovery: { skill: Perspicacité, dc: 12 }
+  - id: salle-commune-bourse
+    type: loot
+    coins: { gp: 12, sp: 30 }
+    container: sous une latte du plancher
+    visibility: hidden
+    discovery: { skill: Perception, dc: 14 }
+  - id: salle-commune-services
+    type: service
+    hours: du lever au coucher du soleil
+    offers:
+      - { name: Repas chaud, price: 3 pa }
+      - { name: Chambre, price: 5 pa }

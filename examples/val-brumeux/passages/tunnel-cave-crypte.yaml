@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: tunnel-cave-crypte
+type: passage
+a: auberge-cave
+b: crypte-oubliee
+nature: tunnel
+description: Un boyau étroit et humide, taillé à la main.
+side_a:
+  direction: n
+  label: derrière les tonneaux du fond
+  description: Le tunnel file tout droit, puis tourne à gauche.
+  visibility: hidden
+  discovery: { skill: Investigation, dc: 15 }
+side_b:
+  direction: e
+  description: Le tunnel tourne à droite, puis file tout droit.
+contents:
+  - id: tunnel-dalle-piegee
+    type: trap
+    trigger: Une dalle descellée au milieu du tunnel
+    detect: { skill: Perception, dc: 14 }
+    disarm: { skill: Outils de voleur, dc: 12 }
+    save: { skill: Dextérité, dc: 13 }
+    effect: Le plafond s'effondre sur trois mètres.
+    ext:
+      dnd5e: { damage: 2d10 contondants }
