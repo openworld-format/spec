@@ -2,6 +2,6 @@
 id: val-brumeux
 type: location
 name: Le Val brumeux
-access: passages
+access: open
 description: |
   Une vallée encaissée où la brume ne se lève jamais tout à fait.

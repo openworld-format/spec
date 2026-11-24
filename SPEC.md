@@ -85,7 +85,7 @@ A location is any place that can be visited: a region, a town, a district, a bui
 
 | Attribute | Value | Meaning |
 | --- | --- | --- |
-| `access` | `open` (default), `passages` | How its child locations are reached. `open`: any child is directly reachable from it (town, district). `passages`: only through declared passages (castle, dungeon). |
+| `access` | `open` (default), `passages` | Whether the location is a place in itself. `open`: a place you can be in that also contains other places (region, town, district); every child is directly reachable from it. `passages`: a shell you can only be inside one of its children, entered through declared passages (building, castle, dungeon). |
 | `conditions` | list of strings | Darkness, fog, magical silence, difficult terrain… |
 | `where` | string | Short hint for finding it inside an `open` parent: "near the square" |
 
