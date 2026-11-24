@@ -233,11 +233,12 @@
       "b": "auberge-salle-commune",
       "nature": "door",
       "side_a": {
-        "direction": "in",
-        "label": "porte sous l'enseigne"
+        "direction": "n",
+        "label": "porte sous l'enseigne, côté nord de la place"
       },
       "side_b": {
-        "direction": "out"
+        "direction": "s",
+        "label": "porte d'entrée"
       }
     },
     {

@@ -125,7 +125,7 @@ The passage's `description` says what the passage is ("a narrow, damp tunnel"). 
 
 | Attribute | Value | Meaning |
 | --- | --- | --- |
-| `direction` | `n`, `ne`, `e`, `se`, `s`, `sw`, `w`, `nw`, `up`, `down`, `in`, `out` | Where it leaves this end's location. Each side has its own. |
+| `direction` | `n`, `ne`, `e`, `se`, `s`, `sw`, `w`, `nw`, `up`, `down`, `in`, `out` | Where it leaves this end's location. Each side has its own. Use a compass direction when the exit is in a wall or edge (a door in the south wall), `up`/`down` for stairs, ladders and trapdoors, and `in`/`out` only when no compass direction applies. |
 | `label` | string | Detail or non-compass wording: "north wall, behind the tapestry", "following the river" |
 | `description` | Markdown | What you see and experience starting from this end |
 | `visibility` | `visible` (default), `hidden` | Hidden from this end only |
