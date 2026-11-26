@@ -8,9 +8,9 @@ The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 
 ## 1. Scope
 
-- **In scope:** locations, passages, contained objects and their text.
+- **In scope:** locations, passages, contained objects and their text, including text floor plans of locations (§5.3).
 - **Out of scope:**
-  - maps and drawing;
+  - map images and vector drawings;
   - **play state** (visited, crossed, found, defeated, looted, current HP…), which each consuming app keeps on its side, keyed by object id;
   - stat blocks and item rules, which are referenced by name only (§3.5).
 
@@ -73,6 +73,7 @@ Every object MAY carry these attributes. `id` and `type` are REQUIRED.
 | `visibility` | §3.4 | Default `visible` |
 | `discovery` | check | How a hidden object is found |
 | `presence` | string | When it is there: "only at night", "after the festival" |
+| `where` | string | Where it is inside its parent: "south alcove", "near the square" |
 | `template` | boolean | This object is a template (§7) |
 | `from` | id | This object is an instance of that template (§7) |
 | `ext` | §3.6 | Game-system data |
@@ -87,7 +88,11 @@ A location is any place that can be visited: a region, a town, a district, a bui
 | --- | --- | --- |
 | `access` | `open` (default), `passages` | Whether the location is a place in itself. `open`: a place you can be in that also contains other places (region, town, district); every child is directly reachable from it. `passages`: a shell you can only be inside one of its children, entered through declared passages (building, castle, dungeon). |
 | `conditions` | list of strings | Darkness, fog, magical silence, difficult terrain… |
-| `where` | string | Short hint for finding it inside an `open` parent: "near the square" |
+| `shape` | string | Text floor plan (§5.3) |
+| `legend` | map of glyph → id | What the non-built-in glyphs of `shape` stand for (§5.3) |
+| `origin` | `{ x, y }` integers ≥ 0 | Where `shape` sits on the parent's grid (§5.3) |
+| `grid` | `{ size, unit }` | Scale of one cell (§5.3). Inherited. |
+| `orientation` | `{ up: n \| e \| s \| w }` | Which compass direction is at the top of the drawings (§5.3). Inherited. |
 
 **Derived, never written:**
 
@@ -101,10 +106,71 @@ A location is any place that can be visited: a region, a town, a district, a bui
 | location | a location, or absent for the root |
 | passage | absent |
 | npc | a location or a passage |
-| mob, loot, clue, trap, fixture, event, encounter-table, service | a location, a passage, an npc, a fixture or a loot |
+| mob, loot, clue, trap, fixture, event, encounter-table, service | a location, a passage, an npc, a fixture, a loot or an event |
 | any template | absent |
 
+**Inside.** Something that sits inside something else is its child: a clue in a chest is nested under the chest (a fixture or a loot), not described by a field. An object whose parent is an **event** appears when the event happens: the creatures it summons, the item it leaves behind.
+
 A world has exactly one root location. Following `parent` from any object MUST reach the root without a cycle (passages and templates excepted).
+
+### 5.3 Shape, scale and orientation
+
+A location MAY carry a **shape**: its floor plan drawn as a grid of characters, one character per cell. Shapes are optional. A location without one works as before, and a world MAY mix both.
+
+```yaml
+id: couloir-des-gardes
+type: location
+grid: { size: 5, unit: ft }
+shape: |
+  ###A###
+  #.....#
+  #.###.####
+  #.# #..t.B
+  #.# ######
+  #C#
+legend:
+  A: porte-armurerie
+  B: porte-cour
+  C: escalier-cave
+  t: dalle-piegee
+```
+
+**Glyphs.**
+
+| Glyph | Meaning |
+| --- | --- |
+| `.` | Floor |
+| `#` | Wall |
+| space | Outside the location |
+| any other character | Defined by `legend` |
+
+- `legend` maps a single character to one id. That id is either a passage with this location as one end, or an object whose `parent` chain reaches this location. A glyph MAY fill several cells (a pit, a trap across a corridor, a wide gate). Several glyphs MUST NOT map to the same id.
+- A legend cell is part of the location. A passage glyph drawn in the wall line is an opening in that wall (a door, an arch, a window). A passage glyph drawn on the floor is an opening in the floor or ceiling (a trapdoor, stairs, a ladder).
+- A cell holds one glyph. When two things share a cell (a trap under a door), draw one and place the other with `where` or in its `description`.
+- Drawing the walls is RECOMMENDED. It makes openings unambiguous, and it avoids lines that start with a space. A YAML block whose first line starts with a space needs an indentation indicator (`|2`).
+
+**Grid rules.**
+
+- Rows are lines, top to bottom. Columns are characters, left to right. Cell `(0, 0)` is the top-left character.
+- Lines MAY differ in length; missing cells are outside. Trailing spaces carry no meaning. Tabs MUST NOT appear.
+- Curves and diagonal walls are drawn as steps.
+
+**Scale.** `grid: { size, unit }` gives the size of one cell, e.g. `{ size: 5, unit: ft }` or `{ size: 1.5, unit: m }`. `size` is a number > 0; `unit` is free text. `grid` MAY be set on `world` and on any location; a location without it takes its nearest ancestor's, then the world's. Consumers MAY use it to show distances and sizes.
+
+**Orientation.** `orientation: { up: <n|e|s|w> }` says which compass direction is at the top of the drawings: the location's `shape`, and the map the author copied it from. The default is `n`. It is set on `world` or a location and inherited the same way as `grid`. Shapes are drawn as printed. A map with north on the left has `orientation: { up: e }`. All directions in the data stay true compass directions. Viewers SHOULD use `orientation` as the starting rotation of their map views.
+
+**Origin.** `origin: { x, y }` places the top-left cell of `shape` on the parent's grid, counted in cells:
+- The parent's grid is the parent's own `shape` grid if it has one, or an unbounded grid of the same scale otherwise.
+- A location with `origin` MUST have the same `grid` and `orientation` as its parent.
+- With origins, consumers can assemble the plan of a whole level from its rooms. Siblings' shapes MAY overlap only on wall and passage cells, so two rooms can share a wall.
+
+**Derived from shapes, never written:**
+
+- **Direction of a side** (§6). When the side's location has a shape and the passage is in its legend, the direction comes from the passage's cells. A cell's outward directions are its orthogonal neighbours that are outside: a space, or beyond the drawn grid.
+  - Exactly one outward direction: that is the side's direction, turned into a true compass direction through `orientation`.
+  - None (a cell on the floor, such as a trapdoor) or more than one (a corner): no direction can be derived, and the side MUST state `direction`.
+  - A passage drawn with several cells takes the outward direction they share.
+- **Geometry of a passage.** When both ends' cells sit on one assembled grid, consumers can draw the passage between them. If the two cells are the same cell, the passage is an opening in a shared wall and has no length. The route of a longer passage stays in its `description`. A hallway whose shape matters is a location with its own `shape`, not a passage.
 
 ## 6. Passages
 
@@ -117,19 +183,30 @@ A passage connects two locations, `a` and `b`, at any level, and is described on
 | `flow` | `both` (default), `a-to-b`, `b-to-a` | One-way for a drop or a slide |
 | `closure` | `open` (default), `closed`, `locked`, `barred` | Initial state |
 | `lock` | check | How to open it when locked |
+| `key` | list of ids | What opens the lock: usually loot holding the key |
 | `side_a`, `side_b` | side | How the passage looks from each end |
 
 The passage's `description` says what the passage is ("a narrow, damp tunnel"). A side's `description` says how it goes from that end.
+
+**More than two ends.** A passage always has two ends. Something that links three or more places (a dumbwaiter shaft serving three floors, a crossroads, a lift) is a small location with one passage to each place.
 
 **Side attributes:**
 
 | Attribute | Value | Meaning |
 | --- | --- | --- |
-| `direction` | `n`, `ne`, `e`, `se`, `s`, `sw`, `w`, `nw`, `up`, `down`, `in`, `out` | Where it leaves this end's location. Each side has its own. Use a compass direction when the exit is in a wall or edge (a door in the south wall), `up`/`down` for stairs, ladders and trapdoors, and `in`/`out` only when no compass direction applies. |
+| `direction` | `n`, `ne`, `e`, `se`, `s`, `sw`, `w`, `nw`, `up`, `down`, `in`, `out` | Where it leaves this end's location. Each side has its own. Use a compass direction when the exit is in a wall or edge (a door in the south wall), `up`/`down` for stairs, ladders and trapdoors, and `in`/`out` only when no compass direction applies. Optional when it can be derived from the location's `shape` (see below). |
 | `label` | string | Detail or non-compass wording: "north wall, behind the tapestry", "following the river" |
 | `description` | Markdown | What you see and experience starting from this end |
 | `visibility` | `visible` (default), `hidden` | Hidden from this end only |
 | `discovery` | check | How it is found from this end |
+| `revealed_by` | `other-side` or an event id | What reveals a hidden side: opening it from the other end, or an event |
+
+A hidden side with `revealed_by` and no `discovery` cannot be found by searching from that end: the trapdoor that only shows once opened from below.
+
+**When `direction` is required.** It MAY be omitted on a side whose location has a `shape` with the passage in its `legend`, when a direction can be derived from the passage's cells (§5.3). A compass direction written anyway MUST match the derived one; `up` and `down` MAY always be written and take precedence (a door in the west wall that opens onto stairs going down). `direction` stays REQUIRED:
+- for `up` and `down`, which a flat grid cannot show; the cell still shows where the stairs or trapdoor are;
+- when the side's location has no `shape`, or the passage is not in its legend;
+- when the passage's cell has no single outward direction (a floor cell, a corner).
 
 Traps, guards or clues on a passage are contained objects whose `parent` is the passage.
 
@@ -170,7 +247,7 @@ A **creature entry** is `{ name, count?, catalog?, ext? }`, where `count` is an 
 | `coins` | `{ pp?, gp?, ep?, sp?, cp? }` integers ≥ 0 | |
 | `container` | string | Chest, corpse, under the floorboards |
 
-An **item entry** is `{ name, quantity?, catalog?, rarity?, value?, ext? }`. `quantity` defaults to 1. `rarity` is one of `common`, `uncommon`, `rare`, `very-rare`, `legendary`, `artifact`. `value` is free text ("50 gp").
+An **item entry** is `{ name, quantity?, catalog?, rarity?, value?, notes?, ext? }`; `notes` is Markdown for the DM. `quantity` defaults to 1. `rarity` is one of `common`, `uncommon`, `rare`, `very-rare`, `legendary`, `artifact`. `value` is free text ("50 gp").
 
 ### 8.3 clue
 
@@ -225,9 +302,10 @@ Fixtures are often the parent of clues, traps and loot.
 
 | Attribute | Value | Meaning |
 | --- | --- | --- |
-| `die` | `d<N>`, e.g. `d12` | REQUIRED |
-| `when` | string | When to roll: "each hour of travel", "at night" |
-| `entries` | list of `{ range, text?, mob? }` | REQUIRED. `range` is an integer or `"<from>-<to>"`; `mob` is the id of a mob, usually a template. |
+| `mode` | `roll` (default), `sequence` | `roll`: roll the die. `sequence`: the entries happen in order, one each time, with no die. |
+| `die` | `d<N>`, e.g. `d12` | REQUIRED when `mode` is `roll` |
+| `when` | string | When to roll, or when the next entry happens: "each hour of travel", "each attempt to rest" |
+| `entries` | list of `{ range?, text?, mob? }` | REQUIRED. `range` is an integer or `"<from>-<to>"`, REQUIRED when `mode` is `roll`; `mob` is the id of a mob, usually a template. |
 
 ### 8.9 service
 
@@ -251,7 +329,8 @@ The same model has two forms. Both are UTF-8.
 {
   "format": "dungeon-maker",
   "version": "0.1",
-  "world": { "title": "…", "system": "dnd5e", "description": "…" },
+  "world": { "title": "…", "system": "dnd5e", "description": "…",
+             "grid": { "size": 5, "unit": "ft" }, "orientation": { "up": "n" } },
   "objects": [ { "id": "…", "type": "location", … }, … ]
 }
 ```
@@ -275,16 +354,22 @@ The JSON Schemas check the shape of each object. These rules need the whole worl
 
 **Errors:**
 1. Ids are unique.
-2. Every referenced id exists: `parent`, `a`, `b`, `targets`, `from`, encounter `mob`.
+2. Every referenced id exists: `parent`, `a`, `b`, `targets`, `from`, encounter `mob`, `key`, and `revealed_by` (which is `other-side` or an event).
 3. Exactly one location has no parent (the root); templates excepted.
 4. Parents follow §5.2, and no `parent` chain loops.
 5. Passage ends are locations, and `a` ≠ `b`.
 6. `from` points to a template of the same type; templates have no `parent` and no `from`.
+7. Every glyph in a `shape` is `.`, `#`, a space, or a key of `legend`. Every `legend` key is one character, not `.`, `#` or a space, and appears in `shape`. No two keys map to the same id.
+8. Every `legend` id is a passage with this location as one end, or an object whose `parent` chain reaches this location.
+9. A side's `direction` is present when §6 requires it. A compass `direction` that can also be derived from a shape agrees with it.
+10. A location with `origin` has the same `grid` and `orientation` as its parent. Siblings' shapes overlap only on wall and passage cells.
+11. An `encounter-table` in `roll` mode has a `die` and a `range` on every entry.
 
 **Warnings:**
 1. A location that no passage reaches when its parent has `access: passages`.
 2. A clue target with fewer than three clues pointing to it (the Three Clue Rule), for targets the author marks as important (tag `key`).
 3. A creature, NPC or item name the consumer's catalog cannot resolve (checked by consumers).
+4. A location with a `shape` that leaves one of its passages out of `legend`.
 
 ## 11. Open questions
 
