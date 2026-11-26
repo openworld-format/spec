@@ -122,12 +122,10 @@ id: couloir-des-gardes
 type: location
 grid: { size: 5, unit: ft }
 shape: |
-  ###A###
-  #.....#
-  #.###.####
-  #.# #..t.B
-  #.# ######
-  #C#
+  .A...
+  ..t.B
+  .....
+  .C...
 legend:
   A: porte-armurerie
   B: porte-cour
@@ -135,19 +133,21 @@ legend:
   t: dalle-piegee
 ```
 
+**Walls are borders, not cells.** A shape holds only the location's own cells. A wall runs along every edge between one of its cells and a cell that is not part of it. Two rooms side by side touch directly: the wall between them has no thickness on the grid.
+
 **Glyphs.**
 
 | Glyph | Meaning |
 | --- | --- |
 | `.` | Floor |
-| `#` | Wall |
-| space | Outside the location |
-| any other character | Defined by `legend` |
+| `#` | Solid: a pillar, a thick wall, a block of rock, when its size matters. Not floor. |
+| space | Not part of the location |
+| any other character | Defined by `legend`; the cell is floor |
 
 - `legend` maps a single character to one id. That id is either a passage with this location as one end, or an object whose `parent` chain reaches this location. A glyph MAY fill several cells (a pit, a trap across a corridor, a wide gate). Several glyphs MUST NOT map to the same id.
-- A legend cell is part of the location. A passage glyph drawn in the wall line is an opening in that wall (a door, an arch, a window). A passage glyph drawn on the floor is an opening in the floor or ceiling (a trapdoor, stairs, a ladder).
+- A passage glyph on a cell at the edge of the location is a **door**: the opening is in the wall on that cell's outer edge (§ below for which edge). A passage glyph on a cell with no outer edge is an opening in the floor or ceiling: a trapdoor, stairs, a ladder.
 - A cell holds one glyph. When two things share a cell (a trap under a door), draw one and place the other with `where` or in its `description`.
-- Drawing the walls is RECOMMENDED. It makes openings unambiguous, and it avoids lines that start with a space. A YAML block whose first line starts with a space needs an indentation indicator (`|2`).
+- A YAML block whose first line starts with a space needs an indentation indicator (`|2`).
 
 **Grid rules.**
 
@@ -162,15 +162,17 @@ legend:
 **Origin.** `origin: { x, y }` places the top-left cell of `shape` on the parent's grid, counted in cells:
 - The parent's grid is the parent's own `shape` grid if it has one, or an unbounded grid of the same scale otherwise.
 - A location with `origin` MUST have the same `grid` and `orientation` as its parent.
-- With origins, consumers can assemble the plan of a whole level from its rooms. Siblings' shapes MAY overlap only on wall and passage cells, so two rooms can share a wall.
+- With origins, consumers can assemble the plan of a whole level from its rooms. Siblings' shapes MUST NOT overlap.
 
 **Derived from shapes, never written:**
 
-- **Direction of a side** (§6). When the side's location has a shape and the passage is in its legend, the direction comes from the passage's cells. A cell's outward directions are its orthogonal neighbours that are outside: a space, or beyond the drawn grid.
-  - Exactly one outward direction: that is the side's direction, turned into a true compass direction through `orientation`.
-  - None (a cell on the floor, such as a trapdoor) or more than one (a corner): no direction can be derived, and the side MUST state `direction`.
-  - A passage drawn with several cells takes the outward direction they share.
-- **Geometry of a passage.** When both ends' cells sit on one assembled grid, consumers can draw the passage between them. If the two cells are the same cell, the passage is an opening in a shared wall and has no length. The route of a longer passage stays in its `description`. A hallway whose shape matters is a location with its own `shape`, not a passage.
+- **Direction of a side** (§6). When the side's location has a shape and the passage is in its legend, the direction comes from the passage's cells. A cell's **outer edges** are those whose neighbour is not part of the location: a space, a `#`, or beyond the drawn grid.
+  - Exactly one outer edge: that is the side's direction, turned into a true compass direction through `orientation`.
+  - Several (a cell in a corner, the end of a corridor): when both ends of the passage are placed on one grid (`origin`), the edge facing the other end's cell for the same passage is the door. Otherwise no direction can be derived.
+  - None (a cell on the floor, such as a trapdoor): no direction can be derived.
+  - When none can be derived, the side MUST state `direction`.
+  - A passage drawn with several cells takes the edge they share.
+- **Geometry of a passage.** When both ends' cells sit on one assembled grid and face each other across an edge, the passage is a door in that wall and has no length. Otherwise consumers can draw it between its cells; the route of a longer passage stays in its `description`. A hallway whose shape matters is a location with its own `shape`, not a passage.
 
 ## 6. Passages
 
@@ -206,7 +208,7 @@ A hidden side with `revealed_by` and no `discovery` cannot be found by searching
 **When `direction` is required.** It MAY be omitted on a side whose location has a `shape` with the passage in its `legend`, when a direction can be derived from the passage's cells (§5.3). A compass direction written anyway MUST match the derived one; `up` and `down` MAY always be written and take precedence (a door in the west wall that opens onto stairs going down). `direction` stays REQUIRED:
 - for `up` and `down`, which a flat grid cannot show; the cell still shows where the stairs or trapdoor are;
 - when the side's location has no `shape`, or the passage is not in its legend;
-- when the passage's cell has no single outward direction (a floor cell, a corner).
+- when the passage's cell gives no single edge (a floor cell, or a corner whose other end is not placed on the same grid).
 
 Traps, guards or clues on a passage are contained objects whose `parent` is the passage.
 
@@ -362,7 +364,7 @@ The JSON Schemas check the shape of each object. These rules need the whole worl
 7. Every glyph in a `shape` is `.`, `#`, a space, or a key of `legend`. Every `legend` key is one character, not `.`, `#` or a space, and appears in `shape`. No two keys map to the same id.
 8. Every `legend` id is a passage with this location as one end, or an object whose `parent` chain reaches this location.
 9. A side's `direction` is present when §6 requires it. A compass `direction` that can also be derived from a shape agrees with it.
-10. A location with `origin` has the same `grid` and `orientation` as its parent. Siblings' shapes overlap only on wall and passage cells.
+10. A location with `origin` has the same `grid` and `orientation` as its parent. Siblings' shapes do not overlap.
 11. An `encounter-table` in `roll` mode has a `die` and a `range` on every entry.
 
 **Warnings:**
