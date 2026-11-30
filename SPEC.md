@@ -142,9 +142,10 @@ legend:
 | `.` | Floor |
 | `#` | Solid: a pillar, a thick wall, a block of rock, when its size matters. Not floor. |
 | space | Not part of the location |
+| `>` | Only as the first character of a row: the row is shifted half a cell right (hex grids, below). Not a cell. |
 | any other character | Defined by `legend`; the cell is floor |
 
-- `legend` maps a single character to one id. That id is either a passage with this location as one end, or an object whose `parent` chain reaches this location. A glyph MAY fill several cells (a pit, a trap across a corridor, a wide gate). Several glyphs MUST NOT map to the same id.
+- `legend` maps a single character other than `.`, `#`, `>` and space to one id. That id is either a passage with this location as one end, or an object whose `parent` chain reaches this location. A glyph MAY fill several cells (a pit, a trap across a corridor, a wide gate). Several glyphs MUST NOT map to the same id.
 - A passage glyph on a cell at the edge of the location is a **door**: the opening is in the wall on that cell's outer edge (§ below for which edge). A passage glyph on a cell with no outer edge is an opening in the floor or ceiling: a trapdoor, stairs, a ladder.
 - A cell holds one glyph. When two things share a cell (a trap under a door), draw one and place the other with `where` or in its `description`.
 - A YAML block whose first line starts with a space needs an indentation indicator (`|2`).
@@ -154,6 +155,26 @@ legend:
 - Rows are lines, top to bottom. Columns are characters, left to right. Cell `(0, 0)` is the top-left character.
 - Lines MAY differ in length; missing cells are outside. Trailing spaces carry no meaning. Tabs MUST NOT appear.
 - Curves and diagonal walls are drawn as steps.
+
+**Hex grids.** A shape whose rows start with `>` on every other row is drawn on hexagons, pointy side up. A row starting with `>` is shifted half a hex to the right; the `>` itself is not a cell. One such row makes the whole shape hex; the rest of this section applies unchanged.
+
+```yaml
+id: foret-des-pendus
+type: location
+grid: { size: 1, unit: mi }
+shape: |
+  ......
+  >........l
+  ........r
+  >..p......
+```
+
+- Shifted and plain rows MUST alternate, starting from the first row that holds a cell.
+- A hex has six neighbours: left, right, and two above and two below. A hex's outer edges are counted the same way as a square's, over its six sides.
+- A derived direction is the side's screen direction turned through `orientation`, then the nearest of the eight compass points: with `up: n`, the upper-right side is `ne`, the right side `e`.
+- `grid.size` is the distance between two opposite flat sides of a hex.
+- A flat-top hex map is copied turned a quarter turn, so its points are at the top and bottom, and `orientation` says which way is up.
+- On a parent's grid the odd rows (1, 3, …) are the shifted ones: a placed hex shape's `origin.y` MUST put its shifted rows on odd rows. All shapes placed under one parent, and the parent's own shape, MUST use the same kind of grid.
 
 **Scale.** `grid: { size, unit }` gives the size of one cell, e.g. `{ size: 5, unit: ft }` or `{ size: 1.5, unit: m }`. `size` is a number > 0; `unit` is free text. `grid` MAY be set on `world` and on any location; a location without it takes its nearest ancestor's, then the world's. Consumers MAY use it to show distances and sizes.
 
@@ -181,7 +202,7 @@ A passage connects two locations, `a` and `b`, at any level, and is described on
 | Attribute | Value | Meaning |
 | --- | --- | --- |
 | `a`, `b` | location ids | The two ends. REQUIRED. MUST differ. |
-| `nature` | string | What it is. Suggested: `door`, `gate`, `stairs`, `ladder`, `trapdoor`, `tunnel`, `corridor`, `street`, `road`, `path`, `bridge`, `window`, `portal` |
+| `nature` | string | What it is. Suggested: `door`, `gate`, `stairs`, `ladder`, `trapdoor`, `dumbwaiter`, `lift`, `shaft`, `tunnel`, `corridor`, `street`, `road`, `path`, `bridge`, `window`, `portal`. Viewers MAY pick an icon from it (stairs, ladder, lift, trapdoor for `up`/`down`). |
 | `flow` | `both` (default), `a-to-b`, `b-to-a` | One-way for a drop or a slide |
 | `closure` | `open` (default), `closed`, `locked`, `barred` | Initial state |
 | `lock` | check | How to open it when locked |
@@ -190,7 +211,7 @@ A passage connects two locations, `a` and `b`, at any level, and is described on
 
 The passage's `description` says what the passage is ("a narrow, damp tunnel"). A side's `description` says how it goes from that end.
 
-**More than two ends.** A passage always has two ends. Something that links three or more places (a dumbwaiter shaft serving three floors, a crossroads, a lift) is a small location with one passage to each place.
+**More than two ends.** A passage always has two ends. Something that links three or more places (a crossroads, a hall of doors) is a small location with one passage to each place. When the places are stacked one above the other (a dumbwaiter serving three floors, a lift, a well), use one small location per stop: a passage from each place to its stop, and `up`/`down` passages from stop to stop. A single location for the whole shaft cannot say at which stop you are, so its exits would point the wrong way.
 
 **Side attributes:**
 
@@ -361,11 +382,12 @@ The JSON Schemas check the shape of each object. These rules need the whole worl
 4. Parents follow §5.2, and no `parent` chain loops.
 5. Passage ends are locations, and `a` ≠ `b`.
 6. `from` points to a template of the same type; templates have no `parent` and no `from`.
-7. Every glyph in a `shape` is `.`, `#`, a space, or a key of `legend`. Every `legend` key is one character, not `.`, `#` or a space, and appears in `shape`. No two keys map to the same id.
+7. Every glyph in a `shape` is `.`, `#`, a space, or a key of `legend`; `>` appears only at the start of a row. Every `legend` key is one character, not `.`, `#`, `>` or a space, and appears in `shape`. No two keys map to the same id.
 8. Every `legend` id is a passage with this location as one end, or an object whose `parent` chain reaches this location.
 9. A side's `direction` is present when §6 requires it. A compass `direction` that can also be derived from a shape agrees with it.
 10. A location with `origin` has the same `grid` and `orientation` as its parent. Siblings' shapes do not overlap.
 11. An `encounter-table` in `roll` mode has a `die` and a `range` on every entry.
+12. In a hex shape, shifted and plain rows alternate. A placed hex shape puts its shifted rows on odd rows of its parent's grid, and the shapes placed under one parent use one kind of grid.
 
 **Warnings:**
 1. A location that no passage reaches when its parent has `access: passages`.

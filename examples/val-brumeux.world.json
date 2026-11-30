@@ -156,7 +156,25 @@
       "conditions": [
         "brouillard"
       ],
+      "grid": {
+        "size": 1,
+        "unit": "mi"
+      },
+      "shape": "......\n>........l\n........r\n>..p......\n.......\n> .....\n",
+      "legend": {
+        "r": "route-foret",
+        "l": "foret-loups",
+        "p": "arbre-aux-pendus"
+      },
       "description": "Des pins noirs, serrés. Des cordes effilochées pendent encore à certaines branches.\n"
+    },
+    {
+      "id": "arbre-aux-pendus",
+      "type": "fixture",
+      "name": "L'arbre aux pendus",
+      "description": "Un chêne mort au milieu des pins, couvert de nœuds coulants. Les corbeaux ne s'y posent jamais.\n",
+      "interactions": "Fouiller les cordes (Investigation DD 12) révèle des initiales gravées dans l'écorce.",
+      "parent": "foret-des-pendus"
     },
     {
       "id": "foret-loups",
@@ -252,7 +270,6 @@
         "label": "route de l'ouest"
       },
       "side_b": {
-        "direction": "e",
         "label": "vers le village"
       }
     },

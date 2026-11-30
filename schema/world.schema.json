@@ -155,7 +155,7 @@
         },
         "legend": {
           "type": "object",
-          "propertyNames": { "pattern": "^[^.# \\t\\r\\n]$" },
+          "propertyNames": { "pattern": "^[^.#> \\t\\r\\n]$" },
           "additionalProperties": { "$ref": "#/$defs/id" }
         },
         "origin": {
