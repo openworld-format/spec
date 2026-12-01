@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: western-lands
+type: location
+name: The Western Lands
+grid:
+  size: 24
+  unit: mi
+description: The remnants of a once-great empire across the Eastern Ocean, a pair of important free cities, and quite a lot of wilderness territory.
+notes: |-
+  **Religion in the Western Lands**
+
+  - **Druids** worship the spirits of Nature, each of which grants only one or two spells or effects; a Druid calls upon many. Mostly followed by "savage" or "tribal" cultures. In game terms Druids are Clerics who may use any one-handed melee weapon, slings and shortbows, but no metal armour; they use wooden "focuses" instead of holy symbols.
+  - **The Hundred Gods**: before the Urdish colonists came, the civilized peoples worshipped several pantheons; faced with discrimination they joined together, and their combined gods became the Hundred. Their domains overlap; there is a god for every conviction. Their priests are normal Clerics and carry a silver disc engraved with the runes of at least twelve gods.
+  - **The Church of Tah** (the Bethite Church) came with the Urdish colonists. When the Empire fell, High Priest Zamos of Beth declared himself Patriarch. The Bethite Church claims orderly and virtuous beliefs, but many of its priests take bribes, break their vows and adorn themselves with gold; perhaps one in ten is corrupt, but those tend to be in the hierarchy. Its holy symbol is a circle bisected by a vertical bar that extends below as a handle, always of gold. It never accepts women as priests.
+  - **The Church of Tah, Reformed** arose in the other former colonies against Bethite corruption. Its priests are sworn to celibacy and poverty, wear plain robes, rope belts and sandals, and carry the same symbol carved in wood. Reformers accept women as priests.
+  - **Evil Clerics** exist among Druids and the Hundred, always within their faith's rituals. Tahists believe in Shaitah (or Mephistus), a fallen servant of Tah; heretics worship Shaitah as a god coequal with Tah. Allowing evil Clerics as player characters is not recommended.

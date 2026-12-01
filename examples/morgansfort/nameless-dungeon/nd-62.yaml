@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-62
+type: location
+name: 62. Giant Fly Lair
+parent: nd-level-2
+description: The floor is covered with the remains of a giant black widow spider and two rock baboons, infested with huge maggots. A powerful stench fills the room.
+notes: |-
+  *Layout:* 30'×20', an open hallway east 20' to a door to the hallway in the centre of the east wall, an open hallway west 20' to a door to room 61 in the centre of the west wall.
+
+  All characters must save vs. Poison or fight at -2 for the smell.
+contents:
+  - id: nd-flies-62
+    type: mob
+    name: Giant flies
+    creatures:
+      - name: Giant Fly
+        count: 7
+        catalog: bfrpg-4e:giant-fly
+    ext:
+      bfrpg:
+        stats: "AC 14, HD 2, #At 1 bite, Dam 1d8, Mv 30' Fly 60', Sv F2, ML 8, XP 75 each"
+        hp:
+          - 4
+          - 9
+          - 7
+          - 9
+          - 6
+          - 8
+          - 11

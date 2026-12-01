@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-69-a
+type: passage
+a: nd-69
+b: nd-69a
+nature: door
+side_a:
+  direction: w
+  visibility: hidden
+  discovery: searching for secret doors
+side_b:
+  direction: e
+  visibility: hidden
+  discovery: searching for secret doors

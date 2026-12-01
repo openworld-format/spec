@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: mf-gambling-stairs
+type: passage
+name: Staircase to the basement
+a: mf-gambling-house
+b: mf-gambling-hall
+nature: stairs
+side_a:
+  direction: down
+  visibility: hidden
+  discovery: invitation, or a careful search
+  label: behind a concealed door
+side_b:
+  direction: up

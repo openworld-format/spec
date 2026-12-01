@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-hall-down
+type: passage
+name: Stairs down to level 2
+a: oif-west-hall
+b: oif-stairs-hall
+nature: stairs
+side_a:
+  direction: down
+side_b:
+  direction: up

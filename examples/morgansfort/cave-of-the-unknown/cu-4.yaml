@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: cu-4
+type: location
+name: 4. Orc Chieftain's Chamber
+parent: cave-of-the-unknown
+description: |-
+  > [!read]
+  > This is evidently the bed chamber of the ogre. A rude pile of furs, skins, and various dirty pillows against the south wall makes up his bed. In the northwest corner of the room is a pile of chests, bolts of cloth and bags that appear to be full of coins.
+notes: If not met elsewhere, Onyg and Badushna are here.
+contents:
+  - id: onyg
+    type: npc
+    name: Onyg the Ogre
+    role: orc chieftain
+    attitude: hostile
+    notes: Overheard Zelinth's threats while held motionless by his spell.
+    ext:
+      bfrpg:
+        stats: "AC 15, HD 4+1, #At 1 huge club, Dam 2d6, Mv 30', Sv F4, ML 10, XP 240; HP 25"
+  - id: badushna
+    type: npc
+    name: Badushna the Orc Queen
+    role: Onyg's consort and the brains of the tribe
+    attitude: hostile
+    goals: To keep her tribe rich and alive under Zelinth's threat.
+    personality: Proud of her beauty; smart, for an orc.
+    ext:
+      bfrpg:
+        stats: "AC 11, HD 1, #At 1 shortsword, Dam 1d6, Mv 40', Sv F1, ML 8, XP 25; HP 6"
+    contents:
+      - id: cu-badushna-door
+        type: clue
+        name: What Badushna saw
+        content: Badushna saw the necromancer leave through a secret door in the grand entry room, and knows where it is; she knows nothing of what lies beyond.
+        targets:
+          - cu-5
+        leads_to:
+          - n-cu-halls
+  - id: cu-tribe-treasure
+    type: loot
+    items:
+      - name: Chalcedony
+        value: 100 gp
+      - name: Cursed Scroll
+        notes: The orcs, who can't read, never tried it.
+    coins:
+      cp: 2661
+      gp: 1691
+    container: a pair of large sacks
+    contents:
+      - id: cu-fire-scroll
+        type: trap
+        name: The cursed scroll
+        trigger: unrolling and viewing it, even without reading
+        save: Spells, to avoid catching fire
+        effect: The scroll catches fire, burning its holder for 1d8. On a failed save the character burns for a round, another 1d8, and every item they carry that a normal fire could harm (paper, leather, any oil carried, which adds to the damage) must save vs. Death Ray, using the character's own value, or be destroyed. Wooden items are unlikely to ignite from brief exposure; metal is unaffected.

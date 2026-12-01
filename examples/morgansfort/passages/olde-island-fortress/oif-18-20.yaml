@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-18-20
+type: passage
+a: oif-observation-room
+b: oif-outer-hallway
+nature: door
+description: "A strong, unlocked wooden door. It hangs partway open and will not close properly: the wood is warped and the hinges rusted."
+side_a:
+  direction: n
+side_b:
+  direction: s

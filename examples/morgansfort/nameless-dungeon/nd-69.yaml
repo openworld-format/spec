@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-69
+type: location
+name: 69. Hallway
+parent: nd-level-3
+notes: "*Layout:* a hallway at the bottom of the stairs, secret doors east and west to areas 69A and 69B, double doors at the end into room 70."

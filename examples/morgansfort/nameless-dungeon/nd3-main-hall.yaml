@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd3-main-hall
+type: location
+name: Crossing hallways
+parent: nd-level-3
+description: "The main corridors of the level: from the stairs east past the ape lair to the pillared room, and south to the evil temple and the false temple."

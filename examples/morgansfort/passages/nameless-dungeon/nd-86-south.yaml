@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-86-south
+type: passage
+name: Double doors
+a: nd-86
+b: nd3-north-hall
+nature: door
+side_a:
+  direction: s
+side_b:
+  direction: n

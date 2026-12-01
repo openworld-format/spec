@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd1-central-corridor
+type: location
+name: Central corridor
+parent: nd-level-1
+description: A north-south corridor west of the entrance, from room 17 down to the giant rat lair.

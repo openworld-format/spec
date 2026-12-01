@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-1-12
+type: passage
+a: oif-entrance
+b: oif-meeting-room
+nature: door
+description: A short corridor; the meeting room's west door, with the pit trap just inside.
+side_a:
+  direction: e
+side_b:
+  direction: w

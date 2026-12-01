@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: cu-west-hall
+type: location
+name: West hallway
+parent: cave-of-the-unknown
+description: A hallway south from the common room past three laboratories.

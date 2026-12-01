@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: novatia
+type: location
+name: City of Novatia
+parent: empire-of-urd
+description: The capital of the Empire of Urd and the largest city in the Western Lands. An outer wall, and an inner walled quarter where only the Emperor, the nobility and their servants live. The city has grown beyond its outer wall, where squatters run all manner of unlicensed businesses.

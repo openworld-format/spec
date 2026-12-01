@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-trader
+type: location
+name: 5. Trader
+parent: morgansfort
+origin:
+  x: 15
+  y: 10
+shape: |
+  ..
+  .a
+  ..
+  ..
+legend:
+  a: mf-trader-door
+description: The local merchant deals in all sorts of dry goods.
+contents:
+  - id: jeroh-lotherra
+    type: npc
+    name: Jeroh Lotherra
+    role: merchant
+    goals: Buys any serviceable item he is sure is not stolen (dungeon finds are not legally stolen), at 4 sp per gp of value. He won't buy jewellery or other high-value items, but accepts them at 6 sp per gp in payment for his goods.
+  - id: trader-goods
+    type: service
+    name: Dry goods
+    offers:
+      - name: Anything on the standard equipment list except weapons, armour and livestock
+        price: the usual price

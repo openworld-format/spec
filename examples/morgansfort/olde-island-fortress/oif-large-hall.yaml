@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-large-hall
+type: location
+name: 21. Large Hall
+parent: oif-level-2
+description: |-
+  > [!read]
+  > Four braziers are arranged along each side (north and south) of this room, spaced about every 20 feet. The air is foul and smells like an animal cage. The overpowering scent of musk and feces assaults your senses. The soot-coated walls contain the remnants of faded tapestries. The flagstone floor is littered with animal waste and gnawed bones. A long, battered wooden table and overturned benches and chairs occupy the center of the room. At one end of the hall is a large unlit fireplace with an elaborate stone mantle; weird glyphs are carved across the front of it. Several statues of lizard-like men adorn the room, giving it a strange, unreal feeling. Stout wooden doors are set in the west and east walls.
+  >
+  > With a loud screech, several large, man-shaped figures lurch from the shadows and advance menacingly towards you, murder gleaming in their eyes!
+notes: The attackers are carnivorous apes. The braziers are unlit but hold charcoal; a flask of lamp oil lights each group of 2d4 of them. That can't be done during a melee.
+contents:
+  - id: oif-apes
+    type: mob
+    name: Carnivorous apes
+    creatures:
+      - name: Carnivorous Ape
+        count: 3
+        catalog: bfrpg-4e:carnivorous-ape
+    ext:
+      bfrpg:
+        stats: "AC 14, HD 4, #At 2 claws, Dam 1d4 claw, Mv 40', Sv F4, ML 7, XP 240 each"
+        hp:
+          - 11
+          - 13
+          - 12

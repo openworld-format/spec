@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-18-out
+type: passage
+name: Staircase to the wolves' cave
+a: oif-observation-room
+b: ruined-bridge
+nature: stairs
+description: It ascends to a shallow cave not far from the ruined bridge.
+side_a:
+  direction: up
+side_b:
+  direction: in
+  visibility: hidden
+  discovery: tracking the wolves from outside
+  label: a cave mouth covered in undergrowth
+  revealed_by: other-side

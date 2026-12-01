@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-55
+type: location
+name: 55. Empty
+parent: nd-level-2
+notes: |-
+  *Layout:* 20'×20', door west in the southwest corner to room 54.
+
+  Empty. Roll an encounter check when it is entered.

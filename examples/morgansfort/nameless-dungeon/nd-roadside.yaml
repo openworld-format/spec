@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-roadside
+type: location
+name: Roadside camp on the Old Road
+parent: morgansfort-barony
+description: A wooded stretch beside the Old Road, a good place to make camp for the night.
+notes: |-
+  You'll have to find a reason for the party to travel north: a town a few days up the road, where they mean to buy something or sell gems found in the Olde Island Fortress. They shouldn't be in too much of a hurry.
+
+  The action begins when the party makes camp here. On the first watch, goblins attack: 1½ to 2 times as many goblins as party members (fewer if the party is low level), trying for surprise. The goblins flee before it is too late (roll morale but ignore the result). If the characters give chase, after two or three rounds of pursuit the lead character (unless very light) falls as the ground gives way: go to area 1. If they don't give chase, another force 50% larger attacks on the last watch, again fails morale and flees, and the same should happen.
+where: about a day's march north of Morgansfort, in a wooded area beside the road
+contents:
+  - id: nd-camp-attack
+    type: event
+    name: Goblin attack on the camp
+    trigger: the first watch of the night (and the last watch, if the party did not give chase)
+    effect: Goblins attack with surprise, then flee. If chased, the lead character falls through the ground into the dungeon.
+  - id: nd-goblin-ambush
+    type: event
+    name: The goblin ambush
+    trigger: the party leaves the dungeon after turn 18
+    effect: The remaining goblin warriors, the remaining archers and a captain have surrounded the clearing and attack with surprise. The archers shoot; the warriors attack only when the characters try to melee the archers; the captain gives orders and avoids combat.

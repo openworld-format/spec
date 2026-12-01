@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-78
+type: location
+name: 78. Tarantula Lair
+parent: nd-level-3
+notes: |-
+  *Layout:* 20'×20', door east in the southeast corner to the hallway, secret door south in the southwest corner to a 10'×10' hallway to an obvious secret door to room 77.
+
+  The spider likes shiny pebbles and has collected about a hundred.
+contents:
+  - id: nd-tarantula-78
+    type: mob
+    name: Giant tarantula
+    creatures:
+      - name: Giant Tarantula
+        catalog: bfrpg-4e:giant-tarantula
+    ext:
+      bfrpg:
+        stats: "AC 15, HD 4*, #At 1 bite, Dam 1d8 + poison, Mv 50', Sv F4, ML 8, XP 280"
+        hp:
+          - 18
+  - id: nd-78-pebbles
+    type: loot
+    items:
+      - name: Aquamarine
+        value: 750 gp
+      - name: Citrine
+        value: 75 gp
+      - name: Jet
+        value: 100 gp
+      - name: Star rose quartz
+        value: 50 gp
+    container: a pile of about a hundred shiny pebbles

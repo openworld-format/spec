@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-86
+type: location
+name: 86. The Sealed Door
+parent: nd-level-3
+description: |-
+  > [!read]
+  > This room appears to be empty. There is a door in the west wall, made of some gray metal. It has huge armored hinges, but instead of a knob or handle the door appears to be closed by a circular seal, marked with the signs of the Zodiac.
+notes: "*Layout:* 20'×20', double doors south in the southeast corner to the hallway, door west in the southwest corner to room 87."
+contents:
+  - id: nd-86-seal
+    type: fixture
+    name: The Zodiac seal
+    interactions: "Touched, the seal glows; untouched for a full round, the glow fades. To open the door, the out-of-order signs must be touched in their correct order, starting with the seal not glowing: Gemini, Cancer, Leo, Libra, Capricorn. The door then opens a quarter inch and can be pulled open by the edge of the seal. Closed completely, it re-locks; it never closes on its own. From inside, it opens with a push."
+    description: "About 16\" across, lapping half over the door and half over the wall, about 3 feet above the floor. Its signs are out of order (see the Player's Handout: The Seal). The Zodiac signs are known to all, even illiterate peasants, for they rule the planting."
+    notes: "If a player asks about the order of the signs, give them the Player's Handout: Astrological Symbols. The correct order: 1 Aries, 2 Taurus, 3 Gemini, 4 Cancer, 5 Leo, 6 Virgo, 7 Libra, 8 Scorpio, 9 Sagittarius, 10 Capricorn, 11 Aquarius, 12 Pisces."

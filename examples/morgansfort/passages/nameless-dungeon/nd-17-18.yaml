@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-17-18
+type: passage
+a: nd-17
+b: nd-18
+nature: door
+description: It doesn't latch properly and swings closed unless held.
+side_a:
+  direction: e
+side_b:
+  direction: w

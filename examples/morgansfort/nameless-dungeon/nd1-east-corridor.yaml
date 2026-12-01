@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd1-east-corridor
+type: location
+name: Eastern corridor
+parent: nd-level-1
+description: A corridor from the octagonal hall south to the crossroad, with a branch west to the entrance and room 3.

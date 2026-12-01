@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: mf-barracks-stairs
+type: passage
+name: Barracks stairs
+a: mf-barracks
+b: mf-barracks-upper
+nature: stairs
+side_a:
+  direction: up
+side_b:
+  direction: down

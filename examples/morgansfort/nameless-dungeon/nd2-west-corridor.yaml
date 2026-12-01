@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd2-west-corridor
+type: location
+name: Western corridor
+parent: nd-level-2
+description: A long corridor down the west side of the level, looping south and east along the bottom.

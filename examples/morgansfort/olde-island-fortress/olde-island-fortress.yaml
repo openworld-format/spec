@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: olde-island-fortress
+type: location
+name: The Olde Island Fortress
+parent: olde-island
+access: passages
+description: Built in ancient times by a people long forgotten, it now lies in ruins; it is said to be home to both fearsome monsters and fabulous treasure.
+notes: |-
+  **Random encounters**: 1 on 1d6, checked once per three turns, on both levels. Some rooms call for a check the first time they are entered; those checks are per expedition, so a party that goes back to the fort to resupply checks again.
+
+  **Pit traps.** The pits on the first level all open into room 17 on the second. Each triggers under 200 pounds or more and resets one turn after opening. Anyone triggering one must save vs. Death Ray (Dexterity bonus applies) or fall in, taking 2d6 damage.
+contents:
+  - id: oif-wandering
+    type: encounter-table
+    name: Wandering monsters
+    die: d6
+    when: 1 on 1d6, once per three turns
+    entries:
+      - range: 1
+        text: "1d2 Giant Caecilia (3 total). Young and much smaller than normal, they cannot swallow a character whole. AC 14, HD 3, #At 1 bite, Dam 1d6, Mv 20', Sv F3, ML 9, XP 145 each; HP 10, 15, 15."
+      - range: 2
+        text: "Giant Crab Spider (1 total). AC 13, HD 2*, #At 1 bite, Dam 1d8 + poison, Mv 40', Sv F2, ML 7, XP 100; HP 13."
+      - range: 3
+        text: "2d4 Goblins (10 total), raiding the kobold territory but just as happy to kill humans. AC 14, HD 1-1, #At 1 spear, Dam 1d6, Mv 20', Sv F1, ML 7, XP 10 each; HP 3, 3, 5, 5, 2, 5, 5, 5, 2, 4."
+      - range: 4
+        text: 2d6 Kobolds, from the clan in room 14.
+      - range: 5
+        text: "1d8 Skeletons (8 total). AC 13 (half damage from edged weapons, 1 point only from arrows, bolts or sling stones), HD 1, #At 1 sword, Dam 1d8, Mv 40', Sv F1, ML 12, XP 25 each; HP 4, 2, 3, 6, 7, 5, 8, 8."
+      - range: 6
+        text: "1d6 Stirges (7 total). AC 13, HD 1*, #At 1 bite, Dam 1d4 + 1d4/round blood drain, Mv 10' Fly 60', Sv F1, ML 9, XP 37 each; HP 2, 6, 5, 3, 2, 7, 2."

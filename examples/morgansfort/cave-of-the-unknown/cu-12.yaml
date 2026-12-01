@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: cu-12
+type: location
+name: 12. Laboratory
+parent: cave-of-the-unknown
+description: |-
+  > [!read]
+  > This room appears to be a laboratory. A variety of glassware, some filled with fluids of various unhealthy colors, is spread across two worktables, one along the left-hand wall and the other against the far wall. A smaller table, more like a desk, is positioned near the right-hand wall; it bears a large book and an ink bottle with a quill pen sticking out of it. A chair stands nearby, pushed back against the wall.
+  >
+  > In the middle of the room stands a large cauldron, which appears to be filled with tar.
+contents:
+  - id: cu-black-jelly
+    type: mob
+    name: Black jelly
+    creatures:
+      - name: Black Jelly
+        catalog: bfrpg-4e:black-jelly
+    behavior: Wakes and rears up at the nearest character if the cauldron is disturbed, the tar touched or probed, or any living creature stands within 5' for more than 3 rounds.
+    description: The "tar" in the cauldron, small and dormant.
+    ext:
+      bfrpg:
+        stats: "AC 14, HD 2*, #At 1 pseudopod, Dam 2d8, Mv 60' (20'), Sv F2, ML 12, XP 100"
+        hp:
+          - 11

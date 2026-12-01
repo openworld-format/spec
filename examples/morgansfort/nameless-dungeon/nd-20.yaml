@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-20
+type: location
+name: 20. Skeleton Room
+parent: nd-level-1
+notes: |-
+  *Layout:* irregular, 20'×30' with the northern corners chopped 10', a 10'×10' alcove east in the southeast corner with a door to room 17 at its east end, secret door in the west wall to a short secret passage.
+
+  Seven skeletons are here, if not already met in room 17.
+contents:
+  - id: nd-skeletons
+    type: mob
+    name: Skeletons
+    creatures:
+      - name: Skeleton
+        count: 7
+        catalog: bfrpg-4e:skeleton
+    ext:
+      bfrpg:
+        stats: "AC 13 (half damage from edged weapons, 1 point only from arrows, bolts or sling stones), HD 1, #At 1 sword, Dam 1d8, Mv 40', Sv F1, ML 12, XP 25 each"
+        hp:
+          - 2
+          - 3
+          - 7
+          - 6
+          - 3
+          - 2
+          - 3

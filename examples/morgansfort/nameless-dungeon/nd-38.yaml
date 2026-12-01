@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-38
+type: location
+name: 38. Empty
+parent: nd-level-2
+notes: |-
+  *Layout:* 20'×30' with a 10'×10' alcove west in the southwest corner, secret door centered in the east wall to room 36, secret door west in the alcove to the hallway; both are obvious from this side.
+
+  Empty. Roll an encounter check when it is entered.

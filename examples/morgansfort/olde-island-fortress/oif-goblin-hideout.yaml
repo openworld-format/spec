@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-goblin-hideout
+type: location
+name: 6. Goblin Hideout
+parent: oif-level-1
+notes: Four armed goblins rest here. They are scouting the island for their chieftain, who wants to move his lair here; the kobolds' defence has split their party. In a foul mood, they flee unless they outnumber their opponents at least two to one.
+contents:
+  - id: oif-goblins-6
+    type: mob
+    name: Goblin scouts
+    creatures:
+      - name: Goblin
+        count: 4
+        catalog: bfrpg-4e:goblin
+    ext:
+      bfrpg:
+        stats: "AC 14, HD 1-1, #At 1 spear, Dam 1d6, Mv 20', Sv F1, ML 7, XP 10 each"
+        hp:
+          - 2
+          - 6
+          - 5
+          - 3

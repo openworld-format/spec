@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-keep
+type: location
+name: 25. Keep
+parent: morgansfort
+origin:
+  x: 7
+  y: 3
+shape: |
+  a..d.
+  .....
+   ..e.
+    b..
+     .c
+legend:
+  a: mf-keep-west-door
+  b: mf-keep-front-door
+  c: mf-keep-south-door
+  d: mf-keep-stairs
+  e: mf-keep-kitchen-stairs
+description: The residence and office of the Baron, and by extension his son. The ground floor is dominated by a large central "great room" where meals are held and the Baronet holds court; the kitchen is directly behind it, and offices and servants' quarters line the outer area.
+contents:
+  - id: halden-rathwynn
+    type: npc
+    name: Baronet Halden Rathwynn
+    role: commander of Morgansfort, de facto Baron
+    attitude: friendly
+    goals: "Actively encourages adventurers to visit Morgansfort. He never runs out on his own troops, but if caught alone he will flee: without him the barony would fall to chaos."
+    personality: Only 26, slight and of average skill with a sword, but intelligent, wise, and with an uncanny understanding of the battlefield that has won him several pitched battles. Charismatic; often at the tavern swapping tales with travellers, and not above gilding the lily about the treasures in the ancient ruins of the barony.
+    ext:
+      bfrpg:
+        stats: "Ftr 5, AC 21, HP 27, #At 1, AB +5 (+7 vs. undead), Dam 1d8+1 (1d8+3 vs. undead), Mv 30', ML 12 (8)"
+    contents:
+      - id: halden-gear
+        type: loot
+        items:
+          - name: Potion of Flying
+            notes: for escape if caught alone
+          - name: Medallion of Mind Reading
+            notes: used during important meetings
+          - name: Platemail +1
+            notes: won in battle
+          - name: Ornate shield
+          - name: Ring of Protection +2
+            notes: a gift from his father
+          - name: Longsword +1, +3 vs. Undead
+            notes: a birthday gift from Bailiff Tomandy
+  - id: bailiff-tomandy
+    type: npc
+    name: Bailiff Tomandy
+    role: the Baronet's right-hand man; a Major, always called Bailiff
+    goals: He had expected to end his days managing the Baron's properties in Slateholm. He bears Halden no ill will, but grows more indignant each year at being left in the wildlands, and feels Baron Morgan has forgotten him.
+    personality: At 61 the oldest person inside the walls; weak of body, sharp of mind. He has served the Baron as weapons master, chief counsellor and estate manager.

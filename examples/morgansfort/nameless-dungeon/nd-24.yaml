@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-24
+type: location
+name: 24. Right Bent Room
+parent: nd-level-1
+description: The door has a missing plank in its upper section; the edges of the hole look slightly greasy, and a foul smell comes from the room.
+notes: |-
+  *Layout:* irregular, 40'×20' with a 20'×20' alcove east in the southeast corner, broken-down door north in the northeast corner of the alcove.
+
+  The lair of sixty-three bats. If disturbed they fly around for 2d4 rounds: roll a wandering monster check, and any monsters arrive in 1d4 rounds.
+contents:
+  - id: nd-bats
+    type: mob
+    name: Bats
+    creatures:
+      - name: Bat
+        count: 63
+        catalog: bfrpg-4e:bat
+    ext:
+      bfrpg:
+        stats: "AC 14, HD 1 HP each, #At confusion, Mv 30' Fly 40', Sv NM, ML 6, XP 10 each"

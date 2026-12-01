@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-inner-tower
+type: location
+name: 19. Inner Tower
+parent: morgansfort
+description: The door from the top of the wall opens onto stairs inside the tower, which bring the guard to the top of the tower to stand watch. Nothing else is in this tower.
+notes: If you wish to add tunnels beneath Morgansfort, this tower might be a good place for a secret stairway down to them.

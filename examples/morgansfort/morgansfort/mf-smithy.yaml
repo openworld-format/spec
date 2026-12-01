@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-smithy
+type: location
+name: 11. Smithy / Armorer
+parent: morgansfort
+origin:
+  x: 23
+  y: 9
+shape: |
+  a.
+  ..
+legend:
+  a: mf-smithy-door
+description: A two-story building; the heat of molten metal, the smoke of the furnace and the clang of hammer on anvil leave no doubt as to its function.
+notes: Rugarr lives in a sparsely furnished room upstairs. His apprentice Tob sleeps on a cot at the back of the ground floor, and sometimes visits his parents on their farm nearby.
+contents:
+  - id: rugarr
+    type: npc
+    name: Rugarr
+    role: blacksmith
+    attitude: friendly
+    personality: A bear of a man with a friendly smile and a firm handshake; a bachelor.
+  - id: tob
+    type: npc
+    name: Tob
+    role: apprentice smith
+    personality: A strapping young man.

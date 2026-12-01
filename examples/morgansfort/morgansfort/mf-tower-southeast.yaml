@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-tower-southeast
+type: location
+name: 2. Southeast Tower
+parent: morgansfort
+description: "The two exterior walls of this room are lined with bunks for nine men, each with a trunk underneath for the guards' belongings, arranged so the guards can stand between them at the arrow slits. Weapon racks fill the middle of the room: a sword, spear and crossbow for each guard, several quivers of bolts and a pair of daggers each."
+notes: The weapons are the only things of value here; the guards leave no valuables in their trunks.

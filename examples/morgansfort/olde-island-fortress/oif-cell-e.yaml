@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-cell-e
+type: location
+name: 4e. Fifth Cell
+parent: oif-level-1
+description: |-
+  > [!read]
+  > This room is similar to the others; however, in the far corner is a damp wooden barrel.
+notes: The barrel holds very stagnant water.
+contents:
+  - id: oif-cell-e-ring
+    type: loot
+    items:
+      - name: Ring of Protection +1
+    container: at the bottom of the barrel, buried in a thin layer of slime
+    visibility: hidden

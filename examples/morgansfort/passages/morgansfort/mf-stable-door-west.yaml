@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: mf-stable-door-west
+type: passage
+name: Common stable door (west)
+a: mf-common-stable
+b: mf-square
+nature: gate

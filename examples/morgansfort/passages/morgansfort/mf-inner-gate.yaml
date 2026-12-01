@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: mf-inner-gate
+type: passage
+name: Inner gate
+a: mf-gatehouse
+b: mf-square
+nature: gate
+description: Heavily reinforced double doors at the inner end of the gatehouse hallway.

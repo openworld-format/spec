@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-gambling-hall
+type: location
+name: 9. Gambling hall (basement)
+parent: mf-gambling-house
+description: Painted in gaudy colours, with risqué paintings of scantily clad women. A stained oaken bar runs along part of one wall, with tall stools before it; the hall is furnished with crude, rough-hewn tables and benches. More a gambling den than a saloon.
+notes: "Access by invitation only. At any time: 2d6 patrons (including any townsfolk you wish to include or incriminate), Bargus, 1d3+2 dealers and two large, intimidating bouncers. Most any illicit activity or item can be found or arranged here for a price."

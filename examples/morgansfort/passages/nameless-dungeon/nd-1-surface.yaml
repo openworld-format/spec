@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-1-surface
+type: passage
+name: Where the ground gave way
+a: nd-roadside
+b: nd-1
+nature: shaft
+description: The ground gives way under the lead character during the chase.
+side_a:
+  direction: down
+  visibility: hidden
+  label: the chase
+  description: The goblins lead the pursuers over it.
+side_b:
+  direction: up
+  label: the stairs ascending north

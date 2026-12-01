@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-85
+type: location
+name: 85. Gargoyle
+parent: nd-level-3
+notes: |-
+  *Layout:* 20'×30', southwest and southeast corners chopped 10', door south to the hallway.
+
+  If the door to room 84 is forced, the gargoyle is alerted and tries an ambush. If this room is entered first, its door opens easily and the gargoyle might be surprised.
+contents:
+  - id: nd-gargoyle
+    type: mob
+    name: Gargoyle
+    creatures:
+      - name: Gargoyle
+        catalog: bfrpg-4e:gargoyle
+    ext:
+      bfrpg:
+        stats: "AC 15 (m), HD 4**, #At 2 claws, 1 bite, 1 horn, Dam 1d4 claw, 1d6 bite, 1d4 horn, Mv 30' Fly 50' (15'), Sv F6, ML 11, XP 320"
+        hp:
+          - 18

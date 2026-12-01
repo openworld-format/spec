@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: goblin-captain
+type: mob
+name: Goblin captain
+template: true
+creatures:
+  - name: Goblin Captain
+    catalog: bfrpg-4e:goblin
+behavior: "One per war party (3 in all). AC 16, HD 3-3, #At 1 longsword, Dam 1d8, Mv 20', Sv F3, ML 9, XP 145. Stands back giving orders in goblin; if he is slain the others' morale drops to 7 and they must check."
+ext:
+  bfrpg:
+    hp:
+      - 8
+      - 10
+      - 11

@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../schema/file.schema.json
+format: openworld
+version: "0.1"
+world:
+  title: "Morgansfort: The Western Lands Campaign"
+  system: bfrpg
+  description: |-
+    A campaign for 2 to 8 beginning characters: Morgansfort, a home base on the frontier of the Western Lands, and three dungeons near it — the Olde Island Fortress, the Nameless Dungeon and the Cave of the Unknown.
+
+    Adapted from *Morgansfort: The Western Lands Campaign*, 2nd edition, release 43, by Chris Gonnerman and Contributors (Nicholas Plant, Chuck Schoonover, Mark Goss, Greg Schabert and Craig Schwarze), for the Basic Fantasy Role-Playing Game, © 2006–2014, 2017–2023, under the Creative Commons Attribution-ShareAlike 4.0 International License. The original module, with its maps and artwork, is free at https://www.basicfantasy.org/downloads.html. This adaptation is under the same licence.
+  orientation:
+    up: n

@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-9
+type: location
+name: 9. Mirror Room
+parent: nd-level-1
+description: |-
+  > [!read]
+  > This room contains nothing except a large mirror, 7' tall by 4' wide, hung 6" off of the floor in the center of the south wall. The room appears to be illuminated by a soft light that emanates from the rune-engraved frame of the mirror.
+notes: |-
+  *Layout:* 20'×20', door north in the northeast corner.
+
+  The light is about torchlight.
+contents:
+  - id: nd-slow-mirror
+    type: fixture
+    name: Slow mirror
+    interactions: "As they look into it, the characters see some monster from the wandering monster table enter the room, look around and leave. Reflections are delayed by one hour: what they see happened in the past. A character with tools (such as a Thief) can easily take it down: 50 pounds (500 cn), highly breakable and hard to carry; it may bring up to 1,000 gp from the right buyer. The runes on the frame are from a forgotten language that even read languages cannot decode."
+    description: It reflects the room, but not the characters.

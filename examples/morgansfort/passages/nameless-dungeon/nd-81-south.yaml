@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-81-south
+type: passage
+a: nd-81
+b: nd3-main-hall
+nature: door
+description: An open hallway 20' south, then a door.
+side_a:
+  direction: s
+side_b:
+  direction: n

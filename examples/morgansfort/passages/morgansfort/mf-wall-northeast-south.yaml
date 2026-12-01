@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: mf-wall-northeast-south
+type: passage
+a: mf-tower-northeast
+b: mf-ramparts
+nature: door
+side_a:
+  direction: s
+side_b:
+  direction: n

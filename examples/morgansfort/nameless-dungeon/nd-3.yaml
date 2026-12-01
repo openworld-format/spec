@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-3
+type: location
+name: 3. Dark Room
+parent: nd-level-1
+conditions:
+  - continual darkness
+notes: |-
+  *Layout:* 30'×20', door south in the southeast corner.
+
+  Under a continual darkness effect. Otherwise empty.

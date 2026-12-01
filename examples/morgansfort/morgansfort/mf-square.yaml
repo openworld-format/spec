@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-square
+type: location
+name: 6. The "Square"
+parent: morgansfort
+origin:
+  x: 13
+  y: 5
+shape: |2
+        b.c
+      ....d
+      ......e.
+  .a......l.m.
+  ..  f.k
+  ..  ...
+  ..  gh......
+  ..    i...j.
+  ..         .
+  .          .
+  . ...      .
+  o .n........
+legend:
+  a: mf-chapel-door
+  b: mf-inn-door
+  c: mf-tavern-door
+  d: mf-gambling-house-door
+  e: mf-warehouse-door
+  f: mf-herbalist-door
+  g: mf-trader-door
+  h: mf-bank-door
+  i: mf-stable-door-west
+  j: mf-stable-door-east
+  k: mf-stableman-door
+  l: mf-mage-door
+  m: mf-smithy-door
+  n: mf-inner-gate
+  o: mf-green-way
+description: The public area of the fort, where the local farmers bring their produce to sell. It has always been called the "Square" though it is not shaped that way; the locals laugh at anyone who asks why. Continual light spells cast by the local clergy keep it lit after sunset.
+notes: By day, 2d8 commoners and 1d6 off-duty soldiers are here. Between midnight and dawn it is usually deserted.
+contents:
+  - id: square-night
+    type: encounter-table
+    name: At night in the Square
+    die: d4
+    when: between midnight and dawn, on 1 in 1d6 every three turns
+    entries:
+      - range: 1-3
+        text: A party of 2d4 soldiers investigating an odd noise (the player characters?). This is the night watch.
+      - range: 4
+        text: One or two local commoners, probably drunk or on illicit business; evasive if questioned, but they will call the night watch if they see the characters break the law.

@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-herbalist
+type: location
+name: 7. Residence (herbalist)
+parent: morgansfort
+origin:
+  x: 15
+  y: 9
+shape: |
+  .a
+legend:
+  a: mf-herbalist-door
+description: A faded sign showing a bundle of herbs hangs outside this mediocre house. The dimly lit living quarters hold crudely made tables and chairs, lit by sputtering candles; the aroma of drying herbs and brewing potions is overpowering, and plants fill every nook. The sleeping quarters have two simple cots, benches, a table and a wardrobe; the kitchen is full of the tools for making potions, salves, poultices and tinctures.
+contents:
+  - id: maien-brai
+    type: npc
+    name: Maien Brai
+    role: herbalist
+    attitude: friendly
+    goals: If given a good enough reason, she can prepare more potent potions.
+    personality: A friendly, middle-aged widow.
+  - id: jyni
+    type: npc
+    name: Jyni
+    role: Maien's comely teenage daughter
+  - id: herbalist-potions
+    type: service
+    name: Potions
+    offers:
+      - name: Potion of Healing (1d4 in stock, 60% chance; replenished every two weeks)
+        price: 250 gp

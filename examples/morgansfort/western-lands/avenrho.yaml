@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: avenrho
+type: location
+name: City of Avenrho
+parent: islands-of-sunset
+description: The capital of the Elvish kingdom of the west, also called Avenrho. Few non-Elves are ever allowed within; the Elves are somewhat xenophobic.
+notes: "Officially allied with the Empire of Urd, but by treaty only: the Elves are not likely to come to the Emperor's aid."

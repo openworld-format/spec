@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-63-64
+type: passage
+a: nd-63
+b: nd-64
+nature: door
+description: Held by a hidden catch near the floor, the same on both sides; it swivels in the centre.
+side_a:
+  direction: se
+  visibility: hidden
+  discovery: searching for secret doors
+side_b:
+  direction: nw
+  visibility: hidden
+  discovery: searching for secret doors

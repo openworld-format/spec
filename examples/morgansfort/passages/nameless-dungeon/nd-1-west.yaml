@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-1-west
+type: passage
+a: nd-1
+b: nd1-central-corridor
+nature: stairs
+side_a:
+  direction: w
+  label: stairs descending west
+side_b:
+  direction: e

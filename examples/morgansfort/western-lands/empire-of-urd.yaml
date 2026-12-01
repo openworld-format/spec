@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: empire-of-urd
+type: location
+name: Empire of Urd
+parent: corvis
+description: The Empire of Urd, far across the Eastern Ocean, founded a substantial colony on Corvis shortly before the Empire itself fell. Its governor, Thalus Dane, promptly declared himself the new Urdish Emperor; his descendants still rule an empire of one island, under strict domination.
+notes: Urd prospers from superior farming and rich emerald mines; the "emerald barons" hoard their emeralds to keep prices high and are said to be richer than the Emperor (though not in his hearing). Urd is the main buyer of slaves and luxury goods in the Western Lands, and some pirates are recognized as "traders" by its port authorities, for substantial bribes.

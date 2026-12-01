@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-hive
+type: location
+name: 15. The Hive
+parent: oif-level-1
+description: |-
+  > [!read]
+  > From the door ahead comes a faint humming sound; it becomes more of a buzzing when you get closer. The door is distorted by age and humidity, and hangs partly open.
+
+  > [!read]
+  > Giant bees! You've heard of them, but they are larger than you expected... and they are moving toward you menacingly...
+notes: "Read the first text as the party approaches the door, the second if anyone looks in. The room is lined with a huge lattice of wax cells: 85% hold giant bee honey, the rest larvae. There is no royal jelly. Agitated bees attack on sight and pursue as far as 60' in any direction."
+contents:
+  - id: oif-bees
+    type: mob
+    name: Giant bees
+    creatures:
+      - name: Giant Bee
+        count: 6
+        catalog: bfrpg-4e:giant-bee
+    ext:
+      bfrpg:
+        stats: "AC 13, HD ½* (1d4 HP), #At 1 sting, Dam 1d4 + poison, Mv 10' Fly 50', Sv F1, ML 9, XP 13 each"
+        hp:
+          - 3
+          - 3
+          - 2
+          - 2
+          - 2
+          - 4

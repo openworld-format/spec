@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-48
+type: location
+name: 48. Draco Lizard Lair
+parent: nd-level-2
+notes: |-
+  *Layout:* 30'×30' with a 10'×10' alcove centered in the south wall; an obvious secret door south in the alcove to the hallway, a secret door west in the northwest to room 49.
+
+  The secret door swivels when pushed and swings back closed when released; the lizard operates it easily.
+contents:
+  - id: nd-draco-48
+    type: mob
+    name: Giant draco lizard
+    creatures:
+      - name: Giant Draco Lizard
+        catalog: bfrpg-4e:giant-draco-lizard
+    ext:
+      bfrpg:
+        stats: "AC 15, HD 4+2, #At 1 bite, Dam 1d10, Mv 40' Fly 70' (15'), Sv F3, ML 7, XP 240"
+        hp:
+          - 29

@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-entrance
+type: location
+name: 1. Entrance Room
+parent: oif-level-1
+description: |-
+  > [!read]
+  > The floor of this room is littered with small bones and scraps of fur, some of which has been pushed together to form nests. A rank animal odor fills the room.
+  >
+  > This room appears to be empty. The floor shows signs of substantial traffic between the stairs and the western hallway.
+notes: Roll an encounter check the first time this room is entered. If the wolves of room 2 are present they will certainly attack; otherwise read the text above. If the party is noisy, the wolves in room 2 growl loudly but don't come out. If the party goes down the western hallway, the wolves wait until someone comes into sight before attacking... by which time at least one adventurer is standing on the pit.

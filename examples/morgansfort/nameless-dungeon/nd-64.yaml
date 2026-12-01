@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-64
+type: location
+name: 64. Cell
+parent: nd-level-2
+description: A few scattered bones; otherwise empty.
+notes: "*Layout:* octagonal, 30'×30', corners chopped 10', secret door in the northwest diagonal wall to room 63, a self-closing trapdoor in the ceiling from the pit trap of room 17."

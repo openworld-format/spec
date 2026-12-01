@@ -1,8 +1,0 @@
-# yaml-language-server: $schema=../../../schema/file.schema.json
-id: meute-de-loups
-type: mob
-template: true
-name: Meute de loups
-creatures:
-  - { name: Loup, count: 4, catalog: "srd-5.1:wolf" }
-behavior: Encerclent leur proie et fuient si deux d'entre eux tombent.

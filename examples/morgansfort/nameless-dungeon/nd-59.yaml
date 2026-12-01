@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-59
+type: location
+name: 59. Lizard Lair
+parent: nd-level-2
+notes: |-
+  *Layout:* 20'×20', door south in the southwest corner, secret door north in the northeast corner.
+
+  The south door doesn't latch, swings both ways, and closes by itself unless held or spiked.
+contents:
+  - id: nd-draco-59
+    type: mob
+    name: Giant draco lizard
+    creatures:
+      - name: Giant Draco Lizard
+        catalog: bfrpg-4e:giant-draco-lizard
+    presence: 50% likely to be present; if not, 25% likely to return while the party is here
+    ext:
+      bfrpg:
+        stats: "AC 15, HD 4+2, #At 1 bite, Dam 1d10, Mv 40' Fly 70' (20'), Sv F3, ML 7, XP 240"
+        hp:
+          - 23

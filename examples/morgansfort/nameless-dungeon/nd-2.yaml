@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-2
+type: location
+name: 2. Spitting Cobra Lair
+parent: nd-level-1
+notes: |-
+  *Layout:* 20'×20', door north in the northwest corner.
+
+  Four spitting cobras have made a lair here. They have no treasure of their own.
+contents:
+  - id: nd-cobras
+    type: mob
+    name: Spitting cobras
+    creatures:
+      - name: Spitting Cobra
+        count: 4
+        catalog: bfrpg-4e:spitting-cobra
+    ext:
+      bfrpg:
+        stats: "AC 13, HD 1*, #At 1 bite or 1 spit, Dam 1d4 + poison bite, blindness spit (range 6', save vs. Poison or blind), Mv 30', Sv F1, ML 7, XP 37 each"
+        hp:
+          - 5
+          - 7
+          - 5
+          - 3
+  - id: nd-2-bag
+    type: loot
+    coins:
+      sp: 400
+      gp: 36
+    container: a rotten bag behind a loose stone in the wall
+    visibility: hidden
+    discovery: found as a secret door

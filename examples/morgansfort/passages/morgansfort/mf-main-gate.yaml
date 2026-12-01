@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: mf-main-gate
+type: passage
+name: Main gate
+a: morgansfort-barony
+b: mf-gatehouse
+nature: gate
+description: Heavily reinforced double doors at the outer end of the gatehouse hallway, closed at night.
+side_a:
+  direction: in
+  label: the road from the Old Road
+  description: A short road leads from the Old Road to the gate of the fort.

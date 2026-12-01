@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-5
+type: location
+name: 5. Secret Room
+parent: nd-level-1
+description: |-
+  > [!read]
+  > This room appears empty, except for one odd thing: centered on the back wall of the room is a large lever, presently in the "up" position.
+notes: "*Layout:* a small irregular room, 10'×10' plus a diagonal half-square on the east side, secret door in the diagonal wall to room 4."
+contents:
+  - id: nd-lever
+    type: fixture
+    name: Large lever
+    interactions: Pulling it either way produces a distant, faint grinding noise. If it is pulled down and left that way, the crossbow trap in room 16 is disabled; the characters won't know this.

@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: cu-3
+type: location
+name: 3. Orc Females
+parent: cave-of-the-unknown
+description: |-
+  > [!read]
+  > In this room you see many female orcs, dressed in ill-fitting human clothing in garish colors. Several are obviously pregnant. They have a series of nest-like beds composed of furs, fabric and dirty pillows lined up along the walls. All appear surprised to see you enter, and while the more obviously pregnant orc-women move to the back, the others draw shortswords out of their clothing and prepare to defend themselves.
+notes: "Badushna armed the women of her new tribe to protect their young; the tribe is new and there are no young yet. The five not-yet-pregnant females fight to protect the thirteen pregnant ones, who surrender and beg for mercy if their protectors die. You can't trust an orc even when she surrenders: unless driven out, they may attack the characters when they are vulnerable (returning from Zelinth's lair, say), but only if they are sure to win."
+contents:
+  - id: cu-orc-females
+    type: mob
+    name: Armed female orcs
+    creatures:
+      - name: Orc
+        count: 5
+        catalog: bfrpg-4e:orc
+    ext:
+      bfrpg:
+        stats: "AC 11, HD 1, #At 1 spear, Dam 1d6, Mv 40', Sv F1, ML 7, XP 25 each"
+        hp:
+          - 6
+          - 4
+          - 3
+          - 3
+          - 5
+  - id: cu-orc-pregnant
+    type: mob
+    name: Pregnant female orcs
+    creatures:
+      - name: Orc
+        count: 13
+        catalog: bfrpg-4e:orc
+    behavior: Noncombatants; assume 3 hp each and use the armed females' statistics only if necessary.

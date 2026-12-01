@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd3-south-hall
+type: location
+name: Southern hallway
+parent: nd-level-3
+description: A hallway from the crossing hallways east to the lesser pool room, with a branch to the statue gallery.

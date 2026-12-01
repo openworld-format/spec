@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: slateholm
+type: location
+name: Free City of Slateholm
+parent: western-lands
+description: Founded as an Urdish colony on the site of an ancient, possibly nonhuman settlement, on a group of islands in a coastal swamp, with a single causeway inland. Its excellent seaport brings most visitors by sea. Its cathedral of the Church of Tah, Reformed, is built entirely of the fire-resistant wood of the surrounding fens.
+notes: When the Empire fell, governor Saman Valdis declared the city autonomous and called himself Duke; the current ruler is Duke Helsung II. Slavery is strictly forbidden, which draws escaped slaves, and the city welcomes those whose business is less than legal elsewhere. It is said to have the only organized Thieves' Guild in existence, but that is merely a rumour.

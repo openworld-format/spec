@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-68
+type: location
+name: 68. Glass Jelly Room
+parent: nd-level-2
+notes: "*Layout:* 30'×20', a 10' alcove east in the centre of the east wall to a door east to the hallway."
+contents:
+  - id: nd-glass-jelly
+    type: mob
+    name: Glass jelly
+    creatures:
+      - name: Glass Jelly
+        catalog: bfrpg-4e:glass-jelly
+    where: just to the right of the entry alcove
+    ext:
+      bfrpg:
+        stats: "AC 12, HD 4*, #At 1 pseudopod, Dam 2d4 + paralysis, Mv 20', Sv F2, ML 12, XP 280"
+        hp:
+          - 20
+  - id: nd-68-trapped
+    type: loot
+    items:
+      - name: Key to the chest in room 67
+      - name: Scroll of Protection from Elementals
+        notes: in a metal tube
+    coins:
+      ep: 9
+      gp: 17
+    container: trapped within the body of the jelly

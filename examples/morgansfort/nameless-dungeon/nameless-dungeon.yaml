@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nameless-dungeon
+type: location
+name: The Nameless Dungeon
+parent: nd-roadside
+access: passages
+description: A three-level dungeon beneath the woods, a day's travel north of Morgansfort.
+notes: |-
+  **The goblins.** The goblin chief wants the dungeon as a new lair. Between turns 4 and 18 after the party enters, goblin war parties may be met; after turn 18 only scouts, as the chief has realized the characters are doing the hard work of clearing the dungeon. He plans to let them finish, then ambush them just outside. If they survive and follow fleeing goblins home, the goblin lair is yours to create. The party should meet at least one scout and one war party; scouts flee as soon as they are seen, war parties try to attack with surprise. Tailor their numbers to the party.
+
+  **Monster levels.** Many monsters here are tougher than the dungeon level would suggest, the giant ants on the first level above all. This is an intelligence test for the players: will they be smart enough to stay out of these lairs until they are strong enough? Out-of-place wandering monsters come in reduced numbers; only the lairs hold overwhelming ones. There are many ghouls: a party without an Elf is at a major disadvantage.
+
+  **Wandering monsters**: 1 on 1d6 every 3 turns (half an hour), and whenever an "empty" room is entered. Most are limited in number; once those listed are defeated, no more of that kind appear. Those that flee may return.
+contents:
+  - id: nd-wandering-1
+    type: encounter-table
+    name: Wandering monsters, level 1
+    die: d10
+    when: 1 on 1d6 every 3 turns; roll 1d10 between turns 4 and 18, 1d8 otherwise
+    entries:
+      - range: 1
+        text: "1d2 Giant Ants (7 total). AC 17, HD 4, #At 1 bite, Dam 2d6, Mv 60' (10'), Sv F4, ML 7, XP 240 each; check morale only when first met. HP 23, 24, 20, 15, 16, 16, 22."
+      - range: 2
+        text: "1d4 Spitting Cobras (6 total). AC 13, HD 1*, #At 1 bite or 1 spit, Dam 1d4 + poison bite, blindness spit (range 6', save vs. Poison or blind), Mv 30', Sv F1, ML 7, XP 37 each. HP 3, 7, 4, 7, 3, 3."
+      - range: 3
+        text: "1d2 Ghouls (5 total). AC 14, HD 2*, #At 2 claws, 1 bite, Dam 1d4 claw, 1d4 bite (all plus paralysis), Mv 30', Sv F2, ML 9, XP 100 each. Any character except an Elf hit by a ghoul must save vs. Paralysis or be paralyzed 2d4 turns. HP 11, 10, 13, 8, 11."
+      - range: 4
+        text: "1d4 Giant Bees (8 total). AC 13, HD ½* (1d4 HP), #At 1 sting, Dam 1d4 + poison + 1 pt per round until the stinger is removed; the bee dies after it stings. Mv Fly 50', Sv F1, ML 9, XP 13 each. HP 1, 4, 3, 1, 1, 3, 1, 1."
+      - range: 5
+        text: "2d6 Giant Rats (22 total). AC 13, HD ½* (1d4 HP), #At 1 bite, Dam 1d4 + disease (1 in 20), Mv 40' Swim 20', Sv F1, ML 8, XP 10 each."
+      - range: 6
+        text: "1d6 Giant Fire Beetles (10 total). AC 16, HD 1+2, #At 1 bite, Dam 2d4, Mv 40', Sv F1, ML 7, XP 25 each. HP 8, 7, 7, 9, 5, 7, 9, 5, 9, 4."
+      - range: 7
+        text: "1d4 Giant Shrews (6 total). AC 16, HD 1, #At 2 bites, Dam 1d6 bite, Mv 60', Sv F2, ML 10, XP 25 each. HP 5, 7, 2, 6, 3, 3."
+      - range: 8
+        text: "1d2 Giant Flies (8 total). AC 14, HD 2, #At 1 bite, Dam 1d8, Mv 30' Fly 60', Sv F2, ML 8, XP 75 each. HP 12, 9, 13, 7, 11, 4, 9, 8."
+      - range: 9-10
+        mob: goblin-warriors
+        text: "Goblins: a war party (2d4 warriors, 1d8 archers and a captain) during turns 4 to 18, a goblin scout after that; during turns 1-3, roll again."
+  - id: nd-wandering-2
+    type: encounter-table
+    name: Wandering monsters, level 2
+    die: d6
+    when: 1 on 1d6 every 3 turns
+    entries:
+      - range: 1
+        text: "1d4 Giant Draco Lizards (4 total). AC 15, HD 4+2, #At 1 bite, Dam 1d10, Mv 40' Fly 70' (20'), Sv F3, ML 7, XP 240 each. HP 27, 27, 20, 22."
+      - range: 2
+        text: "1d4 Ghouls (8 total). AC 14, HD 2*, #At 2 claws, 1 bite, Dam 1d4 claw, 1d4 bite (all plus paralysis), Mv 30', Sv F2, ML 9, XP 100 each. Any character except an Elf hit by a ghoul must save vs. Paralysis or be paralyzed 2d4 turns. HP 8, 13, 9, 7, 7, 4, 4, 10."
+      - range: 3
+        text: "1d8 Pit Vipers (10 total). AC 14, HD 1*, #At 1 bite, Dam 1d4 + poison, Mv 30', Sv F1, ML 7, XP 37 each."
+      - range: 4
+        text: "1d6 Giant Oil Beetles (10 total). AC 16, HD 2*, #At 1 bite, 1 oil spray, Dam 2d4 bite, blisters oil spray (range 5'; -2 to attacks and saves for 24 hours or until magically healed), Mv 40', Sv F2, ML 8, XP 100 each."
+      - range: 5
+        text: "2d4 Zombies (10 total). AC 12, HD 2, #At 1 bludgeon, Dam 1d8, Mv 20', Sv F2, ML 12, XP 75 each; half damage from blunt weapons, 1 point only from arrows, bolts or sling stones."
+      - range: 6
+        text: "1d4 Giant Flies (6 total). AC 14, HD 2, #At 1 bite, Dam 1d8, Mv 30' Fly 60', Sv F2, ML 8, XP 75 each."
+  - id: nd-wandering-3
+    type: encounter-table
+    name: Wandering monsters, level 3
+    die: d6
+    when: 1 on 1d6 every 3 turns
+    entries:
+      - range: 1
+        text: "1d6 Ghouls (10 total). AC 14, HD 2*, #At 2 claws, 1 bite, Dam 1d4 claw, 1d4 bite (all plus paralysis), Mv 30', Sv F2, ML 9, XP 100 each. Any character except an Elf hit by a ghoul must save vs. Paralysis or be paralyzed 2d4 turns."
+      - range: 2
+        text: "1d6 Shadows (8 total). AC 13 (m), HD 2*, #At 1 touch, Dam 1d4 + 1 point Strength drain, Mv 30', Sv F2, ML 12, XP 100 each; at 0 Strength the character becomes a Shadow."
+      - range: 3
+        text: "1d2 Giant Tarantulas (3 total). AC 15, HD 4*, #At 1 bite, Dam 1d8 + poison, Mv 50', Sv F4, ML 8, XP 280 each. HP 13, 13, 22."
+      - range: 4
+        text: "1 Ochre Jelly (3 total). AC 12 (hit only by fire or cold), HD 5*, #At 1 pseudopod, Dam 2d6, Mv 10', Sv F5, ML 12, XP 405. HP 28, 15, 26."
+      - range: 5
+        text: "1d6 Giant Tiger Beetles (8 total). AC 17, HD 3+1, #At 1 bite, Dam 2d6, Mv 60' (10'), Sv F3, ML 9, XP 145 each."
+      - range: 6
+        text: "1d6 Carnivorous Apes (7 total). AC 14, HD 4, #At 2 claws or 1 thrown rock, Dam 1d4 claw or 1d6 rock, Mv 40', Sv F4, ML 7, XP 240 each."

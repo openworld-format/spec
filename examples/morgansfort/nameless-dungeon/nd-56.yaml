@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-56
+type: location
+name: 56. Giant Fly Lair
+parent: nd-level-2
+description: The floor is covered with the remains of five giant rats, three giant bees and a giant oil beetle, all infested with huge maggots. A powerful stench fills the room.
+notes: |-
+  *Layout:* 20'×20', door east in the southeast corner to room 54.
+
+  All characters must save vs. Poison or fight at -2 for the smell.
+contents:
+  - id: nd-flies-56
+    type: mob
+    name: Giant flies
+    creatures:
+      - name: Giant Fly
+        count: 7
+        catalog: bfrpg-4e:giant-fly
+    ext:
+      bfrpg:
+        stats: "AC 14, HD 2, #At 1 bite, Dam 1d8, Mv 30' Fly 60', Sv F2, ML 8, XP 75 each"
+        hp:
+          - 4
+          - 7
+          - 7
+          - 5
+          - 7
+          - 8
+          - 11
+  - id: nd-56-refuse
+    type: loot
+    items:
+      - name: Gold medallion
+        value: 70 gp
+      - name: Cloak pin
+        value: 150 gp
+    where: among the refuse and offal
+    visibility: hidden
+    discovery: each turn of searching gives a cumulative 20% chance to find an item (so three searchers have 25% each in the first turn, 50% in the second, and so on)

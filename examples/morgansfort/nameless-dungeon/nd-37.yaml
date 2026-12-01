@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-37
+type: location
+name: 37. Cell
+parent: nd-level-2
+notes: "*Layout:* 20'×10', barred door north to room 36, a trapdoor in the ceiling 15' up from area 35, which cannot be opened from this side."

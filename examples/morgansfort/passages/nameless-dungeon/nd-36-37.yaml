@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-36-37
+type: passage
+name: Barred cell door
+a: nd-36
+b: nd-37
+nature: door
+closure: locked
+lock: "Very rusty: half the normal chance to pick, double the normal chance to break the bars."
+side_a:
+  direction: s
+side_b:
+  direction: n

@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-goblin-lair
+type: location
+name: 9. Goblin Lair
+parent: oif-level-1
+notes: The other part of the goblin party of room 6.
+contents:
+  - id: oif-goblins-9
+    type: mob
+    name: Goblins
+    creatures:
+      - name: Goblin
+        count: 4
+        catalog: bfrpg-4e:goblin
+    behavior: The largest carries the key to the chest in area 7. He doesn't know what it opens; he took it from another goblin, who found it on the floor.
+    ext:
+      bfrpg:
+        stats: "AC 14, HD 1-1, #At 1 spear, Dam 1d6, Mv 20', Sv F1, ML 7, XP 10 each"
+        hp:
+          - 3
+          - 2
+          - 7
+          - 2

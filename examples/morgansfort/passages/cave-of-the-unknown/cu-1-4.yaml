@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: cu-1-4
+type: passage
+a: cu-1
+b: cu-4
+nature: tunnel
+side_a:
+  direction: nw
+side_b:
+  direction: se

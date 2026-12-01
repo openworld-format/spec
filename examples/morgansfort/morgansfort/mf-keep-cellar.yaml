@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-keep-cellar
+type: location
+name: 25. Keep cellar
+parent: mf-keep
+description: An extensive cellar for food and other supplies, with a well near the kitchen stairs.
+contents:
+  - id: keep-vault
+    type: fixture
+    name: The vault
+    interactions: Holds the Baronet's funds; only the Baronet and Bailiff Tomandy have keys. The gatehouse tax chest is emptied here each night.
+    description: A fairly secure vault with a metal door, secreted in the cellars.
+    visibility: hidden

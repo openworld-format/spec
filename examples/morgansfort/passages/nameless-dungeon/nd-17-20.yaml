@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-17-20
+type: passage
+a: nd-17
+b: nd-20
+nature: door
+side_a:
+  direction: w
+side_b:
+  direction: e
+  label: the east end of the alcove

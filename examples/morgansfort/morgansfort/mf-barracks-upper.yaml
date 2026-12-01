@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-barracks-upper
+type: location
+name: 24. Garrison Barracks, 2nd floor
+parent: mf-barracks
+description: At the top of the stairs is a door that can be locked, normally closed but unlocked, as at least one officer of the watch is always asleep up here. The western two-thirds of the floor is divided by flimsy wooden partitions into seven sleeping chambers, each with a bunk, a wardrobe, a small table and a chair, and a locked foot locker beneath the bunk.
+notes: "In the southeast corner is a locked closet where the rest of the garrison may store valuables. Treasure: roll types J, K and L for the closet, and P through T for each foot locker."
+contents:
+  - id: captain-argos
+    type: npc
+    name: Captain Argos
+    role: senior officer of the watch
+    notes: Reports to Bailiff Tomandy. Serves as Officer of the Watch only on the morning or evening watches (rank hath its privileges).
+    ext:
+      bfrpg:
+        stats: "Ftr 3, AC 18, HP 16, #At 1, AB +3, Dam 1d8, Mv 20', ML 11 (9)"
+  - id: lt-kellos
+    type: npc
+    name: Lieutenant Kellos
+    role: Officer of the Watch, in rotation
+    ext:
+      bfrpg:
+        stats: "Ftr 2, AC 18, HP 7, #At 1, AB +2, Dam 1d8, Mv 20', ML 11 (9)"
+  - id: lt-aeos
+    type: npc
+    name: Lieutenant Aeos
+    role: Officer of the Watch, in rotation
+    ext:
+      bfrpg:
+        stats: "Ftr 2, AC 18, HP 8, #At 1, AB +2, Dam 1d8, Mv 20', ML 11 (9)"
+  - id: lt-haydin
+    type: npc
+    name: Lieutenant Haydin
+    role: Officer of the Watch, in rotation
+    ext:
+      bfrpg:
+        stats: "Ftr 2, AC 18, HP 7, #At 1, AB +2, Dam 1d8, Mv 20', ML 11 (9)"
+  - id: lt-korbl
+    type: npc
+    name: Lieutenant Korbl
+    role: Officer of the Watch, in rotation
+    ext:
+      bfrpg:
+        stats: "Ftr 2, AC 18, HP 6, #At 1, AB +2, Dam 1d8, Mv 20', ML 11 (9)"
+  - id: top-sergeant-aldric
+    type: npc
+    name: Top Sergeant Aldric
+    role: "senior NCO: morale, welfare and discipline"
+    personality: Not well liked, as is usual for his post; particularly hard on anyone caught drinking, or even smelling of alcohol, on duty.
+    ext:
+      bfrpg:
+        stats: "Ftr 2, AC 18, HD 2, HP 12, #At 1, AB +2, Dam 1d8, Mv 20', ML 11 (9)"
+  - id: master-sergeant-karstein
+    type: npc
+    name: Master Sergeant Karstein
+    role: "senior NCO: battle readiness; the quartermaster reports to him"
+    personality: Called "Father" by the troops (when neither he nor Aldric is around). Some complain of his arbitrary management, but he is fiercely loyal and has prepared the defences so that no man dies needlessly.
+    ext:
+      bfrpg:
+        stats: "Ftr 2, AC 18, HP 11, #At 1, AB +2, Dam 1d8, Mv 20', ML 11 (9)"

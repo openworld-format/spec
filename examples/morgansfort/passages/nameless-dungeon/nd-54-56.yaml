@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-54-56
+type: passage
+a: nd-54
+b: nd-56
+nature: door
+description: Covered by a patch of yellow mold.
+side_a:
+  direction: w
+side_b:
+  direction: e

@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd1-main-corridor
+type: location
+name: Main corridor
+parent: nd-level-1
+description: An east-west corridor across the middle of the level.

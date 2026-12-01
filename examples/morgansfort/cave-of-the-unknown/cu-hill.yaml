@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: cu-hill
+type: location
+name: The hill in the forest
+parent: morgansfort-barony
+description: A hill in the forest, with caves at its foot. An old well stands on top of it.
+where: in the forest a few miles north of Morgansfort

@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-65
+type: location
+name: 65. Ghoul Room
+parent: nd-level-2
+notes: |-
+  *Layout:* 20'×30', door west in the northwest corner.
+
+  Two ghouls are tearing the slimy guts out of a giant fly they have slain. Any humanoids would be a welcome change of menu.
+contents:
+  - id: nd-ghouls-65
+    type: mob
+    name: Ghouls
+    creatures:
+      - name: Ghoul
+        count: 2
+        catalog: bfrpg-4e:ghoul
+    ext:
+      bfrpg:
+        stats: "AC 14, HD 2*, #At 2 claws, 1 bite, Dam 1d4 claw, 1d4 bite (all plus paralysis), Mv 30', Sv F2, ML 9, XP 100 each. Any character except an Elf hit by a ghoul must save vs. Paralysis or be paralyzed 2d4 turns."
+        hp:
+          - 11
+          - 10

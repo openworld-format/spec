@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-grand-hall
+type: location
+name: 10. Grand Hall
+parent: oif-level-1
+description: |-
+  > [!read]
+  > Elaborately carved columns parade down the center of this marble-paved hall. In the center of this room is a badly damaged stone statue, which appears to have originally depicted a man carrying a large spear with the point angled downwards; the upper parts of the statue have been smashed, and fragments of marble litter the floor nearby. At the base of the ruined statue is a large wooden chest.
+contents:
+  - id: oif-statue-chest
+    type: fixture
+    name: Large wooden chest
+    interactions: Closed but unlocked, and trapped.
+    contents:
+      - id: oif-statue-spear
+        type: trap
+        name: The statue's spear
+        trigger: opening the lid of the chest
+        save: Death Ray
+        effect: "The statue releases its spear, positioned over the chest: 1d6 damage to the character opening it if the save fails."
+      - id: oif-statue-chest-hoard
+        type: loot
+        items:
+          - name: Rhodochrosite
+            value: 10 gp
+          - name: Sardonyx
+            value: 50 gp
+          - name: Tourmaline
+            value: 100 gp
+        coins:
+          cp: 698
+          ep: 273

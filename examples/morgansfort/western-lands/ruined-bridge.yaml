@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: ruined-bridge
+type: location
+name: The collapsed bridge
+parent: morgansfort-barony
+description: The old bridge to the island has fallen. Crossing the river is a problem the party must solve.
+notes: If you wish, provide an abandoned boat or raft near the ruined bridge. It may sink if overloaded; a normal check for traps detects the infirmity.
+where: south of the fort, where the road to the Olde Island Fortress meets the river

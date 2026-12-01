@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-cell-f
+type: location
+name: 4f. Sixth Cell
+parent: oif-level-1
+description: |-
+  > [!read]
+  > The door to this room stands open. The floor of this cell is lined with old, damp straw.
+notes: Nothing of interest.

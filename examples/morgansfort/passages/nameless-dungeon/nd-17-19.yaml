@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-17-19
+type: passage
+a: nd-17
+b: nd-19
+nature: door
+closure: closed
+side_a:
+  direction: n
+side_b:
+  direction: s
+  description: Tightly stuck.

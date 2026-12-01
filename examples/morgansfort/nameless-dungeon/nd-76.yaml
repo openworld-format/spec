@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-76
+type: location
+name: 76. Prison
+parent: nd-level-3
+description: The bars are of an unknown alloy, untarnished after untold centuries. An empty metal key hook is screwed into the wall beside the south entrance.
+notes: |-
+  *Layout:* 20'×40', the northeast corner chopped 10' by iron bars; a 20'×20' cell behind the bars with its southwest corner chopped 10' by the same bars; an open hallway south from the main section 10' from the southeast corner; a secret door north in the northwest corner of the cell, which opens only from the other side; a self-resetting trapdoor in the cell's ceiling from the hallway outside room 63.
+
+  There is no key: a Thief or a knock spell can open the lock. The secret door cannot be opened from this side except by magic.

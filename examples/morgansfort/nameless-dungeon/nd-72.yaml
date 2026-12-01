@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-72
+type: location
+name: 72. Irregular Room
+parent: nd-level-3
+notes: "*Layout:* 20'×30', southwest corner chopped 10', a 10'×10' alcove north in the northeast corner, door west to room 71."
+contents:
+  - id: nd-72-chest
+    type: fixture
+    name: Chest
+    interactions: Not locked. It holds 472 copper pieces thinly plated with gold (worth 1 cp each), over a raised bottom so it looks fuller. Spending them as gold is soon found out; melted down they fetch no more than 2 gp in all.
+    description: It appears to be filled with gold coins.
+    where: in the middle of the alcove
+    contents:
+      - id: nd-72-ceiling
+        type: trap
+        name: Falling ceiling block
+        trigger: opening the chest
+        save: Death Ray, adjusted by Dexterity, to jump clear
+        effect: "A 5'×5' section of ceiling above the chest grinds loudly, then falls a round later (the mechanism has corroded): 2d8 to anyone under it who hasn't left the alcove."
+  - id: nd-72-hoard
+    type: loot
+    items:
+      - name: Cursed Scroll
+        notes: All the reader's food, drink (even water) and potions are spoiled at once.
+    coins:
+      sp: 689
+      gp: 377
+    container: a hollow under a flagstone in the southeast corner
+    visibility: hidden
+    discovery: found as a secret door

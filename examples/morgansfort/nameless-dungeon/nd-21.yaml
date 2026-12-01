@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-21
+type: location
+name: 21. Giant Rat Lair
+parent: nd-level-1
+description: The door has a hole in the bottom where two planks have been broken off; the edges have been gnawed. The lair is foul-smelling and filled with bedding of dry grass, twigs, branches and a few moldy rotten pieces of cloth.
+notes: |-
+  *Layout:* 30'×30', open archway centered on the north wall to a 20' hallway to a door north into the main corridor.
+
+  22 adult giant rats and 41 noncombatant young.
+contents:
+  - id: nd-rats
+    type: mob
+    name: Giant rats
+    creatures:
+      - name: Giant Rat
+        count: 22
+        catalog: bfrpg-4e:giant-rat
+    ext:
+      bfrpg:
+        stats: "AC 13, HD ½* (1d4 HP), #At 1 bite, Dam 1d4 + disease, Mv 40', Sv F1, ML 8, XP 10 each"
+        hp:
+          - 1
+          - 2
+          - 2
+          - 2
+          - 4
+          - 1
+          - 4
+          - 2
+          - 3
+          - 4
+          - 4
+          - 4
+          - 3
+          - 3
+          - 1
+          - 1
+          - 1
+          - 1
+          - 1
+          - 3
+          - 3
+          - 3
+  - id: nd-rat-chief-bed
+    type: loot
+    items:
+      - name: Cat's eye ruby
+        value: 5,000 gp
+        notes: One of the three from the mirror in room 32.
+      - name: Malachite
+        value: 10 gp
+      - name: Moss agate
+        value: 10 gp
+      - name: Sardonyx
+        value: 10 gp
+      - name: Bejewelled walking stick
+        value: 80 gp
+      - name: Crystal decanter with a rubber stopper
+        value: 40 gp
+      - name: Ornate gold and silver earring
+        value: 120 gp
+      - name: Heavy engraved silver mug
+        value: 140 gp
+      - name: Potion of Fire Giant Control
+        notes: in a silver vial
+    where: the chief rat's bed, in the far southeast corner
+    contents:
+      - id: nd-ruby-21
+        type: clue
+        name: Cat's eye ruby
+        content: A large cat's eye ruby, cut to fit a setting.
+        targets:
+          - nd-32
+        notes: It fits one of the three empty settings of the mirror in room 32.

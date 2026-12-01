@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-50
+type: location
+name: 50. Pressure Plate Floor
+parent: nd-level-2
+notes: |-
+  *Layout:* 30'×30', open hallway north in the centre of the wall, secret door east to a short passage to an obvious secret door to room 43 in its southeast corner.
+
+  The first character in feels a flagstone settle slightly underfoot and hears a sharp "click". The players will probably find this alarming. In fact every flagstone settles and clicks when stepped on and springs back when weight is removed.

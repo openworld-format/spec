@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-15-door
+type: passage
+a: oif-south-hall
+b: oif-hive
+nature: door
+closure: open
+description: Distorted by age and humidity, it hangs partly open.
+side_a:
+  direction: e
+side_b:
+  direction: w

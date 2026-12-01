@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-pits
+type: location
+name: 17. The Pits
+parent: oif-level-2
+description: |-
+  > [!read]
+  > The floor of this dark room is covered with damp patches of slime, and the air is filled with a repulsive odor.
+notes: "The room is quiet, but anyone listening carefully hears a sound like a boot pulled from sticky mud. Every pit of level 1 drops here. Roll 1d6 for where the gray jelly is: 1-2 near the east pit, 3-4 near the south pit, 5-6 near the west pit."
+contents:
+  - id: oif-gray-jelly-17
+    type: mob
+    name: Gray jelly
+    creatures:
+      - name: Gray Jelly
+        catalog: bfrpg-4e:gray-jelly
+    ext:
+      bfrpg:
+        stats: "AC 12, HD 3, #At 1 pseudopod, Dam 2d8, Mv 1', Sv F3, ML 12, XP 175"
+        hp:
+          - 12

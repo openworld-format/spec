@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-41
+type: location
+name: 41. Empty
+parent: nd-level-2
+notes: |-
+  *Layout:* L-shaped, 40'×20' with a 20'×20' extension west in the southwest corner, door north in the northwest corner, secret door west in the southwest corner.
+
+  Empty. Roll an encounter check when it is entered.

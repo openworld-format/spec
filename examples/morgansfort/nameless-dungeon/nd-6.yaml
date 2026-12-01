@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-6
+type: location
+name: 6. Octagonal Room
+parent: nd-level-1
+notes: |-
+  *Layout:* octagonal, 30'×30', corners chopped 10', doors south, east and west, secret door north to room 7.
+
+  This room is empty.

@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-75
+type: location
+name: 75. The Oven
+parent: nd-level-3
+description: The door is made of brass plates with brass fittings and rivets, completely free of corrosion; it has no lock, only a simple doorknob, and opens easily. Inside, the room is empty save for a large rust-free iron ring set in the centre of the floor, and an Elf's charred skeleton arranged around it, a strong rust-free chain through the ring shackled around its bony wrists.
+notes: "*Layout:* 20'×20', door north in the northwest corner to area 74."
+contents:
+  - id: nd-75-oven
+    type: trap
+    name: The oven
+    trigger: closing the door (it does not close itself)
+    effect: "The room warms rapidly: after one turn everyone inside takes 1 point of damage, and another each turn until death. Nothing stops anyone leaving. Not a trap: an ancient execution device."

@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-33-down
+type: passage
+name: Stairs down to level 2
+a: nd-33
+b: nd-36
+nature: stairs
+side_a:
+  direction: down
+side_b:
+  direction: up
+  label: the open stairway in the centre of the north wall

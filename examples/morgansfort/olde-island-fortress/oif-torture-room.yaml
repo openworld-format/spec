@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-torture-room
+type: location
+name: 5. Torture Room
+parent: oif-level-1
+description: |-
+  > [!read]
+  > This room is furnished with torture implements, including a rack, a brazier, and an iron maiden. Manacles hang from the far walls, while the nearer walls are festooned with hand-held torture devices like whips, flails, branding irons, knives, and pincers. All the metal implements are rusty, and the wooden items such as the rack appear rickety.
+notes: Anyone listening for noise hears a faint rustling somewhere in the room.
+contents:
+  - id: oif-spitting-cobra
+    type: mob
+    name: Spitting cobra
+    creatures:
+      - name: Spitting Cobra
+        catalog: bfrpg-4e:spitting-cobra
+    behavior: Comes and goes through a wide crack under the door to the cells.
+    where: hiding beneath the rack
+    ext:
+      bfrpg:
+        stats: "AC 13, HD 1*, #At 1 bite or 1 spit, Dam 1d4 + poison bite, blindness spit, Mv 30', Sv F1, ML 7, XP 37"
+        hp:
+          - 5

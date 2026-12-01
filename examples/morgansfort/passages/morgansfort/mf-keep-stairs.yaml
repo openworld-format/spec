@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: mf-keep-stairs
+type: passage
+name: Keep stairs
+a: mf-keep
+b: mf-keep-upper
+nature: stairs
+side_a:
+  direction: up
+side_b:
+  direction: down

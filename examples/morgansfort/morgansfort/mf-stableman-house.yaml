@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-stableman-house
+type: location
+name: 8. Stableman's Residence
+parent: morgansfort
+origin:
+  x: 20
+  y: 9
+shape: |
+  a
+  .
+legend:
+  a: mf-stableman-door
+description: "Run-down outside, really bad inside: the stableman and his sons don't know the meaning of housekeeping. Junk is piled everywhere — clothing clean, dirty and unserviceable mixed together, pots and pans, tack and harness mostly needing repair. The kitchen is dirty and the whole place smells foul."
+notes: Hardel or his sons will happily invite favoured characters to "come in for a drink" or "join us for dinner".

@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-42-door
+type: passage
+a: nd-42
+b: nd2-south-corridor
+nature: door
+description: Opens when pushed forcefully from either side, and closes by itself.
+side_a:
+  direction: e
+  label: "an open hallway: 10' east, 30' south"
+  description: Obvious from this side.
+side_b:
+  direction: n
+  visibility: hidden
+  discovery: searching for secret doors

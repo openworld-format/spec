@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-11-12
+type: passage
+a: nd-11
+b: nd-12
+nature: archway
+side_a:
+  direction: w
+side_b:
+  direction: e

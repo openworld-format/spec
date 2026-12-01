@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-16-out
+type: passage
+name: Way out of the rabbit hole
+a: oif-rabbit-hole
+b: olde-island
+nature: tunnel
+description: Daylight shows at its end by day.
+side_a:
+  direction: w
+side_b:
+  direction: in

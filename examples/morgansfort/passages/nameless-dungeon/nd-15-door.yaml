@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-15-door
+type: passage
+a: nd-15
+b: nd1-west-corridor
+nature: door
+description: Jammed open.
+side_a:
+  direction: s
+side_b:
+  direction: n

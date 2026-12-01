@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-49
+type: location
+name: 49. Teleporter
+parent: nd-level-2
+notes: "*Layout:* 30'×10', obvious secret door east in the southeast corner."
+contents:
+  - id: nd-49-teleporter
+    type: trap
+    name: Teleporter
+    trigger: any character or creature entering it
+    effect: Teleported at once to room 85 on the third level.
+    where: the northern 10' of the room

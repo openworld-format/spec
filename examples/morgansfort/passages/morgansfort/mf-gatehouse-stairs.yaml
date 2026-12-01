@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: mf-gatehouse-stairs
+type: passage
+name: Gatehouse stairs
+a: mf-gatehouse
+b: mf-gatehouse-upper
+nature: stairs
+side_a:
+  direction: up
+side_b:
+  direction: down

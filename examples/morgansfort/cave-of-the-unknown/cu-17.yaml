@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: cu-17
+type: location
+name: 17. Dining Room
+parent: cave-of-the-unknown
+description: |-
+  > [!read]
+  > As you open the door, a powerful stench of rotting flesh fills the air.
+
+  > [!read]
+  > Inside the room you see a chilling sight: six people sitting at a table, utensils in hand, about to feast upon mounds of steaming rotten flesh. They turn toward you slowly, and you realize the diners aren't living people... they're zombies. They arise from their seats, moaning, and begin to approach you threateningly...
+notes: After the first text, every character must save vs. Poison or retch for 1 round; those who fail are at -2 on all attacks while in this room.
+contents:
+  - id: cu-zombie-diners
+    type: mob
+    name: Zombie diners
+    creatures:
+      - name: Zombie
+        count: 6
+        catalog: bfrpg-4e:zombie
+    ext:
+      bfrpg:
+        stats: "AC 12 (half damage from blunt weapons, 1 point only from arrows, bolts or sling stones), HD 2, #At 1 bludgeon, Dam 1d8, Mv 20', Sv F2, ML 12, XP 75 each"
+        hp:
+          - 13
+          - 12
+          - 9
+          - 8
+          - 11
+          - 7

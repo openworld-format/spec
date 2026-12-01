@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-outer-hallway
+type: location
+name: 20. Outer Hallway
+parent: oif-level-2
+description: This unlit flagstone passage is empty save for a large gray jelly scouring it for odds and ends.
+contents:
+  - id: oif-gray-jelly-20
+    type: mob
+    name: Gray jelly
+    creatures:
+      - name: Gray Jelly
+        catalog: bfrpg-4e:gray-jelly
+    behavior: Its bulk blocks the passageway.
+    where: at the intersection
+    ext:
+      bfrpg:
+        stats: "AC 12, HD 3*, #At 1, Dam 2d8, Mv 1', Sv F3, ML 12, XP 175"
+        hp:
+          - 11

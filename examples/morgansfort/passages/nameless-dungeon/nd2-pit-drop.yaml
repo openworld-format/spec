@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd2-pit-drop
+type: passage
+name: Pit
+a: nd2-north-corridor
+b: nd-76
+nature: trapdoor
+flow: a-to-b
+side_a:
+  direction: down
+  visibility: hidden
+  label: just outside room 63
+side_b:
+  direction: up
+  label: a self-resetting trapdoor in the cell's ceiling

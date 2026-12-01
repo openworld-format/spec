@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-88
+type: location
+name: 88. Library
+parent: nd-level-3
+description: |-
+  > [!read]
+  > This room appears to be a small library. The walls are made of light reddish-brown stone blocks. Two large bookcases stand against the shorter walls. A small table is set in the middle of the room. The ceiling of the room is covered by a green mossy material, which also runs down the right-hand wall, covering one of the bookshelves. A patch of the moss also covers the top and two legs of the table.
+notes: |-
+  *Layout:* 20'×30', orientation irrelevant, door in the centre of one 30' wall.
+
+  This is the room beyond the door in the tapestry; looking back through the door, the party still sees the path to the dancing maidens. The books are old, musty and in many languages (none Common): not magical, but treatises on astronomy, agriculture, crystal identification and the like, worth as much as 50,000 gp to a sage or wizard; the characters should get no more than 5,000 gp, especially without a way to know their worth. Fire used on the mold will almost certainly set the right-hand shelf alight.
+contents:
+  - id: nd-88-mold
+    type: mob
+    name: Yellow mold
+    creatures:
+      - name: Yellow Mold
+        catalog: bfrpg-4e:yellow-mold
+    behavior: Each round of disturbing it (searching the room, or a spot it covers such as the table) gives a cumulative 10% chance it releases spores, to a maximum of 50%; any attack on it, 50% at once. Because of its size the spores fill the whole room.
+    description: 'The "moss": a large patch of yellow mold turned green by a mineral in the stone.'
+    ext:
+      bfrpg:
+        stats: "AC nil, HD 4*, #At spores, Dam save vs. Death Ray or 1d8 per round for 6 rounds, Mv nil, Sv NM, ML n/a, XP 280"
+        hp:
+          - 28
+  - id: nd-88-spectacles
+    type: loot
+    items:
+      - name: Elvish spectacles
+        notes: "Slender brass frame, lenses of very thin emerald. The wearer can read languages (as the spell). Worn more than an hour, they cause a headache: -2 on attacks and saving throws for 1d4+1 hours after removal."
+    where: on the table top, under the mold
+    visibility: hidden
+    discovery: 1d4+1 rounds searching the table, disturbing the mold

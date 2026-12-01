@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-28
+type: location
+name: 28. Climb Down Tunnel
+parent: nd-level-1
+description: |-
+  > [!read]
+  > The floor of this room is covered with flagstones, each about four feet square. You can see that a flagstone in the northeast corner of the room has been pried up, then roughly replaced.
+
+  > [!read]
+  > You see a tunnel descending straight down. A tarnished but sturdy-looking metal ladder is attached to one side of the tunnel.
+notes: |-
+  *Layout:* irregular, a 30'×20' section with a 30'×20' section attached to the north 20' of the east wall, door south in the southwest corner.
+
+  Read the second text if a character lifts the flagstone.
+contents:
+  - id: nd-28-endless-pit
+    type: trap
+    name: The endless pit
+    trigger: dropping something into the hole, or climbing down the ladder
+    effect: "A stone dropped in is never heard to land; a light dropped in falls further and further until it fades away. A character on the ladder can climb as long as they wish and never reach the bottom; climbing back takes as long or longer. It is an illusion: the pit is only about 8' deep. Short of dispelling it (as 15th-level magic), the only way to discover this is to let go and fall: the effect is then dispelled. Letting go from the ladder does no damage; dropping in from the top does 1d6."
+  - id: nd-28-chest
+    type: loot
+    coins:
+      sp: 280
+      gp: 34
+    container: a small unlocked chest in a niche opposite the ladder, hidden behind an illusion
+    visibility: hidden
+    discovery: only after the illusion is dispelled, such as by touching the wall there

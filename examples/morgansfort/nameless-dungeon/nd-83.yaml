@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-83
+type: location
+name: 83. Compactor
+parent: nd-level-3
+description: |-
+  > [!read]
+  > The walls, ceiling, and floor of this room are a uniform dark terracotta red color. It appears to be empty, but you can see a rectangular outline of a darker color straight across from the entry door.
+notes: "*Layout:* 20'×20', door west in the northwest corner to the hallway."
+contents:
+  - id: nd-83-compactor
+    type: trap
+    name: The compactor
+    trigger: each character entering has a 1 in 4 chance to step on the triggering flagstone
+    disarm: "A knock spell opens the plate for 2d4 rounds. Or: a tiny (¼\") hole in the centre of the ceiling (found as a secret door); a stiff rod at least 5\" long pushed in reverses the mechanism, and the ceiling rises 1' per round, the plate retracting only when it is back at full height. Thieves' tools usually include such a rod; no Remove Traps roll is needed."
+    save: Death Ray, for anyone standing in the door; then a second save
+    effect: "A metal plate slides down from the door frame with great force: a character in the doorway who fails the save takes 2d4 and falls in the doorway, and must save again or be crushed to death (you decide which side a survivor ends up on). Then the ceiling descends 1' per round from 10', killing everyone inside when it reaches the floor. Three or more iron spikes jammed between wall and ceiling stop it for 1d6 rounds before it grinds on, screeching."
+    resets: true
+    notes: "The deactivated trap starts again at once if the floor plate is stepped on: check 1 in 4 for each character leaving, unless they say they avoid it."

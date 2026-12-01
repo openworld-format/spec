@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-4c
+type: passage
+a: oif-cells
+b: oif-cell-c
+nature: door
+description: Its iron-barred door lies twisted in the corridor, ripped from its hinges.
+side_a:
+  direction: w
+side_b:
+  direction: e

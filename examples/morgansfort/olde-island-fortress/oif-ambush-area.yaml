@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-ambush-area
+type: location
+name: 26. Ambush Area
+parent: oif-level-2
+description: A stretch of hallway with two small secret rooms in its walls.
+notes: Foul creatures wrapped in filthy burial garments hide in the two secret rooms, whose doors have small concealed peepholes. They respond stealthily to nearby noise; otherwise they wait until their prey has passed the secret doors. If the party doesn't find the doors (not likely), the ghouls surprise on 1-4 on 1d6.
+contents:
+  - id: oif-ghouls
+    type: mob
+    name: Ghouls
+    creatures:
+      - name: Ghoul
+        count: 5
+        catalog: bfrpg-4e:ghoul
+    where: hidden within the two small secret rooms
+    ext:
+      bfrpg:
+        stats: "AC 14, HD 2*, #At 2 claws, 1 bite, Dam 1d4 claw, 1d4 bite (all plus paralysis), Mv 30', Sv F2, ML 9, XP 100 each. Any character except an Elf hit by a ghoul must save vs. Paralysis or be paralyzed 2d4 turns."
+        hp:
+          - 9
+          - 5
+          - 9
+          - 4
+          - 6

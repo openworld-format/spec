@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-10-12
+type: passage
+a: oif-grand-hall
+b: oif-meeting-room
+nature: door
+description: A short corridor between the grand hall and the meeting room's north door.
+side_a:
+  direction: s
+side_b:
+  direction: n

@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-59-door
+type: passage
+a: nd-59
+b: nd2-north-corridor
+nature: door
+description: Doesn't latch; swings both ways and closes by itself unless held or spiked.
+side_a:
+  direction: s
+side_b:
+  direction: n

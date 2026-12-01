@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: q-western-lands
+type: quest
+name: The Western Lands Campaign
+description: "A frontier keep on the edge of civilization, and three adventures that start from it: the ruins on the island, the Nameless Dungeon in the woods, and the cave of the necromancer."
+notes: "As written, the module is a sandbox: adventures start from the rumours and meetings at the Toothless Dragon. Several scenes have fewer than three clues leading to them: the book gives no more."
+contents:
+  - id: n-rumours
+    type: node
+    name: Rumours at the Toothless Dragon
+    locations:
+      - mf-tavern
+    start: true
+    description: "While equipping and provisioning in Morgansfort, the characters can solicit rumours: 1 gp spent at the tavern (a drink for a patron) buys a roll on the rumour table. Don't re-roll repeats. You may give one rumour at random to each player as starting information; it may be best not to give out all of them. Add false rumours if you wish, but adding true information is not recommended."

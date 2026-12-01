@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: cu-15
+type: location
+name: 15. Laboratory
+parent: cave-of-the-unknown
+description: |-
+  > [!read]
+  > The first thing you notice upon opening the door to this room is the filthy screaming manlike monster chained to the far wall. After taking a moment to compose yourselves, you take note of a long worktable against the right-hand wall, laden with the sort of tools used by morticians. A wooden chair stands beside the table. More interesting perhaps is the chest just to the left of the screeching horror.
+contents:
+  - id: cu-wight
+    type: mob
+    name: Wight
+    creatures:
+      - name: Wight
+        catalog: bfrpg-4e:wight
+    behavior: Its chains break 3d10 rounds after the party enters. It can reach anyone at the chest.
+    ext:
+      bfrpg:
+        stats: "AC 15 (s), HD 3*, #At 1 touch, Dam 1 level drain, Mv 30', Sv F3, ML 12, XP 175"
+        hp:
+          - 14
+  - id: cu-15-chest
+    type: loot
+    items:
+      - name: Potion of Healing
+        quantity: 2
+        notes: wrapped in cloth
+    container: the chest, latched but not locked

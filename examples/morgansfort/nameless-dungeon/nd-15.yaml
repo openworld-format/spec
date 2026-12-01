@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-15
+type: location
+name: 15. Giant Ant Lair
+parent: nd-level-1
+notes: |-
+  *Layout:* 30'×20', open archway centered in the north wall to room 12, door south jammed open in the southwest corner to the hallway.
+
+  Four of the ants are here if surprised.

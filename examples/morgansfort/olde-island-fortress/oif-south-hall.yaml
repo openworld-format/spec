@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-south-hall
+type: location
+name: Southern hallway
+parent: oif-level-1
+description: A hallway running south from the entrance room toward the hive, then east around to the kobold lair and the meeting room.
+contents:
+  - id: oif-pit-south
+    type: trap
+    name: Pit trap
+    trigger: 200 pounds or more on the trapdoor
+    save: Death Ray, Dexterity bonus applies
+    effect: Fall into room 17 on the second level, taking 2d6 damage.
+    resets: true
+    notes: Drops onto the south side of room 17.
+    where: just south of the entrance room
+    visibility: hidden

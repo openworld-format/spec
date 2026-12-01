@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: cu-1
+type: location
+name: 1. Orc Common Room
+parent: cave-of-the-unknown
+description: |-
+  > [!read]
+  > There are many orcs in this room. A few are obviously female; as they see you enter, they flee down the tunnel to the left. The males draw weapons and approach you, grinning.
+notes: "1d8 females are present when the room is first entered; they leave in the first round of combat if they can. A noisy battle draws Onyg and Badushna from room 4: Onyg wades into any invader at once, while Badushna tries to join the other females."
+contents:
+  - id: cu-orc-warriors
+    type: mob
+    name: Orc warriors
+    creatures:
+      - name: Orc
+        count: 28
+        catalog: bfrpg-4e:orc
+    behavior: "Generally 2d6+4 are present; the others are out raiding. While the characters are in the lair, check every second turn (1 on 1d6): an encounter is the remaining orcs coming back."
+    ext:
+      bfrpg:
+        stats: "AC 14, HD 1, #At 1 scimitar, Dam 1d8, Mv 40', Sv F1, ML 8, XP 25 each"
+        hp:
+          - 6
+          - 6
+          - 6
+          - 5
+          - 5
+          - 6
+          - 3
+          - 3
+          - 7
+          - 2
+          - 4
+          - 2
+          - 3
+          - 6
+          - 4
+          - 5
+          - 5
+          - 5
+          - 4
+          - 4
+          - 3
+          - 3
+          - 7
+          - 4
+          - 3
+          - 2
+          - 6
+          - 2

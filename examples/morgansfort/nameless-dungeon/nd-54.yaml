@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-54
+type: location
+name: 54. Moldy Crossing
+parent: nd-level-2
+description: "Two large patches of yellow mold: one covering the door to room 56, the other on the wall beside the door to room 55."
+notes: "*Layout:* 50'×20', open hallway south attached to the south 20' of the west wall, door west 10' north of the centre of the west wall, door north in the northwest corner, open hallway east in the northeast corner, door east 10' south of the centre of the east wall."
+contents:
+  - id: nd-yellow-mold-54
+    type: mob
+    name: Yellow mold
+    creatures:
+      - name: Yellow Mold
+        count: 2
+        catalog: bfrpg-4e:yellow-mold
+    behavior: The patch on the door to 56 surely releases its spores if that door is disturbed; the other has a 25% chance if the door to 55 is opened.
+    ext:
+      bfrpg:
+        stats: "AC nil, harmed only by fire, HD 2*, #At spores, Dam save vs. Death Ray or 1d8 per round for 6 rounds, Mv 0, Sv NM, ML n/a, XP 100 each"
+        hp:
+          - 9
+          - 14

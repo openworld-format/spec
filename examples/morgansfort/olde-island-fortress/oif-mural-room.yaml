@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-mural-room
+type: location
+name: 27. Mural Room
+parent: oif-level-2
+description: |-
+  > [!read]
+  > In the middle of this octagonal room is a waist-high pedestal made of stone. On top of the pedestal is a shallow metal basin, thick with dust.
+  >
+  > The walls of this room are decorated with murals. To your left and your right, colorfully painted men and women in barbaric garb bow or kneel toward the western exit from the room.
+notes: You may place NPCs or monsters within the mural, to be freed along with any trapped characters.
+contents:
+  - id: oif-murals
+    type: trap
+    name: The murals
+    trigger: touching a mural, including searching it for secret doors
+    save: Spells
+    effect: The character is drawn into the mural and becomes an immobile part of the scene.
+  - id: oif-pedestal
+    type: fixture
+    name: Pedestal and basin
+    interactions: Ash is mixed with the dust in the basin. A small chamber carved beneath the basin holds several irregular chunks of aromatic incense. Burning a chunk in the basin frees everyone trapped in the mural.

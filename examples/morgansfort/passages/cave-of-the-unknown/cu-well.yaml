@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: cu-well
+type: passage
+name: The old well
+a: cu-19
+b: cu-hill
+nature: shaft
+description: A circular hole in the ceiling, open to the sky, above an identical hole in the floor full of cold water.
+side_a:
+  direction: up
+side_b:
+  direction: down
+  label: an old well on top of the hill

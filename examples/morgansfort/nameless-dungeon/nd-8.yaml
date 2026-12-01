@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-8
+type: location
+name: 8. Giant Shrew Lair
+parent: nd-level-1
+notes: |-
+  *Layout:* 20'×20', door north in the northwest corner.
+
+  The lower third of the door has been chewed away. The shrew's lair is a pile of smelly refuse in the northeast corner.
+contents:
+  - id: nd-shrew
+    type: mob
+    name: Giant shrew
+    creatures:
+      - name: Giant Shrew
+        catalog: bfrpg-4e:giant-shrew
+    ext:
+      bfrpg:
+        stats: "AC 16, HD 1, #At 2 bites, Dam 1d6/1d6, Mv 60', Sv F2, ML 10, XP 25"
+        hp:
+          - 6
+  - id: nd-8-bag
+    type: loot
+    items:
+      - name: Cat's eye ruby
+        value: 5,000 gp
+        notes: One of the three from the mirror in room 32.
+      - name: Amethyst
+        value: 100 gp
+      - name: Aquamarine
+        value: 500 gp
+      - name: Coral
+        value: 100 gp
+      - name: Onyx
+        value: 75 gp
+    coins:
+      sp: 340
+    container: a bag the shrew collected from another room while building its nest
+    visibility: hidden
+    contents:
+      - id: nd-ruby-8
+        type: clue
+        name: Cat's eye ruby
+        content: A large cat's eye ruby, cut to fit a setting.
+        targets:
+          - nd-32
+        notes: It fits one of the three empty settings of the mirror in room 32.

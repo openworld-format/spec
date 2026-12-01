@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-4a
+type: passage
+a: oif-cells
+b: oif-cell-a
+nature: door
+closure: closed
+description: Rusted iron-grilled door, unlocked.
+side_a:
+  direction: w
+side_b:
+  direction: e

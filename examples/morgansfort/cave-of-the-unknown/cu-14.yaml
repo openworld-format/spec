@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: cu-14
+type: location
+name: 14. Laboratory
+parent: cave-of-the-unknown
+description: |-
+  > [!read]
+  > This room appears to be a laboratory. A number of dusty metal implements and glass vessels are spread across two worktables, one along the left-hand wall and the other against the right-hand wall. The table along the right-hand wall has three glass jars with metal lids. One contains a viscous red liquid, another contains a light brown fluid, and the last contains a green liquid.
+notes: "The red liquid is paint; the brown is honey, harmless and tasty. The green is a green jelly: a finger stuck in it, or an attempt to drink it, makes it attack (and drunk, there is no burning it off)."
+contents:
+  - id: cu-green-jelly
+    type: mob
+    name: Green jelly
+    creatures:
+      - name: Green Jelly
+        catalog: bfrpg-4e:green-jelly
+    where: in the jar of green liquid
+    ext:
+      bfrpg:
+        stats: "AC 12 (hit only by fire or cold), HD 2**, #At 1 acid, Dam: if not scraped off in the first round, it destroys flesh and clothing in 6+1d4 rounds, Mv 1', Sv F2, ML 12, XP 125"
+        hp:
+          - 9

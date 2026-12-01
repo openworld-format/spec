@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: old-road-farms
+type: location
+name: Hamlets along the Old Road
+parent: morgansfort-barony
+description: Farms organized into hamlets of three to eight farmhouses, with the fields around the outside and a grassy commons in the centre.
+where: north of the fort, along the Old Road

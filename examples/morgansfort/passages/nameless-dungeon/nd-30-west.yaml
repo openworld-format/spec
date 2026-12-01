@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-30-west
+type: passage
+name: Double doors at the top of the steps
+a: nd-30
+b: nd1-south-corridor
+nature: door
+closure: open
+side_a:
+  direction: w
+side_b:
+  direction: e

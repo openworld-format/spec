@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-6-7
+type: passage
+a: oif-goblin-hideout
+b: oif-secret-hallway
+nature: door
+side_a:
+  direction: e
+  visibility: hidden
+  discovery: searching for secret doors
+side_b:
+  direction: w
+  visibility: hidden
+  discovery: searching for secret doors

@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-barracks
+type: location
+name: 24. Garrison Barracks
+parent: morgansfort
+origin:
+  x: 3
+  y: 3
+shape: |
+  ..b
+  ..a
+legend:
+  a: mf-barracks-door
+  b: mf-barracks-stairs
+description: The 1st and 2nd Squads are housed here. The east wall is filled with weapon racks; in the northeast corner a landing leads to the stairs up. The rest of the floor is packed with bunks, 22 men squeezed in; at least half are occupied whenever someone enters.
+notes: The men keep quiet, because the officers sleep upstairs.

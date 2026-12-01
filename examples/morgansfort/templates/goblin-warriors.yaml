@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: goblin-warriors
+type: mob
+name: Goblin warriors
+template: true
+creatures:
+  - name: Goblin
+    count: 1
+    catalog: bfrpg-4e:goblin
+behavior: "2d4 per war party (22 in all). AC 14, HD 1-1, #At 1 spear or shortsword, Dam 1d6, Mv 20', Sv F1, ML 9, XP 10 each."
+ext:
+  bfrpg:
+    hp:
+      - 4
+      - 5
+      - 6
+      - 5
+      - 4
+      - 5
+      - 6
+      - 5
+      - 4
+      - 5
+      - 4
+      - 5
+      - 6
+      - 5
+      - 4
+      - 5
+      - 6
+      - 5
+      - 4
+      - 5
+      - 5
+      - 4

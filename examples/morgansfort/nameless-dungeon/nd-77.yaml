@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-77
+type: location
+name: 77. Ape Lair
+parent: nd-level-3
+notes: |-
+  *Layout:* 40'×30', door east in the southeast corner to the hallway, door west in the southwest corner to the hallway, secret door north centered in the north wall to a 10'×10' hallway to an obvious secret door to room 78.
+
+  A small tribe of carnivorous apes: the largest is a male, the others females.
+contents:
+  - id: nd-apes
+    type: mob
+    name: Carnivorous apes
+    creatures:
+      - name: Carnivorous Ape
+        count: 3
+        catalog: bfrpg-4e:carnivorous-ape
+    ext:
+      bfrpg:
+        stats: "AC 14, HD 4, #At 2 claws or 1 thrown rock, Dam 1d4 claw or 1d6 rock, Mv 40', Sv F4, ML 7, XP 240 each"
+        hp:
+          - 21
+          - 11
+          - 16

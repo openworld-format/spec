@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-16
+type: location
+name: 16. Secret Room
+parent: nd-level-1
+notes: "*Layout:* 20'×20', secret door east in the northeast corner."
+contents:
+  - id: nd-16-crossbow
+    type: trap
+    name: Crossbow
+    trigger: opening the secret door
+    effect: Attacks anyone in the line of fire as a 3 HD monster; the bolt does 1d6. Its poison is old and has lost its potency.
+    notes: If the lever in room 5 was pulled down and left that way, it does not fire.
+    where: affixed to the west wall, aimed at the doorway

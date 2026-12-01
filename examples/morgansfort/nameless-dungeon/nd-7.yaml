@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-7
+type: location
+name: 7. Secret Room
+parent: nd-level-1
+description: |-
+  > [!read]
+  > In this small room you see a badly rotted bedroll and a small locked chest.
+notes: "*Layout:* 10'×10', secret door south to room 6."
+contents:
+  - id: nd-7-chest
+    type: fixture
+    name: Small locked chest
+    contents:
+      - id: nd-7-fear-gas
+        type: trap
+        name: Fear gas
+        trigger: opening the chest, by picking the lock or smashing it
+        save: Poison
+        effect: The room swiftly fills with a gas causing fear, as the spell cause fear, for 2d10 rounds.
+      - id: nd-7-coins
+        type: loot
+        coins:
+          cp: 270
+          ep: 161
+        notes: Loose, mixed coins.

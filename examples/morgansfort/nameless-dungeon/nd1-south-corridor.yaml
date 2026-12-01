@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd1-south-corridor
+type: location
+name: Southern corridor
+parent: nd-level-1
+description: A corridor across the south of the level from the crossroad west to the giant bee lair and the spiral.

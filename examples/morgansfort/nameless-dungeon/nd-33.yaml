@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-33
+type: location
+name: 33. Secret Doors
+parent: nd-level-1
+description: A special hallway that curls in a spiral past room 34 and area 35 to the stairs descending to level 2.
+notes: The secret doors marked here form a shortcut to the stairs. The first door's mechanism is an irregularly shaped stone set in the wall; pressing it swivels both the first and second doors open. The third and fourth are opened the same way, by a stone that seems cast from the same mould; you may give a bonus to finding it once the first is known.
+contents:
+  - id: nd-35-pit
+    type: trap
+    name: 35. Pit
+    trigger: 400 pounds or more of characters or creatures on it
+    save: "Death Ray, adjusted by Dexterity: the character jumps clear, 50% to either side"
+    effect: Drops those on it 20' into room 37, for 2d6 damage. The doors close automatically a round after opening.
+    where: in the spiral hallway
+    visibility: hidden

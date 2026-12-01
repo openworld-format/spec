@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: mf-stable-doors-south
+type: passage
+name: Garrison stable doors (south)
+a: mf-knights-quarters
+b: mf-green
+nature: gate

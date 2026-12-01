@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: mf-keep-kitchen-stairs
+type: passage
+name: Kitchen stairs to the cellar
+a: mf-keep
+b: mf-keep-cellar
+nature: stairs
+side_a:
+  direction: down
+side_b:
+  direction: up

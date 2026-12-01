@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-17-drop
+type: passage
+name: Pit trap
+a: nd-17
+b: nd-64
+nature: trapdoor
+flow: a-to-b
+side_a:
+  direction: down
+  visibility: hidden
+  label: the centre of the floor
+side_b:
+  direction: up
+  label: a self-closing trapdoor in the ceiling

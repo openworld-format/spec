@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-79
+type: location
+name: 79. Lesser Pool Room
+parent: nd-level-3
+notes: |-
+  *Layout:* 60'×30', open hallway west in the southwest corner, open hallway east in the northeast corner, secret door centered in the north wall, a 40'×10' pool in the centre.
+
+  Roll a wandering monster check each turn the characters are here.

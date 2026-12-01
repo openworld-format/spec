@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-36
+type: location
+name: 36. Entry Room
+parent: nd-level-2
+notes: |-
+  *Layout:* 20'×30', open stairway ascending north in the centre of the north wall, secret door centered in the west wall, open rickety double doors east to the hallway, barred cell door centered in the south wall to room 37.
+
+  A highly travelled area: roll a wandering monster check whenever it is entered. The entrance to room 37 is a locked cage; the lock is very rusty (half normal chance to pick, double normal chance to break down the bars).

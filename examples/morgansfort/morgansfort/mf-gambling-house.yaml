@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-gambling-house
+type: location
+name: 9. Residence (gambling house)
+parent: morgansfort
+origin:
+  x: 22
+  y: 5
+shape: |
+  b
+  a
+legend:
+  a: mf-gambling-house-door
+  b: mf-gambling-stairs
+description: Plain and unassuming, inside and out.
+notes: Occupied by a portly, middle-aged fellow named Bargus.
+contents:
+  - id: bargus
+    type: npc
+    name: Bargus
+    role: owner of the gambling hall
+    notes: Pays a hefty monthly "protection fee" to the local watch so that nothing happens to his business.

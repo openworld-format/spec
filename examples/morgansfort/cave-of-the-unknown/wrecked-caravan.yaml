@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: wrecked-caravan
+type: location
+name: The wrecked caravan
+parent: morgansfort-barony
+description: An overturned wagon and the remains of a caravan attacked by orcs.
+notes: Easy to find. The orcs stupidly left numerous clues to their direction of travel.
+where: on the trade road, north of Morgansfort
+contents:
+  - id: cu-orc-trail
+    type: clue
+    name: The orcs' trail
+    content: The orcs' trail, plain to follow, leads into the forest toward a hill a few miles north of Morgansfort.
+    targets:
+      - cu-hill
+    leads_to:
+      - n-cu-orc-lair

@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd2-down
+type: passage
+name: Stairs down to level 3
+a: nd2-south-corridor
+b: nd-69
+nature: stairs
+side_a:
+  direction: down
+  label: at the west end
+side_b:
+  direction: up

@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-40-door
+type: passage
+a: nd-40
+b: nd2-south-corridor
+nature: door
+side_a:
+  direction: s
+  label: "an open hallway: 10' south, 30' west, 10' north"
+  description: Obvious from this side.
+side_b:
+  direction: n
+  visibility: hidden
+  discovery: searching for secret doors

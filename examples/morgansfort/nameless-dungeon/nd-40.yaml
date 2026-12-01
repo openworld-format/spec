@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-40
+type: location
+name: 40. Looted Treasure Room
+parent: nd-level-2
+description: The main part of the room is filled with the debris of numerous smashed chests. The long-dead skeleton of a human male is scattered around the room.
+notes: "*Layout:* 20'×20', an open hallway south in the southeast corner runs 10' south, turns west for 30', then north 10' to a secret door, obvious from this side."
+contents:
+  - id: nd-40-blade
+    type: trap
+    name: Scything blade
+    effect: Strikes as a 4 HD monster for 2d8; it killed the man whose bones lie here.
+    resets: true
+    notes: It retracts and resets one round after swinging.
+    where: swings out from the left-hand side of the room entry, 3' up
+  - id: nd-40-copper
+    type: loot
+    coins:
+      cp: 1242
+    notes: "Spread around and mixed with the debris: at least three turns to collect them all."

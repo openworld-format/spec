@@ -1,8 +1,0 @@
-# yaml-language-server: $schema=../../../schema/file.schema.json
-id: auberge-porte
-type: passage
-a: village-de-brume
-b: auberge-salle-commune
-nature: door
-side_a: { direction: n, label: "porte sous l'enseigne, côté nord de la place" }
-side_b: { direction: s, label: porte d'entrée }

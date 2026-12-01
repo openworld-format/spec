@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-6-8
+type: passage
+a: nd-6
+b: nd-8
+nature: door
+description: A door, a short corridor south, then the shrew lair's door, its lower third chewed away.
+side_a:
+  direction: s
+side_b:
+  direction: n

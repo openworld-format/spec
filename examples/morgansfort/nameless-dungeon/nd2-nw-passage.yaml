@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd2-nw-passage
+type: location
+name: Northwest passage
+parent: nd-level-2
+description: A passage behind secret doors, linking the elf princess's double door with rooms 59 and 61.

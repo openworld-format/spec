@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-tower-east
+type: location
+name: 16. East Tower
+parent: morgansfort
+description: "The inner and outer walls are lined with bunks for nine men, each with a trunk underneath; those against the outer wall leave room at the arrow slits. Weapon racks line the walls beside the doors: a sword, spear and crossbow for each guard, quivers of bolts and two daggers each."
+notes: The weapons are the only things of value here; the guards leave no valuables in their trunks.

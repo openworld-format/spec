@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd1-north-corridor
+type: location
+name: Northern corridors
+parent: nd-level-1
+description: Corridors across the north of the level, from the giant ant lair past the octagonal room to the octagonal hall.

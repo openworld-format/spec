@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-inn
+type: location
+name: 14. Iron Helm Inn
+parent: morgansfort
+origin:
+  x: 17
+  y: 3
+shape: |
+  ...
+  ..a
+  ..
+legend:
+  a: mf-inn-door
+description: A common room downstairs, four upstairs rooms each with a full-sized bed and room for two cots, and a "bathhouse" that is little more than a small ground-floor room with a large bathtub.
+contents:
+  - id: lorynn
+    type: npc
+    name: Lorynn
+    role: innkeeper, Lianna's older brother
+    goals: Takes an interest in any human or Elven woman who arrives unattended, giving her free use of the bathhouse and anything else he can think of to curry favour.
+    personality: Unmarried and a little desperate.
+  - id: inn-rooms
+    type: service
+    name: Lodging
+    offers:
+      - name: Cot in the common room
+        price: 1 sp per night
+      - name: Room with a bed
+        price: 1 gp per night, plus 1 sp per cot
+      - name: Use of the bath
+        price: 1 sp per person

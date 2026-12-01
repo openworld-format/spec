@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-75-door
+type: passage
+name: Brass door
+a: nd-75
+b: nd-74
+nature: door
+description: Brass plates, fittings and rivets, free of corrosion; no lock, a simple doorknob.
+side_a:
+  direction: n
+side_b:
+  direction: s

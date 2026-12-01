@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-17
+type: location
+name: 17. Octagonal Room
+parent: nd-level-1
+notes: "*Layout:* octagonal, 30'×30', corners chopped 10', doors in each of the north, south, east and west walls, pit trap in the centre down to room 64."
+contents:
+  - id: nd-17-pit
+    type: trap
+    name: Pit trap
+    effect: Drops into room 64 on the second level.
+    notes: If it is triggered, the skeletons of room 20 come into this room and attack the remaining characters.
+    where: in the centre of the floor
+    visibility: hidden

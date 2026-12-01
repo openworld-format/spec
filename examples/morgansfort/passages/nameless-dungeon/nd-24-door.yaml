@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-24-door
+type: passage
+a: nd-24
+b: nd1-west-corridor
+nature: door
+description: Broken-down, with a missing plank in the upper section.
+side_a:
+  direction: n
+side_b:
+  direction: s

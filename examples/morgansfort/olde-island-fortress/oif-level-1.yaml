@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-level-1
+type: location
+name: Level 1
+parent: olde-island-fortress
+access: passages

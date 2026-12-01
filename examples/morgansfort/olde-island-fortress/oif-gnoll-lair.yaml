@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-gnoll-lair
+type: location
+name: 24. Gnoll Lair
+parent: oif-level-2
+description: |-
+  > [!read]
+  > This room has a foul, musky smell, mixed with the odor of rotting meat. The flickering torchlight reveals a grim chamber full of filth and debris. There are a group of large, hairy humanoids curled up in the corner resting on a pile of rags. Upon entering the room, they lift their heads and sniff the air. With a series of menacing growls, they jump up, grabbing up weapons and bounding across the floor towards you with murder in their eyes!
+notes: Check for surprise as normal and adapt the text. A pack of gnolls resting after a long night of debauchery, in no mood to be disturbed.
+contents:
+  - id: oif-gnolls
+    type: mob
+    name: Gnolls
+    creatures:
+      - name: Gnoll
+        count: 5
+        catalog: bfrpg-4e:gnoll
+    behavior: The largest carries the key to their chest on his belt.
+    ext:
+      bfrpg:
+        stats: "AC 15, HD 2, #At 1 battleaxe, Dam 1d8+1, Mv 30', Sv F2, ML 8, XP 75 each"
+        hp:
+          - 12
+          - 6
+          - 10
+          - 8
+          - 8
+  - id: oif-gnoll-chest
+    type: fixture
+    name: Small locked wooden chest
+    where: under a pile of rags in the corner
+    visibility: hidden
+    contents:
+      - id: oif-gnoll-hoard
+        type: loot
+        coins:
+          cp: 1047
+          sp: 2422
+          gp: 373

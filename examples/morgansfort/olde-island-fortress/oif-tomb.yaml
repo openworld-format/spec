@@ -1,0 +1,171 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-tomb
+type: location
+name: 28. The Tomb
+parent: oif-level-2
+description: |-
+  > [!read]
+  > A thick layer of dust covers everything and the air has a sickening odor of mildew and rot.
+notes: |-
+  This is the room of the "Intro Story" in the Basic Fantasy RPG Core Rules, so your players may recognize it: choose one of three versions (below) before the doors are opened.
+
+  The large bronze doors are held by a wizard lock (10th level of effect against dispel magic) and an ordinary lock of archaic design (+25% to pick). As in the intro story, knock alone will not open them.
+contents:
+  - id: oif-tomb-standard
+    type: event
+    name: Standard version
+    trigger: the Game Master chooses this version
+    effect: |-
+      > [!read]
+      > As you open the bronze doors you see a large room. Within is a stone sarcophagus, resting atop a raised stone platform. Strewn about the floor are many skeletons; from the shape of the skulls and the length of the long bones you suspect the remains are probably human. The walls are decorated with a mural; the paint has faded and chipped away in places.
+
+      If the mural is examined:
+
+      > [!read]
+      > The mural depicts a great battle, with garishly colored runic markings here and there.
+
+      Any attempt to open or move the lid animates the eleven warriors' skeletons, which attack. Opening the sarcophagus is like opening a stuck door; a shoved lid falls and cracks in two. It can also be turned, as in the intro story, or lifted by characters with a total Strength of 30.
+
+      > [!read]
+      > Inside the sarcophagus lies the mummified remains of a barbarian chieftain. The corpse is holding a golden longsword in both its bony hands. The sword gleams, untarnished by time. A large ruby is set in the cross-guard.
+    notes: The sword is a Longsword +1, +2 vs. Undead; this is not known until it is identified, or until its wielder strikes undead.
+    contents:
+      - id: oif-tomb-skeletons
+        type: mob
+        name: Skeletal warriors
+        creatures:
+          - name: Skeleton
+            count: 11
+            catalog: bfrpg-4e:skeleton
+        ext:
+          bfrpg:
+            stats: "AC 13 (half damage from edged weapons, 1 point only from arrows, bolts or sling stones), HD 1, #At 1 shortsword, Dam 1d6, Mv 40', Sv F1, ML 12, XP 25 each"
+            hp:
+              - 6
+              - 7
+              - 5
+              - 5
+              - 6
+              - 6
+              - 4
+              - 8
+              - 4
+              - 5
+              - 8
+      - id: oif-tomb-sword-standard
+        type: loot
+        items:
+          - name: Golden Longsword +1, +2 vs. Undead
+            notes: A large ruby set in the cross-guard
+        where: in the chieftain's hands
+      - id: oif-tomb-cache-standard
+        type: loot
+        items:
+          - name: Large topaz
+            value: 500 gp
+          - name: Potion of Mind Reading
+        coins:
+          cp: 764
+          sp: 140
+          gp: 74
+        container: a secret compartment in the base of the sarcophagus
+        visibility: hidden
+        discovery: found as a secret door
+  - id: oif-tomb-alternate-1
+    type: event
+    name: First alternate version
+    trigger: the Game Master chooses this version
+    effect: |-
+      If the mural is examined:
+
+      > [!read]
+      > When you look more closely at the mural, you notice a particularly large warrior, standing amid numerous slain enemies with a bloody sword in each hand. His face is hidden within his helm, except for his red glowing eyes.
+
+      If the sarcophagus is tampered with (more than merely touched), booming laughter is heard; a round later the warrior steps out of the mural and attacks, laughing all the time. The bones on the floor are earlier tomb-robbers, shown in the mural as the dead around him.
+    notes: |-
+      Slain, the warrior dissolves into smoke with all his equipment. He does not pursue those who leave; when no living foe remains he closes the doors (which re-lock, wizard lock included) and returns to the mural, and anyone he slew moulders to bones, their gear and likeness passing into the mural.
+
+      The chieftain within is uncorrupted, as if asleep, dressed in ancient finery and wearing a gold ring set with a ruby, tied to the magic of the room. If the ring is removed, his flesh turns to dust, and the equipment in the mural tumbles out, doing 1d6 to anyone near that wall (save vs. Death Ray with Dexterity bonus to avoid). Within a turn the warrior and his foes fade from the mural, leaving the wall blank.
+    contents:
+      - id: oif-painted-warrior
+        type: mob
+        name: Painted Warrior
+        creatures:
+          - name: Painted Warrior
+            catalog: bfrpg-4e:painted-warrior
+        ext:
+          bfrpg:
+            stats: "AC 20, HD 5, #At 2 longswords, Dam 1d8 longsword, Mv 40', Sv F5, ML 12, XP 360"
+            hp:
+              - 25
+      - id: oif-mural-arms
+        type: loot
+        items:
+          - name: Leather Armor +2
+          - name: Shortsword +1, +3 vs. Undead
+          - name: Wand of Treasure Finding
+            notes: 9 charges remaining
+        where: falls from the mural when the ring is removed; the rest decays to dust in a few rounds
+      - id: oif-flame-sword
+        type: loot
+        items:
+          - name: Golden Longsword +1, Flames on Command
+            notes: The command word is scribed in runes on the blade; read languages (or a sage) is needed to decode it.
+        container: a shallow depression in the dais, entirely covered by the sarcophagus
+        visibility: hidden
+        discovery: characters with 35 or more total Strength slide the sarcophagus off it
+  - id: oif-tomb-alternate-2
+    type: event
+    name: Second alternate version
+    trigger: the Game Master chooses this version
+    effect: |-
+      If the mural is examined:
+
+      > [!read]
+      > The walls are decorated with a lurid mural depicting a small group of primitive figures bowing before a great reptilian beast. The mural is painted in garish colors, and runic markings are drawn on the wall at regular intervals.
+
+      > [!read]
+      > Inside the sarcophagus lies the mummified remains of the chieftain, his arms folded across his chest. He is holding in his bony hands a gleaming, golden longsword untarnished by time. A brilliant emerald is embedded in the cross-guard.
+
+      If the sword is touched, the chieftain arises and fights: a special undead like a mummy (and turned as one), without mummy rot. He fights until destroyed or until no living foe is in the room, then closes the doors (which re-lock) and returns to his sarcophagus.
+    contents:
+      - id: oif-tomb-portcullis
+        type: trap
+        name: Iron portcullis
+        trigger: anyone stepping onto the stone platform
+        detect: detecting traps on the doorway or the platform
+        effect: An iron portcullis drops across the doorway. A combined Strength of 30 lifts it back up and locks it in place.
+      - id: oif-tomb-gas
+        type: trap
+        name: Bluish gas
+        trigger: any attempt to open or move the lid
+        save: Poison, for anyone within 10' of the sarcophagus
+        effect: "Violently ill for 1d6 rounds: unable to fight, half speed."
+      - id: oif-undead-chieftain
+        type: mob
+        name: Undead Chieftain
+        creatures:
+          - name: Undead Chieftain
+            catalog: bfrpg-4e:undead-chieftain
+        ext:
+          bfrpg:
+            stats: "AC 17, HD 5, #At 1 longsword +1, Dam 1d8+2, Mv 20', Sv F5, ML 12, XP 360"
+            hp:
+              - 25
+      - id: oif-light-sword
+        type: loot
+        items:
+          - name: Golden Longsword +1, Casts Light on Command
+            notes: Command word in runes on the blade; read languages or a sage decodes it. The chieftain must be slain to claim it.
+      - id: oif-tomb-cache-alternate-2
+        type: loot
+        items:
+          - name: Large topaz
+            value: 500 gp
+          - name: Potion of Mind Reading
+        coins:
+          cp: 764
+          sp: 140
+          gp: 74
+        container: beneath a false bottom in the sarcophagus
+        visibility: hidden

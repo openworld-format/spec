@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-8-9-stairs
+type: passage
+name: Hidden stairs to level 2
+a: oif-west-corridors
+b: oif-secret-hallway-2
+nature: stairs
+side_a:
+  direction: down
+  visibility: hidden
+  discovery: searching for secret doors
+  label: behind a secret door between rooms 8 and 9
+side_b:
+  direction: up

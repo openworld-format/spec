@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-48-door
+type: passage
+a: nd-48
+b: nd2-central-corridor
+nature: door
+description: Swivels when pushed and swings back closed when released.
+side_a:
+  direction: s
+  description: Obvious from this side.
+side_b:
+  direction: n
+  visibility: hidden
+  discovery: searching for secret doors

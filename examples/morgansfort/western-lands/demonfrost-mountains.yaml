@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: demonfrost-mountains
+type: location
+name: Demonfrost Mountains
+parent: western-lands
+conditions:
+  - snow
+  - glaciers
+description: A steep, always snowcapped range, with glaciers winding down the rocky slopes. No one lives here save wild men and cold-resistant monsters.

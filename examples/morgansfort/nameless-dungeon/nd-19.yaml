@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-19
+type: location
+name: 19. Spear Trap
+parent: nd-level-1
+notes: |-
+  *Layout:* 20'×20', door south in the southeast corner.
+
+  The door is tightly stuck: only a character of Strength 13+ can open it, rolling their Strength bonus or less on 1d6 (13-15: 1; 16-17: 1-2; 18: 1-3).
+contents:
+  - id: nd-19-spear
+    type: trap
+    name: Spear trap
+    trigger: opening the door
+    effect: A spear shoots from a hole in the wall opposite, attacking the character opening the door as a 4 HD monster for 1d6. It holds only one spear, so it is disarmed after it attacks.
+  - id: nd-19-hatch
+    type: loot
+    coins:
+      sp: 51
+      gp: 36
+    container: a small chamber under the hole the spear is launched from
+    notes: In a rotten sack.
+    visibility: hidden
+    discovery: the hatch is found as a secret door, then a Thief must Open Locks

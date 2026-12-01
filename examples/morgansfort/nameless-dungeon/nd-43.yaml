@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-43
+type: location
+name: 43. Empty
+parent: nd-level-2
+description: There is nothing at all in this room except dust and cobwebs.
+notes: "*Layout:* 20'×20', door south in the southeast corner to the hallway, secret door west to a 10'×10' passage to an obvious secret door to room 50."

@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-kobold-lair
+type: location
+name: 14. Kobold Lair
+parent: oif-level-1
+description: Piles of furs and filthy cloth garments, mostly human-sized and in poor repair, are scattered around the room.
+notes: "A clan of kobolds: 18 adult males and 11 females. Any kobolds met at random come from this pool; there are no other clans on the island. Because of the goblins, the females don't leave the lair, but fight as well as the males if it is invaded. They know about the secret door and use it to get behind the party, or to escape."
+contents:
+  - id: oif-kobold-males
+    type: mob
+    name: Male kobolds
+    creatures:
+      - name: Kobold
+        count: 18
+        catalog: bfrpg-4e:kobold
+    ext:
+      bfrpg:
+        stats: "AC 13, HD ½ (1d4 HP), #At 1 small spear, Dam 1d4, Mv 20', Sv NM, ML 6, XP 10 each"
+        hp:
+          - 2
+          - 4
+          - 4
+          - 3
+          - 3
+          - 3
+          - 3
+          - 4
+          - 3
+          - 3
+          - 2
+          - 2
+          - 3
+          - 4
+          - 3
+          - 4
+          - 2
+          - 3
+  - id: oif-kobold-females
+    type: mob
+    name: Female kobolds
+    creatures:
+      - name: Kobold
+        count: 11
+        catalog: bfrpg-4e:kobold
+    ext:
+      bfrpg:
+        stats: "AC 13, HD ½ (1d4 HP), #At 1 small spear, Dam 1d4, Mv 20', Sv NM, ML 6, XP 10 each"
+        hp:
+          - 2
+          - 4
+          - 4
+          - 3
+          - 3
+          - 3
+          - 2
+          - 4
+          - 2
+          - 1
+          - 2
+  - id: oif-kobold-hoard
+    type: loot
+    items:
+      - name: "Spell Scroll: knock"
+        notes: Opens the ordinary lock of the tomb (28), but not alone its wizard lock.
+    coins:
+      cp: 1735
+      sp: 1085
+      ep: 1195
+    container: a sack under a pile of furs in the corner nearest the secret door
+    visibility: hidden

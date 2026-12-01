@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-61
+type: location
+name: 61. Moaning Room
+parent: nd-level-2
+description: |-
+  > [!read]
+  > This room appears empty; only a few piles of giant insect droppings are visible in this room.
+notes: "*Layout:* 40'×20', door south in the southwest corner, door east 10' from the northeast corner, secret door west in the northwest corner."
+contents:
+  - id: nd-61-moaning
+    type: event
+    name: The moaning
+    trigger: the party has been in the room 1d6 rounds
+    effect: "A low moaning begins and slowly rises in volume and pitch. By the end of the first turn it is too loud for normal conversation: roll a random encounter check, and again every turn while anyone stays. If room 62 is entered after a turn spent here, the flies there cannot be surprised."
+    repeat: each

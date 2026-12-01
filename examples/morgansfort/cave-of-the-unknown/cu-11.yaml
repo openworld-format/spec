@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: cu-11
+type: location
+name: 11. Common Room
+parent: cave-of-the-unknown
+description: |-
+  > [!read]
+  > This large space is a sort of common room, with hallways leading out in every direction. There is a pile of rotten lumber in the southwest corner that may have been a couple of long tables and some chairs a long time ago. The room appears unoccupied.
+notes: Read this once the pit has been dealt with. Make double the usual encounter checks while anyone is here.
+contents:
+  - id: cu-11-pit
+    type: trap
+    name: Pit trap
+    trigger: 150 pounds or more
+    effect: "A 10' deep pit holding a tentacle worm. It doesn't reset: it must be closed by fitting the crank-handle into a hole in the east wall and cranking it back up."
+    where: at the entrance from the pit-trap hallway
+    visibility: hidden
+  - id: cu-tentacle-worm
+    type: mob
+    name: Tentacle worm
+    creatures:
+      - name: Tentacle Worm
+        catalog: bfrpg-4e:tentacle-worm
+    where: in the pit at the entrance
+    ext:
+      bfrpg:
+        stats: "AC 13, HD 3*, #At 6 tentacles, Dam paralysis (save to resist), Mv 40', Sv F3, ML 9, XP 175"
+        hp:
+          - 15

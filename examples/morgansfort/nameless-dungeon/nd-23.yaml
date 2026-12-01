@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-23
+type: location
+name: 23. Left Bent Room
+parent: nd-level-1
+description: |-
+  > [!read]
+  > This room is obviously an ancient alchemical laboratory, containing two long worktables laden with glass and metal implements of alchemy as well as a large kiln in the farthest part of the room.
+notes: "*Layout:* irregular, 40'×20' with a 20'×20' alcove east in the northeast corner, door south in the southeast corner of the alcove."
+contents:
+  - id: nd-23-door-trap
+    type: trap
+    name: Electrical trap on the door
+    trigger: touching the door handle
+    detect: "a Thief can detect it, but it cannot be disarmed: any attempt deals the damage to the Thief"
+    save: Death Ray, for half damage
+    effect: 3d4 damage. It is powered by a lightning crystal, an alchemical creation that can discharge once per round; 9 discharges remain of its original 99. Found only if the door is dismantled.
+  - id: nd-23-equipment
+    type: loot
+    items:
+      - name: Alchemical equipment of glass and dull grey metal
+        value: 5,000 gp in all
+        notes: The metal is of unknown nature, the glass of the finest Elven make and highly fragile. Reselling it is hard; buyers rarely offer the full value.
+  - id: nd-23-tome
+    type: fixture
+    name: Tome of alchemical knowledge
+    description: In the Elven language. So old that it crumbles if touched.
+    where: open on one table
+  - id: nd-23-kiln
+    type: fixture
+    name: Magic kiln
+    interactions: The real treasure of the room, worth 15,000 gp to the right buyer, but it weighs over 1,500 pounds (15,000 cn); the door and part of the wall must come out before it can be taken away.
+    description: Fired by magic, controlled by seven pieces of coloured quartz set in its front.

@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: cu-5-7
+type: passage
+a: cu-5
+b: cu-7
+nature: door
+side_a:
+  direction: e
+  visibility: hidden
+  discovery: turning the torch sconce on its left
+side_b:
+  direction: s
+  visibility: hidden
+  discovery: searching for secret doors

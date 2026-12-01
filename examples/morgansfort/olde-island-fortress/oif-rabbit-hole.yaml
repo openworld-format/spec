@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-rabbit-hole
+type: location
+name: 16. Rabbit Hole
+parent: oif-level-1
+description: |-
+  > [!read]
+  > As you proceed down the secret hallway, you see a faint light in the distance. You see moving figures silhouetted in the dim light, and you hear deep growls...
+
+  > [!read]
+  > As you proceed down the secret hallway, just beyond the range of your light you see glowing eyes. No sooner have you seen them than you begin hearing deep growling...
+notes: Read the first text by day, the second after dark.

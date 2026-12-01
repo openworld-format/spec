@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: ravenstone
+type: location
+name: Free City of Ravenstone
+parent: western-lands
+description: A former Urdish colony that became a free city when the Empire fell. Unlike Slateholm it is still under Urd's influence, and it is the largest provider of slaves to the new Empire. The city is dark, dirty and corrupt.
+notes: Ruled by Countess Olga, daughter of Count Olaf, whom she is said to have done away with in his old age.

@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: morgansfort
+type: location
+name: Morgansfort
+parent: morgansfort-barony
+access: passages
+grid:
+  size: 10
+  unit: ft
+description: "A lonely stronghold on the fringe of civilization: a walled fort with towers, a gatehouse, a keep and a small town within, on the coast south of Slateholm."
+notes: |-
+  Under Baron Morgan Rathwynn, nephew by marriage to Duke Helsung II of Slateholm. A fifth son meant for the priesthood, Morgan made his name fighting humanoid incursions from the southern forests and staked his claim here. More than a decade ago his wife Melaina was slain in an incursion; when his only son Halden turned 21, Morgan handed him the fort and went back to Slateholm. He has not returned in more than five years. Halden has earned the respect of his men and of the people.
+
+  **Construction.** The walls are two courses of stone outside and one inside, filled with packed rubble and dirt, and paved with heavy flagstones. The towers are solid at ground level, with a room on the second floor fitted with arrow slits and used as barracks.
+
+  **Taxes.** All who enter pay 1 sp per person and 1 cp per animal, unless they paid within the last month. Anyone bringing treasure from the Olde Island Fortress, the Cave of the Unknown or the Nameless Dungeon pays 10% on antique coinage at the gatehouse; each taxed coin is stamped. Hiding treasure is punished by public flogging and confiscation of all monetary treasure; informers customarily get 10% of what is confiscated. Forging the stamp is punished the same way.
+
+  **The garrison.** Eight squads of footmen (a sergeant, a corporal and nine privates each), two senior NCOs, five officers, seven knights, Bailiff Tomandy and Baronet Halden. Morale 11 inside the fort, 9 outside it. Privates and corporals wear chainmail and shield, sergeants platemail and shield; all carry longswords.
+contents:
+  - id: garrison-privates
+    type: mob
+    name: Privates of the garrison
+    creatures:
+      - name: Fighter
+        count: 72
+        catalog: bfrpg-4e:fighter
+    behavior: Eight squads; the 1st and 2nd bunk in the barracks, the 3rd to 8th in the towers and above the gatehouse.
+    where: on duty around the fort, nine to a squad
+    ext:
+      bfrpg:
+        stats: "Ftr 1, AC 16, HP 4, #At 1, AB +1, Dam 1d8, Mv 20', ML 11 (9)"
+  - id: garrison-corporals
+    type: mob
+    name: Corporals of the garrison
+    creatures:
+      - name: Fighter
+        count: 8
+        catalog: bfrpg-4e:fighter
+    ext:
+      bfrpg:
+        stats: "1st Squad corporal: Ftr 2, AC 16, HP 8, AB +2. The other 7: Ftr 1, AC 16, HP 5, #At 1, AB +1, Dam 1d8, Mv 20', ML 11 (9)"
+  - id: garrison-sergeants
+    type: mob
+    name: Sergeants of the garrison
+    creatures:
+      - name: Fighter
+        count: 8
+        catalog: bfrpg-4e:fighter
+    ext:
+      bfrpg:
+        stats: "1st, 2nd and 3rd squad sergeants: Ftr 2, AC 18, HP 9, AB +2. The other 5: Ftr 1, AC 18, HP 6, #At 1, AB +1, Dam 1d8, Mv 20', ML 11 (9)"

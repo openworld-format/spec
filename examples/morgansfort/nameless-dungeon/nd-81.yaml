@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-81
+type: location
+name: 81. Empty
+parent: nd-level-3
+notes: |-
+  *Layout:* 60'×30', 10'×10' pillars centered in the north and south ends 10' from the end walls, open hallway west in the northwest corner, open hallway south in the southwest corner 20' to a door, secret door north centered to room 82.
+
+  Each turn the characters are here, roll 1d6: on 1-2 the tiger beetles of room 82 sense them with their antennae, open the secret door and charge.

@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-80
+type: location
+name: 80. Pillared Room
+parent: nd-level-3
+conditions:
+  - magically lit, lavender
+description: Illuminated by magic like a continual light spell, casting a slightly lavender radiance over the whole room.
+notes: |-
+  *Layout:* irregular, a 60'×30' main section joined at its southeast corner to a 30'×20' section, 10'×10' pillars centered in the north and south ends of the main section 10' from the end walls, an open hallway west 10' from the northwest corner, an open hallway west in the southwest corner.
+
+  A major concourse for monsters on this level: roll an encounter check on entering and every turn, at the usual 1 in 6. This is the room shown by the magic mirror in room 32.

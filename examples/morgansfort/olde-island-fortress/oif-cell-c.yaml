@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-cell-c
+type: location
+name: 4c. Third Cell
+parent: oif-level-1
+description: |-
+  > [!read]
+  > It appears that the door to this room was ripped from its hinges by great force. Inside the dank room is a pile of straw and several large bones, apparently quite old. They have marks on them such as would be made by large, blunt teeth.
+notes: Nothing here is of value.

@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: beth
+type: location
+name: City of Beth
+parent: empire-of-urd
+description: The "capital" of the Church of Tah.

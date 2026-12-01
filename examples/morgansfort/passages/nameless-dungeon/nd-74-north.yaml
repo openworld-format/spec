@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-74-north
+type: passage
+name: Stairs north
+a: nd-74
+b: nd3-west-hall
+nature: stairs
+side_a:
+  direction: up
+  label: up 20' to the north
+side_b:
+  direction: down

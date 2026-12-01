@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-87
+type: location
+name: 87. Tapestry Room
+parent: nd-level-3
+description: This room once held several works of art; the only one left is a tapestry, 15' high by 20' wide, hanging in the middle of the south wall.
+notes: "*Layout:* 20'×30', door east in the northeast corner to room 86."
+contents:
+  - id: nd-87-tapestry
+    type: fixture
+    name: The tapestry
+    interactions: "Magical: it activates whenever anyone sings or even speaks the words of its verse. It wavers as in a breeze, the picture shines with an ethereal radiance, and a door appears at the end of the path. Characters can step into the scene, a three-dimensional still life they cannot affect (touching it gives a slight warmth), and walk the path to a door of oak bound with brass: the door to room 88. It stays open one turn after the last character leaves it, and reopens whenever someone in room 88 opens the door. It can be taken down: about 100 pounds (1,000 cn), bulky even rolled, worth 50,000 to 150,000 gp, though no one will offer more than 15,000 gp. It works only hung from sturdy hooks against a solid wall. Taken down while someone is in room 88, that door cannot be opened: the library has magically fresh air but no food or drink."
+    description: Twelve elvish maidens in gossamer gowns of white, green and gold dance around a small fire beneath the boughs of old trees, in shafts of soft moonlight. Three elvish males in purple and silver tunics sit on the gnarled roots, playing silver lyres. Small radiant pixies in the boughs seem to look at whoever stands before it. In the background a path winds away into the forest, toward a city of crystal and silver in the far distance. Very finely woven, of obvious elvish make, with a royal purple border. It hangs by its two upper corner ties from delicate-looking but very strong silver rings.
+    contents:
+      - id: nd-87-verse
+        type: clue
+        name: The tapestry's verse
+        content: |-
+          Woven in flowing elvish script of silver thread all around the border (it rhymes in Elvish, not in Common):
+
+          > "For seasons long gone,
+          > e'er remembered through song,
+          > under midsummer moon and stars;
+          >
+          > "For presently dancing,
+          > in thanks of that given,
+          > 'neath the emerald leaves of yore;
+          >
+          > "For paths yet to follow,
+          > yet lulled from the lyre,
+          > to all who would join our revelry."
+        leads_to:
+          - n-nd-library
+        discovery: reading the elvish script of the border

@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-21-door
+type: passage
+a: nd-21
+b: nd1-central-corridor
+nature: archway
+description: An archway, a 20' hallway north, then a door into the main corridor. The door has a gnawed hole at the bottom.
+side_a:
+  direction: n
+side_b:
+  direction: s

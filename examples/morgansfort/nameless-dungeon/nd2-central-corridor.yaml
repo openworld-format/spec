@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd2-central-corridor
+type: location
+name: Central corridors
+parent: nd-level-2
+description: Corridors east of the entry room, past rooms 43, 44 and 45, and north to the room of the pool and the chapel.

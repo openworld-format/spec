@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-71
+type: location
+name: 71. Statue Gallery
+parent: nd-level-3
+description: |-
+  > [!read]
+  > This large room was evidently once a gallery of statues. In various places around the room are statues which have been toppled and broken; many other spots show signs of statues that have been removed. Only one statue remains intact, in the northeast corner of the room.
+  >
+  > This statue is of an elvish maiden lying back against a small dragon which likewise lies on its belly. In the hands of the maiden is an open book which she is reading. The head of the small dragon lays blissfully asleep in her lap; the tome from which she reads is perched on its dozing head. The maiden is life-sized and the dragon about 10' long, but is coiled about her.
+notes: "*Layout:* 40'×70' with a 10'×10' alcove west in the southwest corner, secret door north in the centre of the north wall to the hallway, secret door east 10' from the northeast corner to a hallway to room 72."
+contents:
+  - id: nd-71-statue
+    type: fixture
+    name: Statue of the maiden and the dragon
+    interactions: "The dragon's mouth is made as a subtle yawn; a bold character reaching in finds a small pull-ring that opens the east secret door: it groans and slides back an inch and can be pushed open. Left unattended and unspiked, the door closes after 1d8 rounds. From the other side it opens with an obvious handle."
+    description: Of an unknown metal, unlike the stone of all the broken statues.

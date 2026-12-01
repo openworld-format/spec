@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-25-26
+type: passage
+a: oif-weapon-room
+b: oif-ambush-area
+nature: corridor
+side_a:
+  direction: w
+side_b:
+  direction: e

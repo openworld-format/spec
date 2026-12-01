@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-12-south
+type: passage
+a: oif-meeting-room
+b: oif-south-hall
+nature: door
+description: The meeting room's south door, onto the corridor to the kobold lair.
+side_a:
+  direction: s
+side_b:
+  direction: n

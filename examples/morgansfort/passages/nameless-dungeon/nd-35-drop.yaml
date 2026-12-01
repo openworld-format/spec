@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-35-drop
+type: passage
+name: The pit
+a: nd-33
+b: nd-37
+nature: trapdoor
+flow: a-to-b
+side_a:
+  direction: down
+  visibility: hidden
+  label: area 35
+side_b:
+  direction: up
+  label: a trapdoor in the ceiling, 15' up, which cannot be opened from this side

@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd3-north-hall
+type: location
+name: Northern hallways
+parent: nd-level-3
+description: Hallways in the north of the level, linking the sealed door, the gargoyle, the empty room, the compactor and room 81.

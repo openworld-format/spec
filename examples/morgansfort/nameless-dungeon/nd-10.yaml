@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-10
+type: location
+name: 10. Room with a Chest
+parent: nd-level-1
+description: |-
+  > [!read]
+  > This room is completely empty save for a large chest, placed against the center of the far wall.
+notes: "*Layout:* 20'×20', door to the north in the southeast corner."
+contents:
+  - id: nd-10-chest
+    type: fixture
+    name: Large chest
+    interactions: Locked with a poorly designed lock (+25% to pick). Inside there is only a scroll. It says "You Lose."
+    contents:
+      - id: nd-10-needle
+        type: trap
+        name: Poison needle
+        detect: "obvious: +50% to detect"
+        save: Poison, for no damage
+        effect: "Old, weak poison: 1d6 damage if not detected."
+  - id: nd-10-gas
+    type: trap
+    name: '"You Lose"'
+    trigger: any character reading the scroll
+    save: Death Ray, for anyone holding the door
+    effect: "The door slams and locks. A character holding it who makes the save takes 2d4 damage (no save) but the door doesn't close completely and can be forced with an Open Doors roll. One round after the door closes, the room fills with poison gas: save vs. Poison each round or take 1d4. Leaving the room stops the damage."

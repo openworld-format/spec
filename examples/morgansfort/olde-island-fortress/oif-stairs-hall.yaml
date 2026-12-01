@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-stairs-hall
+type: location
+name: Stair passage
+parent: oif-level-2
+description: A short passage from the outer hallway to the stairs up to the first level.

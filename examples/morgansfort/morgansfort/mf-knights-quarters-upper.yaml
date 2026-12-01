@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-knights-quarters-upper
+type: location
+name: 23. Knights' Quarters
+parent: mf-knights-quarters
+description: "A small entryway at the south end and a long central hallway down the long axis of the building. Five doors open to the west and two to the east: five small rooms for the junior knights, two large ones for Sir Galadin and Sir Kellin."
+notes: The knights are all from wealthy Slateholm families. Sir Galadin and Sir Kellin swore fealty to Baron Morgan as young men and were assigned to assist his son; their presence is a major reason for the Baronet's success, and it drew the junior knights, who are sworn directly to Halden. As is customary here, all knights are officers.
+contents:
+  - id: sir-kellin
+    type: npc
+    name: Sir Kellin
+    role: senior knight, Major
+    personality: Past thirty, "past his prime" for a cavalryman, but an excellent tactician whose experience gives him wisdom and caution. His sorties against more numerous hobgoblins have made him famous as far as Slateholm.
+    ext:
+      bfrpg:
+        stats: "AC 18, Ftr 4, HP 30, #At 1, AB +3, Dam 1d8, Mv 20', ML 11 (9)"
+    contents:
+      - id: sir-kellin-purse
+        type: loot
+        coins:
+          sp: 13
+  - id: sir-kellin-earrings
+    type: loot
+    items:
+      - name: Pair of earrings that belonged to his mother
+        value: 500 gp
+    where: in Sir Kellin's room
+  - id: sir-galadin
+    type: npc
+    name: Sir Galadin
+    role: Sir Kellin's executive officer, Captain
+    personality: A pious man; what coin he has he donates to the Chapel of Saint Queril.
+    ext:
+      bfrpg:
+        stats: "Ftr 3, AC 18, HP 14, #At 1, AB +2, Dam 1d8, Mv 20', ML 11 (9)"
+  - id: sir-emeric
+    type: npc
+    name: Sir Emeric
+    role: junior knight, Lieutenant
+    ext:
+      bfrpg:
+        stats: "Ftr 2, AC 18, HP 9, #At 1, AB +2, Dam 1d8, Mv 20', ML 11 (9)"
+  - id: sir-emeric-box
+    type: loot
+    coins:
+      ep: 17
+      gp: 14
+    container: small locked box under the bed
+    where: in Sir Emeric's room
+  - id: sir-horn
+    type: npc
+    name: Sir Horn
+    role: junior knight, Lieutenant
+    ext:
+      bfrpg:
+        stats: "Ftr 2, AC 18, HP 10, #At 1, AB +2, Dam 1d8, Mv 20', ML 11 (9)"
+  - id: sir-horn-box
+    type: loot
+    coins:
+      gp: 9
+    container: small locked box under the bed
+    where: in Sir Horn's room
+  - id: sir-mora
+    type: npc
+    name: Sir Mora
+    role: junior knight, Lieutenant
+    ext:
+      bfrpg:
+        stats: "Ftr 2, AC 18, HP 10, #At 1, AB +2, Dam 1d8, Mv 20', ML 11 (9)"
+  - id: sir-mora-box
+    type: loot
+    coins:
+      sp: 2
+      pp: 9
+    container: small locked box under the bed
+    where: in Sir Mora's room
+  - id: sir-ragnan
+    type: npc
+    name: Sir Ragnan
+    role: junior knight, Lieutenant
+    ext:
+      bfrpg:
+        stats: "Ftr 2, AC 18, HP 10, #At 1, AB +2, Dam 1d8, Mv 20', ML 11 (9)"
+  - id: sir-ragnan-box
+    type: loot
+    coins:
+      ep: 15
+    container: small locked box under the bed
+    where: in Sir Ragnan's room
+  - id: sir-gervus
+    type: npc
+    name: Sir Gervus
+    role: junior knight, Lieutenant
+    ext:
+      bfrpg:
+        stats: "Ftr 2, AC 18, HP 9, #At 1, AB +2, Dam 1d8, Mv 20', ML 11 (9)"
+  - id: sir-gervus-box
+    type: loot
+    items:
+      - name: Ring of Spell Turning
+        notes: A family heirloom; turns 6 spells before it stops working. Gervus fears he will "wear it out", so there is a 50% chance it is in the box rather than on his finger.
+    coins:
+      gp: 8
+      pp: 16
+    container: small locked box under the bed
+    where: in Sir Gervus's room

@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd1-west-corridor
+type: location
+name: Western corridor
+parent: nd-level-1
+description: A corridor down the west of the level, from the ant lair to the spiral.

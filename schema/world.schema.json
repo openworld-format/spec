@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Dungeon Maker world package (world.json)",
-  "description": "A whole world as one flat list of objects. See SPEC.md §10.1.",
+  "title": "OpenWorld Format exchange file (.owf)",
+  "description": "A whole world as one flat list of objects. See SPEC.md §14.1.",
   "type": "object",
   "required": ["format", "version", "world", "objects"],
   "properties": {
     "$schema": { "type": "string" },
-    "format": { "const": "dungeon-maker" },
+    "format": { "const": "openworld" },
     "version": { "$ref": "#/$defs/version" },
     "world": { "$ref": "#/$defs/world-info" },
     "objects": {
@@ -33,12 +33,12 @@
     },
 
     "meta-file": {
-      "description": "Content of world.yaml at the root of a YAML folder. See SPEC.md §10.2.",
+      "description": "Content of world.yaml at the root of a YAML folder. See SPEC.md §14.2.",
       "type": "object",
       "required": ["format", "version", "world"],
       "properties": {
         "$schema": { "type": "string" },
-        "format": { "const": "dungeon-maker" },
+        "format": { "const": "openworld" },
         "version": { "$ref": "#/$defs/version" },
         "world": { "$ref": "#/$defs/world-info" }
       },
@@ -51,14 +51,14 @@
       "description": "Stable unique id: lowercase letters, digits and single hyphens."
     },
     "ids": { "type": "array", "items": { "$ref": "#/$defs/id" } },
-    "markdown": { "type": "string", "description": "CommonMark. > [!lire] callouts mark read-aloud text." },
+    "markdown": { "type": "string", "description": "CommonMark. > [!read] callouts mark read-aloud text." },
     "catalog": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9.-]*:.+$",
       "description": "Catalog hint <catalog>:<entry>, e.g. srd-5.1:dire-wolf."
     },
     "check": {
-      "description": "How something is found, opened or resisted. See SPEC.md §3.3.",
+      "description": "How something is found, opened or resisted. See SPEC.md §4.3.",
       "oneOf": [
         { "type": "string", "minLength": 1 },
         {
@@ -81,7 +81,7 @@
       "additionalProperties": { "type": "object" }
     },
     "grid": {
-      "description": "Size of one cell of a shape. See SPEC.md §5.3.",
+      "description": "Size of one cell of a shape. See SPEC.md §8.5.",
       "type": "object",
       "required": ["size", "unit"],
       "properties": {
@@ -91,7 +91,7 @@
       "additionalProperties": false
     },
     "orientation": {
-      "description": "Compass direction at the top of the drawings. See SPEC.md §5.3.",
+      "description": "Compass direction at the top of the drawings. See SPEC.md §8.5.",
       "type": "object",
       "required": ["up"],
       "properties": { "up": { "enum": ["n", "e", "s", "w"] } },
@@ -99,7 +99,7 @@
     },
 
     "base": {
-      "description": "Attributes shared by every object. See SPEC.md §4.",
+      "description": "Attributes shared by every object. See SPEC.md §6.2.",
       "type": "object",
       "required": ["id", "type"],
       "properties": {
@@ -140,7 +140,7 @@
     },
 
     "quest": {
-      "description": "A quest of the scenario; its parent, if any, is a larger quest. See SPEC.md §9.1.",
+      "description": "A quest of the scenario; its parent, if any, is a larger quest. See SPEC.md §12.1.",
       "allOf": [{ "$ref": "#/$defs/base" }],
       "properties": {
         "type": { "const": "quest" }
@@ -148,7 +148,7 @@
     },
 
     "node": {
-      "description": "A scene of the scenario; its parent is the one quest it belongs to. See SPEC.md §9.2.",
+      "description": "A scene of the scenario; its parent is the one quest it belongs to. See SPEC.md §12.2.",
       "allOf": [{ "$ref": "#/$defs/base" }],
       "properties": {
         "type": { "const": "node" },
@@ -182,7 +182,7 @@
         "shape": {
           "type": "string",
           "pattern": "^[^\\t]*$",
-          "description": "Text floor plan: . floor, # wall, space outside, other glyphs from legend. See SPEC.md §5.3."
+          "description": "Text floor plan: . floor, # wall, space outside, other glyphs from legend. See SPEC.md §8."
         },
         "legend": {
           "type": "object",
@@ -302,8 +302,8 @@
         "type": { "const": "clue" },
         "content": { "$ref": "#/$defs/markdown" },
         "targets": { "$ref": "#/$defs/ids" },
-        "node": { "$ref": "#/$defs/id", "description": "The node where it is found. See SPEC.md §9.3." },
-        "leads_to": { "$ref": "#/$defs/ids", "description": "The nodes it points to. See SPEC.md §9.3." }
+        "node": { "$ref": "#/$defs/id", "description": "The node where it is found. See SPEC.md §12.3." },
+        "leads_to": { "$ref": "#/$defs/ids", "description": "The nodes it points to. See SPEC.md §12.3." }
       }
     },
 

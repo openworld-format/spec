@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: mf-warehouse-door
+type: passage
+name: Warehouse doors
+a: mf-warehouse
+b: mf-square
+nature: door
+closure: locked
+description: Locked at night.

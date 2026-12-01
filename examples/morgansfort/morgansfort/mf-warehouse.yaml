@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-warehouse
+type: location
+name: 12. Common Warehouse
+parent: morgansfort
+origin:
+  x: 23
+  y: 3
+shape: |
+  ..
+  ..
+  ..
+  a.
+legend:
+  a: mf-warehouse-door
+description: A huge wooden structure whose open interior is filled with crates, barrels, bales and sacks of dry goods.
+notes: Run by the local merchants' guild; storage costs 1 gp per week. By day the clerk Sardas and three labourers, Valdin, Tamas and Kaino, handle the freight; the labourers sleep here at night, the clerk at the inn. All four are normal men with 3 hp, and in time of need each has leather armour, a shortbow and arrows, and a spear. Locked at night; the watch keeps a close eye on it.
+contents:
+  - id: warehouse-storage
+    type: service
+    name: Storage space
+    offers:
+      - name: Storage
+        price: 1 gp per week

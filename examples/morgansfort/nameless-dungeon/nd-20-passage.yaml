@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-20-passage
+type: location
+name: Short secret passage
+parent: nd-level-1
+description: "The mortal remains of an Elf lie scattered about the passageway: skull and bones, and chainmail, shield and sword rusted beyond use."
+contents:
+  - id: nd-20-coins
+    type: loot
+    coins:
+      sp: 270
+      gp: 42
+    notes: Ancient coins scattered around; at least one full turn for one character to pick them all up.

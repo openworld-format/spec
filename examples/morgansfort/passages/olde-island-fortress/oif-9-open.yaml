@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-9-open
+type: passage
+a: oif-west-corridors
+b: oif-goblin-lair
+nature: corridor
+side_a:
+  direction: w
+side_b:
+  direction: e

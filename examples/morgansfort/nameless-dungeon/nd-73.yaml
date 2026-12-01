@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-73
+type: location
+name: 73. Evil Temple
+parent: nd-level-3
+description: |-
+  > [!read]
+  > This appears to be a temple to some forgotten god of evil. The walls are painted with extensive murals of disturbing evil acts, and a pentacle 20 feet in diameter painted in blood dominates the room. The bloody pentacle appears to be fresh. You hear a moaning breeze, yet you feel no air movement.
+notes: "*Layout:* 60'×50', northeast and northwest corners chopped 20', double doors north to the hallway."
+contents:
+  - id: nd-shadows
+    type: mob
+    name: Shadows
+    creatures:
+      - name: Shadow
+        count: 7
+        catalog: bfrpg-4e:shadow
+    behavior: Surprise on 1-5 on 1d6; they guard the treasure under the pentacle.
+    ext:
+      bfrpg:
+        stats: "AC 13 (m), HD 2*, #At 1 touch, Dam 1d4 + 1 point Strength drain, Mv 30', Sv F2, ML 12, XP 100 each; at 0 Strength a character becomes a Shadow"
+        hp:
+          - 9
+          - 8
+          - 11
+          - 11
+          - 9
+          - 8
+          - 10
+  - id: nd-73-hoard
+    type: loot
+    items:
+      - name: Cat's eye ruby
+        value: 5,000 gp
+        notes: One of the three from the mirror in room 32.
+      - name: Bracelet
+        value: 900 gp
+      - name: Non-magical ring
+        value: 1,300 gp
+      - name: Ring of Delusion
+    coins:
+      gp: 280
+      pp: 90
+    container: beneath a loose flagstone in the centre of the pentacle
+    notes: "All the non-magical items, coins included, are cursed: monsters of evil nature or animal intelligence always attack their bearers first and never check morale while a bearer lives. One remove curse cast on the whole treasure, gathered in a pile, lifts the curse."
+    visibility: hidden
+    contents:
+      - id: nd-ruby-73
+        type: clue
+        name: Cat's eye ruby
+        content: A large cat's eye ruby, cut to fit a setting.
+        targets:
+          - nd-32
+        notes: It fits one of the three empty settings of the mirror in room 32.

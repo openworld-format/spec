@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-keep-upper
+type: location
+name: 25. Keep, 2nd floor
+parent: mf-keep
+description: Rooms for the Baron and his wife, currently disused, and for the Baronet.

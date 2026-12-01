@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-entrance-stairs
+type: passage
+name: Stairs into the ruins
+a: olde-island
+b: oif-entrance
+nature: stairs
+side_a:
+  direction: down
+side_b:
+  direction: up
+  label: the stairs on the north side of the room

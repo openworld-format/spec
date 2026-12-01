@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-39
+type: location
+name: 39. Former Ghoul Storage
+parent: nd-level-2
+description: The room is littered with fragments of torn cloth, pieces of giant insect carapace and small rotten bits of carrion. A foul smell clings to anyone who enters, for 2d6 turns after they leave.
+notes: |-
+  *Layout:* cross-shaped, 40'×40' with all four corners indented, door west in the south end of the west wall to the hallway.
+
+  Long ago someone stored many ghouls here in suspended animation: opening the door without first speaking a magic word would reanimate them. Recently a giant ant scout opened it; the ghouls killed it and spread out through the dungeon. There are no ghouls here now.

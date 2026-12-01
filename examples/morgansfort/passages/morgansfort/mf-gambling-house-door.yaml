@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: mf-gambling-house-door
+type: passage
+name: Bargus's door
+a: mf-gambling-house
+b: mf-square
+nature: door

@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-22
+type: location
+name: 22. Oracle Room
+parent: nd-level-1
+description: |-
+  > [!read]
+  > You see two metal chairs arranged facing a carved stone face in the center of the east wall. The face is of an older Human male, with flowing hair and beard forming a circle around the face. Its eyes are closed, but the mouth is open slightly, just enough to admit a single coin.
+notes: |-
+  *Layout:* 20'×20', door west in the southwest corner.
+
+  Roughly carved into the metal seat of the right-hand chair is a message: "Beware the odds."
+contents:
+  - id: nd-oracle
+    type: npc
+    name: The stone face
+    role: oracle
+    goals: When coins worth 10 gp are put in its mouth, it opens its eyes and says "Ask."
+    personality: "When anyone sits in either chair, it opens its eyes and says: \"Pay my toll and I'll answer you, pay me well and I'll be true.\" Then its eyes close again."
+    contents:
+      - id: nd-oracle-answers
+        type: clue
+        name: The oracle's answers
+        content: Detailed answers about any of the three levels of the dungeon.
+        leads_to:
+          - n-nd-level-2
+          - n-nd-level-3
+        notes: Every odd-numbered answer (first, third…) is a cunning lie; every even-numbered one is true.
+        discovery: Sit in a chair and pay the toll of 10 gp
+      - id: nd-oracle-hoard
+        type: loot
+        coins:
+          pp: 17
+          gp: 25
+          sp: 3
+          cp: 29
+        container: behind the stone face
+        visibility: hidden
+        discovery: "Tearing the face from the wall with stonecutting tools: 6 turns, minus 1d4 if a dwarf, miner or stonecutter does it. Noisy: each turn, 1-2 on 1d6 for a random encounter."

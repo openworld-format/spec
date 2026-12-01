@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd2-east-corridor
+type: location
+name: Eastern corridor
+parent: nd-level-2
+description: A corridor down the east side of the level, from the black widow's room past rooms 67 and 68.

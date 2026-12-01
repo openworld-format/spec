@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: corvis
+type: location
+name: Island of Corvis
+parent: western-lands
+description: The site of what remains of the Empire of Urd. When the first Urdish colonists arrived, they met the natives, who called themselves Covari.
+notes: The Covari worked in bronze, worshipped the gods of nature and burned or drowned anyone convicted of working arcane magic. Their last Overking died without heir a decade before the colonists came. The Urds worked in iron and steel and accepted magic-users. Treaties failed, and the better organized Urds subjugated the Covari. Most Urdish citizens on Corvis now descend in part from the Covari; some still remember the old gods and dream of overthrowing the Empire.

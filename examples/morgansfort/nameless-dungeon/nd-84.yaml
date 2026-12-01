@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-84
+type: location
+name: 84. Empty
+parent: nd-level-3
+notes: |-
+  *Layout:* 20'×30', door north centered to the hallway.
+
+  The door is firmly stuck. If it is forced, the gargoyle in room 85 is alerted and tries to ambush the party from behind.

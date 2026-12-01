@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-bank
+type: location
+name: 4. Bank
+parent: morgansfort
+origin:
+  x: 17
+  y: 12
+shape: |
+  .a
+  ..
+legend:
+  a: mf-bank-door
+description: This thick stone building, ostentatiously furnished, holds the keep's valuables. Heavy, narrowly spaced iron bars and a strong locked door divide the room in half; behind a row of slots in the bars, 1d4 clerks handle routine transactions at a long counter.
+notes: The president and vice-president have offices at the back, where they handle loans. A stone vault there has a 4-inch steel door; only the bank officers have keys. One or two off-duty soldiers guard the bank at any time, day or night.

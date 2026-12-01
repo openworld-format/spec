@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: mf-mage-door
+type: passage
+name: Thelan's door
+a: mf-mage-house
+b: mf-square
+nature: door
+closure: locked
+description: Heavy and iron-bound, carved with an obscure mystical symbol.

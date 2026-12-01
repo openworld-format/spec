@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-rogue-orcs
+type: location
+name: 8. Rogue Orcs
+parent: oif-level-1
+notes: "Five rogue male orcs hide out here, using the fighting between kobolds and goblins to loot the rest of the dungeon. They know about the secret door: if they hear the party approach or try to force the door, they slip out through it and try to sneak up behind them."
+contents:
+  - id: oif-orcs
+    type: mob
+    name: Rogue orcs
+    creatures:
+      - name: Orc
+        count: 5
+        catalog: bfrpg-4e:orc
+    ext:
+      bfrpg:
+        stats: "AC 14, HD 1, #At 1 longsword, Dam 1d8, Mv 30', Sv F1, ML 8, XP 25 each"
+        hp:
+          - 4
+          - 3
+          - 5
+          - 7
+          - 4
+  - id: oif-orc-sacks
+    type: loot
+    items:
+      - name: Gold flagon
+        quantity: 2
+        value: 80 gp each, 200 gp as a set
+      - name: Necklace
+        value: 300 gp
+    coins:
+      sp: 2182
+      gp: 463
+    container: a pair of large sacks

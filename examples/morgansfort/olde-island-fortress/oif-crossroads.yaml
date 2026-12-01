@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-crossroads
+type: location
+name: 22. Crossroads Room
+parent: oif-level-2
+notes: Six hobgoblins are exploring here, not expecting adventurers; roll for surprise normally. They don't know about the gnolls in room 24. A fight here surely warns the gnolls, who wait until it is over to fall on the weakened victors.
+contents:
+  - id: oif-hobgoblins
+    type: mob
+    name: Hobgoblins
+    creatures:
+      - name: Hobgoblin
+        count: 6
+        catalog: bfrpg-4e:hobgoblin
+    ext:
+      bfrpg:
+        stats: "AC 14, HD 1, #At 1 scimitar, Dam 1d8, Mv 30', Sv F1, ML 8, XP 25 each"
+        hp:
+          - 7
+          - 4
+          - 7
+          - 2
+          - 3
+          - 2

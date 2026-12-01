@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-20-21
+type: passage
+a: oif-outer-hallway
+b: oif-large-hall
+nature: door
+description: A stout wooden door.
+side_a:
+  direction: e
+side_b:
+  direction: w

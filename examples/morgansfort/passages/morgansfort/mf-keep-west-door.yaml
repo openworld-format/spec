@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: mf-keep-west-door
+type: passage
+name: Keep, west door
+a: mf-keep
+b: mf-green
+nature: door

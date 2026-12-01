@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-11
+type: location
+name: 11. Giant Ant Lair
+parent: nd-level-1
+notes: |-
+  *Layout:* 20'×30', door east in the northeast corner, open archway centered in the west wall to room 12.
+
+  Rooms 11 to 15 are the lair of sixteen giant ants. They fight to the death once engaged: use morale 7 only when first met. This room holds the first four, the first being the queen, larger but with the same statistics. If combat occurs here, four more ants arrive from the neighbouring rooms each round until all have come.
+contents:
+  - id: nd-giant-ants
+    type: mob
+    name: Giant ants
+    creatures:
+      - name: Giant Ant
+        count: 16
+        catalog: bfrpg-4e:giant-ant
+    behavior: Four here, four each in rooms 13, 14 and 15 if surprised.
+    ext:
+      bfrpg:
+        stats: "AC 17, HD 4, #At 1 bite, Dam 2d6, Mv 60' (10'), Sv F4, ML 7/12, XP 240 each"
+        hp:
+          - 24
+          - 12
+          - 20
+          - 23
+          - 20
+          - 14
+          - 17
+          - 20
+          - 18
+          - 14
+          - 23
+          - 23
+          - 24
+          - 11
+          - 22
+          - 21
+  - id: nd-ant-queen-hoard
+    type: loot
+    items:
+      - name: Platinum clasp
+        value: 1,100 gp
+      - name: Coronet engraved with the sigil of an important noble family
+        value: 1,000 gp
+      - name: Medallion
+        value: 1,000 gp
+    where: among the queen's bedding

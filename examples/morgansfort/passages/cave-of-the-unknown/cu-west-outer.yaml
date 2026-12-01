@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: cu-west-outer
+type: passage
+a: cu-west-hall
+b: cu-outer-passage
+nature: door
+side_a:
+  direction: n
+  visibility: hidden
+  discovery: searching for secret doors
+side_b:
+  direction: s
+  visibility: hidden
+  discovery: searching for secret doors

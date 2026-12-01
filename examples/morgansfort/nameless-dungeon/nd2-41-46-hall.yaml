@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd2-41-46-hall
+type: location
+name: Hallway between rooms 41 and 46
+parent: nd-level-2
+description: A 40' hallway.

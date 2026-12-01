@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-29
+type: location
+name: 29. Teleporter
+parent: nd-level-1
+notes: "*Layout:* irregular, 30'×20' with a 10' deep extension in the north 20' of the east wall, door south in the southwest corner."
+contents:
+  - id: nd-29-teleporter
+    type: trap
+    name: Teleporter
+    trigger: any character or creature entering the extension
+    effect: Teleported, with no saving throw, to area 37 on the second level.
+    where: the eastern 10'×20' extension

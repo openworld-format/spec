@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: cu-16
+type: location
+name: 16. Laboratory
+parent: cave-of-the-unknown
+description: |-
+  > [!read]
+  > This room is obviously another laboratory, but it is in disrepair. Several work tables are scattered around the room; one is missing the legs at one end and thus sits at a crazy angle. In the far left corner of the room, several large mushrooms are visible.
+notes: A search takes at least three turns and finds nothing of value.
+contents:
+  - id: cu-shriekers
+    type: mob
+    name: Shriekers
+    creatures:
+      - name: Shrieker
+        count: 3
+        catalog: bfrpg-4e:shrieker
+    behavior: They start shrieking one round after the door is opened.
+    description: The large mushrooms.
+    ext:
+      bfrpg:
+        stats: "AC 13, HD 3, #At shrieking, Dam nil, Mv 5', Sv F1, ML 12, XP 145 each"
+        hp:
+          - 13
+          - 12
+          - 18

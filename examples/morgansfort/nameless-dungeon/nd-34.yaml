@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-34
+type: location
+name: 34. Secret Room
+parent: nd-level-1
+description: |-
+  > [!read]
+  > This small room contains a small chest with a cunningly crafted statue of a spider standing over it.
+notes: "*Layout:* 10'×10', secret door north to the spiral hallway 33."
+contents:
+  - id: nd-34-spider
+    type: mob
+    name: Giant crab spider
+    creatures:
+      - name: Giant Crab Spider
+        catalog: bfrpg-4e:giant-crab-spider
+    behavior: If the chest is touched or moved in any way, it is restored to normal and attacks immediately.
+    description: The statue is a real giant crab spider, magically reduced in size and turned to stone.
+    ext:
+      bfrpg:
+        stats: "AC 13, HD 2*, #At 1 bite, Dam 1d8 + poison (save at +2), Mv 40', Sv F2, ML 7, XP 100"
+        hp:
+          - 15
+  - id: nd-34-scrolls
+    type: loot
+    items:
+      - name: Scroll of Protection from Lycanthropes
+      - name: Cursed Scroll
+        notes: "Makes the reader's nose warty and deformed: -5 to all Charisma-related rolls; only remove curse cures it."
+    container: the small chest

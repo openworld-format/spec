@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-49-teleport
+type: passage
+name: Teleporter
+a: nd-49
+b: nd-85
+nature: portal
+flow: a-to-b
+side_a:
+  direction: n
+  label: the northern 10' of the room
+side_b:
+  direction: in

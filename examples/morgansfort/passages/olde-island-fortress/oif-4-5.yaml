@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-4-5
+type: passage
+a: oif-cells
+b: oif-torture-room
+nature: corridor
+description: At the far end the corridor opens into the torture room. The spitting cobra comes and goes through a wide crack under the door.
+side_a:
+  direction: s
+side_b:
+  direction: n

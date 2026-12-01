@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-ramparts
+type: location
+name: The ramparts
+parent: morgansfort
+conditions:
+  - open to the weather
+description: The paved top of the curtain wall, joining the towers and the gatehouse.

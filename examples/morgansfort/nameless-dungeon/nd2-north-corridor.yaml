@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd2-north-corridor
+type: location
+name: Northern corridor
+parent: nd-level-2
+description: A corridor across the north of the level, from the ghoul lair to the black widow's room.
+contents:
+  - id: nd2-pit-63
+    type: trap
+    name: Pit
+    trigger: at least 200 pounds passing the centre of the trapdoor
+    effect: Drops everyone in the square 20' to room 76 on the third level.
+    where: just outside the north door of room 63
+    visibility: hidden

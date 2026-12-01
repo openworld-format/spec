@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: cu-8
+type: location
+name: 8. Prison
+parent: cave-of-the-unknown
+description: Four cells behind rusty bars, two on each side, with double doors and a torch sconce on the west side of them.
+notes: "Entered normally, there is no light but the party's. Before midnight Gwelayn is in the northwest cell and Saril in the northeast; after midnight only Saril. Either woman calls out as soon as it's obvious the characters aren't zombies. The southwest cell has a secret door that doesn't quite close (any search finds it), opened by a loose stone in the upper right corner. The rusty bars can be bent on 1 on 1d12, adding the character's Strength bonus to the range (13 Strength: 1-2; 16: 1-3; 18: 1-4)."
+contents:
+  - id: cu-8-awaken
+    type: event
+    name: Waking up as prisoners
+    trigger: the characters arrive as subdued or sleeping victims (room 6)
+    effect: |-
+      They wake in the southwest cell, one torch lit in the sconce on the west side of the double doors.
+
+      > [!read]
+      > You awaken in a small cell. The only light comes from a torch outside your cell. You can't see the entire space outside the cell, but you can see that there is another cell across from yours.
+
+      If they begin talking among themselves, Saril calls out to them.
+  - id: gwelayn
+    type: npc
+    name: Gwelayn
+    role: Kardon Karien's daughter
+    notes: If Zelinth completes her transformation, she becomes his zombie "wife" (see Zelinth).
+    presence: in the northwest cell until midnight
+    ext:
+      bfrpg:
+        stats: "AC 11, NM, #At 1 fist or weapon, Dam 1d3 or weapon, Mv 40', Sv NM, ML 5; HP 2"
+  - id: saril
+    type: npc
+    name: Saril
+    role: Gwelayn's serving maid
+    notes: "Zelinth has forgotten her and gives her no food or water: she may be in poor shape."
+    presence: in the northeast cell
+    ext:
+      bfrpg:
+        stats: "AC 11, NM, #At 1 fist or weapon, Dam 1d3 or weapon, Mv 40', Sv NM, ML 5; HP 2"
+    contents:
+      - id: cu-saril-tale
+        type: clue
+        name: What Saril heard
+        content: "Zelinth told Gwelayn he would make her his wife. She said \"Never!\" He answered: \"Don't worry, my dear, you'll change your mind after you've arisen from my altar.\""
+        leads_to:
+          - n-cu-altar
+        presence: after midnight, when only Saril is here

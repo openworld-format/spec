@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-46
+type: location
+name: 46. Old Chapel
+parent: nd-level-2
+description: |-
+  > [!read]
+  > Sixteen human-sized figures in rotting clothing kneel in this room before a decrepit-looking wooden altar. The creatures do not appear to move, not even to breathe, and there is an odor of decay in the air.
+notes: |-
+  *Layout:* 30'×30', door north in the northwest corner to the hallway, secret door centered in the south wall to a 40' hallway to room 41.
+
+  Once a chapel of the god of the undead. The zombies kneel in two rows and don't move until someone attacks one or touches the altar.
+contents:
+  - id: nd-zombies-46
+    type: mob
+    name: Kneeling zombies
+    creatures:
+      - name: Zombie
+        count: 16
+        catalog: bfrpg-4e:zombie
+    ext:
+      bfrpg:
+        stats: "AC 12 (half damage from blunt weapons, 1 point only from arrows, bolts or sling stones), HD 2, #At 1 weapon, Dam 1d8, Mv 20', Sv F2, ML 12, XP 75 each"
+        hp:
+          - 5
+          - 7
+          - 8
+          - 9
+          - 8
+          - 9
+          - 9
+          - 9
+          - 8
+          - 8
+          - 10
+          - 8
+          - 12
+          - 13
+          - 14
+          - 10
+  - id: nd-46-altar
+    type: fixture
+    name: Decrepit wooden altar
+    interactions: "Rotten: any attempt to move it makes it collapse. It blocks the secret door."
+    where: against the south wall, in front of the secret door

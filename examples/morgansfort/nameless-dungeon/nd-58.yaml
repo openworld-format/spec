@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-58
+type: location
+name: 58. Ghoul Lair
+parent: nd-level-2
+description: The room smells bad; little but a few bones and large bloodstains. Hunting has been poor lately, and the ghouls are hungry...
+notes: |-
+  *Layout:* 20'×20', door west in the southwest corner.
+
+  The door is barred when the characters come, so unless they are very inventive the ghouls can't be surprised; they let one or two characters (at most) in so they can flank them.
+contents:
+  - id: nd-ghouls-58
+    type: mob
+    name: Ghouls
+    creatures:
+      - name: Ghoul
+        count: 4
+        catalog: bfrpg-4e:ghoul
+    ext:
+      bfrpg:
+        stats: "AC 14, HD 2*, #At 2 claws, 1 bite, Dam 1d4 claw, 1d4 bite (all plus paralysis), Mv 30', Sv F2, ML 9, XP 100 each. Any character except an Elf hit by a ghoul must save vs. Paralysis or be paralyzed 2d4 turns."
+        hp:
+          - 8
+          - 9
+          - 10
+          - 9
+  - id: nd-58-bag
+    type: loot
+    coins:
+      cp: 260
+      ep: 140
+      gp: 80
+    container: a half-rotten leather bag in the far corner

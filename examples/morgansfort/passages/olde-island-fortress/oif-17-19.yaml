@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-17-19
+type: passage
+a: oif-pits
+b: oif-secret-hallway-2
+nature: door
+side_a:
+  direction: n
+  label: near the east pit
+  visibility: hidden
+  discovery: searching for secret doors
+side_b:
+  direction: s

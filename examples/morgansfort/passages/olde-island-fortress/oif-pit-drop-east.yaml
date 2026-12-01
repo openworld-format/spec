@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-pit-drop-east
+type: passage
+name: Pit
+a: oif-meeting-room
+b: oif-pits
+nature: trapdoor
+flow: a-to-b
+side_a:
+  direction: down
+  visibility: hidden
+  label: the pit in front of the west door
+side_b:
+  direction: up
+  label: a trapdoor in the ceiling, out of reach

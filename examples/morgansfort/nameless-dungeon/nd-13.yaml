@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-13
+type: location
+name: 13. Giant Ant Lair
+parent: nd-level-1
+notes: |-
+  *Layout:* 30'×20', open archway centered in the south wall to room 12, open archway west in the northwest corner to a staircase ascending to the surface.
+
+  Four of the ants are here if surprised. The staircase is hidden above ground by a large patch of brambles, through which the ants have made a 4' tunnel.

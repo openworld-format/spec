@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-cells
+type: location
+name: 4. Cells
+parent: oif-level-1
+description: |-
+  > [!read]
+  > This fifty foot long corridor is lined with cell doors, three on each side. The iron-barred door from the third cell on the right lies twisted in the middle of the corridor floor. At the far end, the corridor opens into a larger space.

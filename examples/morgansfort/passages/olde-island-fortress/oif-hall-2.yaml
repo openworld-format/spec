@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-hall-2
+type: passage
+a: oif-west-hall
+b: oif-wolf-lair
+nature: corridor
+side_a:
+  direction: s
+side_b:
+  direction: n

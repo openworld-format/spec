@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-66
+type: location
+name: 66. Black Widow Spider
+parent: nd-level-2
+notes: |-
+  *Layout:* diamond-shaped, 40'×40', corners chopped 20', open hallway west just below the centre line of the west corner, open hallway south just below the centre line of the east corner.
+
+  A web runs from the north corner to the south corner. It is hard to see: if the party moves through quickly, check for surprise; if surprised, the first rank runs into it (see the spell web). It burns slowly if lit.
+contents:
+  - id: nd-black-widow
+    type: mob
+    name: Giant black widow spider
+    creatures:
+      - name: Giant Black Widow Spider
+        catalog: bfrpg-4e:giant-black-widow-spider
+    description: Larger than normal.
+    ext:
+      bfrpg:
+        stats: "AC 14, HD 3*, #At 1 bite, Dam 2d6 + poison, Mv 20' Web 40', Sv F3, ML 8, XP 175"
+        hp:
+          - 22

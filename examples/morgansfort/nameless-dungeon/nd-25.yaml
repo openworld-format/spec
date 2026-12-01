@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-25
+type: location
+name: 25. Crossroad
+parent: nd-level-1
+notes: "*Layout:* octagonal, 30'×30', corners chopped 10', open archways in the north, south, east and west walls."
+contents:
+  - id: nd-green-jelly-25
+    type: mob
+    name: Green jelly
+    creatures:
+      - name: Green Jelly
+        catalog: bfrpg-4e:green-jelly
+    behavior: Drops on the first character to pass beneath it, if not noticed and avoided.
+    where: on the ceiling in front of the north archway
+    ext:
+      bfrpg:
+        stats: "AC 12 (hit only by fire or cold), HD 2**, #At 1 acid, Dam: if not scraped off in the first round, it destroys flesh and clothing in 6+1d4 rounds, Mv 1', Sv F2, ML 12, XP 125"
+        hp:
+          - 9

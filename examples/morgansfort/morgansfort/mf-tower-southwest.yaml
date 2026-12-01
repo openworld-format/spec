@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-tower-southwest
+type: location
+name: 18. Southwest Tower
+parent: morgansfort
+description: "Like the Northeast Tower: the two exterior walls are lined with bunks for nine men, each with a trunk underneath for the guards' belongings, arranged so the guards can stand between them at the arrow slits, with weapon racks in the middle of the room."
+notes: The weapons are the only things of value here; the guards leave no valuables in their trunks.

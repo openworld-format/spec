@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: islands-of-sunset
+type: location
+name: Islands of Sunset
+parent: western-lands
+description: The ancestral lands of the Elves of the west. The Elf Queen rules the kingdom from her castle in Avenrho.

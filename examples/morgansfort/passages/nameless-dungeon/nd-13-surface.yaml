@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-13-surface
+type: passage
+name: Staircase under the brambles
+a: nd-roadside
+b: nd-13
+nature: stairs
+side_a:
+  direction: down
+  visibility: hidden
+  label: a 4' tunnel through a large patch of brambles
+  discovery: following the giant ants
+side_b:
+  direction: w
+  label: the archway in the northwest corner, to the staircase up

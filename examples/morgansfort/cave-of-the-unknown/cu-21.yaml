@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: cu-21
+type: location
+name: 21. Master's Bedroom
+parent: cave-of-the-unknown
+description: |-
+  > [!read]
+  > This is a bedroom, with a bed against the right hand wall, a chest at the foot of it, and a large wardrobe against the left hand wall.
+notes: Empty if Zelinth has not yet transformed Gwelayn. Nothing else here is of interest; Zelinth's chest holds the crank-handle of the portcullis in room 6 when he doesn't carry it.
+contents:
+  - id: cu-21-wedded
+    type: event
+    name: Zelinth and his bride
+    trigger: Gwelayn's transformation is complete
+    effect: |-
+      > [!read]
+      > This is a bedroom, with a bed against the right hand wall, a chest at the foot of it, and a large wardrobe against the left hand wall. Lying in the bed you see a man and a woman, covered only by a thin sheet despite the chilly air of the dungeon. The man sits up suddenly. "What is the meaning of this, interrupting my sleep? Don't you know I'm the master of this castle?" Turning to the woman, he says "Get up, my love, we must deal with these unwanted visitors." The woman slowly sits up, turning her cold, vacant eyes toward you...
+
+      Gwelayn wears only a nightgown and at a glance seems alive (recently dead and preserved by the arsenic); her vacant expression and zombie behaviour surely give her away. Play this out as horribly as possible. As soon as Zelinth sees the party he summons every remaining zombie and skeleton in the dungeon, possibly leading to a truly climactic battle.
+  - id: zelinth
+    type: npc
+    name: Starisel Zelinth
+    role: Zombraire, master of the Altar of Darkness
+    attitude: hostile
+    goals: To make Gwelayn his undead wife. Almost never without 2-8 zombies, and 25% likely to have his zombie "wife" with him. Pursued, he escapes up the well in room 19 with his Rope of Climbing.
+    personality: Insane. Skulks around the dungeon looking for bodies to animate.
+    notes: "Immune to sleep, charm, hold and poison thanks to his zombie body; turned as a wight. Spells: shield, sleep (×2), invisibility, web, protection from normal missiles, hold person."
+    ext:
+      bfrpg:
+        stats: "AC 13 (half damage from blunt weapons, 1 point only from arrows or bolts), HD 2*, #At 1 dagger +2, Dam 1d4+2 or by spell, Mv 20', Sv M2, ML 9, XP 100; HP 10"
+    contents:
+      - id: zelinth-gear
+        type: loot
+        items:
+          - name: Ring of Protection +1
+          - name: Staff of Striking
+            notes: 16 charges
+          - name: Dagger +2
+          - name: Rope of Climbing

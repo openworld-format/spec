@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-52
+type: location
+name: 52. Pit Viper Lair
+parent: nd-level-2
+notes: |-
+  *Layout:* 30'×20', door west in the southwest corner.
+
+  Three large pit vipers come and go through a rat-chewed hole at the bottom of the door. Otherwise empty.
+contents:
+  - id: nd-vipers-52
+    type: mob
+    name: Large pit vipers
+    creatures:
+      - name: Pit Viper
+        count: 3
+        catalog: bfrpg-4e:pit-viper
+    ext:
+      bfrpg:
+        stats: "AC 14, HD 2*, #At 1 bite, Dam 1d4 + poison, Mv 30', Sv F1, ML 7, XP 100 each"
+        hp:
+          - 8
+          - 5
+          - 11

@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-52-door
+type: passage
+a: nd-52
+b: nd2-west-corridor
+nature: door
+description: A rat-chewed hole at the bottom lets the snakes in and out.
+side_a:
+  direction: w
+side_b:
+  direction: e

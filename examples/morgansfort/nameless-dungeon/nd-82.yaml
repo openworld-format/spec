@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-82
+type: location
+name: 82. Tiger Beetle Lair
+parent: nd-level-3
+description: The corners of the room are full of large slimy-looking white eggs.
+notes: |-
+  *Layout:* 20'×20', obvious secret door south in the southwest corner to room 81.
+
+  Five giant tiger beetles, with no treasure.
+contents:
+  - id: nd-tiger-beetles
+    type: mob
+    name: Giant tiger beetles
+    creatures:
+      - name: Giant Tiger Beetle
+        count: 5
+        catalog: bfrpg-4e:giant-tiger-beetle
+    ext:
+      bfrpg:
+        stats: "AC 17, HD 3+1, #At 1 bite, Dam 2d6, Mv 60' (10'), Sv F3, ML 9, XP 145 each"
+        hp:
+          - 12
+          - 11
+          - 8
+          - 16
+          - 18

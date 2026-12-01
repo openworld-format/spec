@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-86-87
+type: passage
+name: Sealed adamantine door
+a: nd-86
+b: nd-87
+nature: door
+closure: locked
+lock: "The Zodiac seal: touch Gemini, Cancer, Leo, Libra and Capricorn in that order."
+description: Of an adamantine alloy, set flush in the wall, with huge armoured hinges.
+side_a:
+  direction: w
+side_b:
+  direction: e
+  description: From inside, it opens with a push.

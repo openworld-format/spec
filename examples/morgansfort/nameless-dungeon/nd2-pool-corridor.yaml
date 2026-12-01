@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd2-pool-corridor
+type: location
+name: Corridor to the pool
+parent: nd-level-2
+description: A corridor from the moldy crossing east to room 51 and south past the room of the pool to room 50.

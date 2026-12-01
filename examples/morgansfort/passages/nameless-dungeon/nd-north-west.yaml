@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-north-west
+type: passage
+a: nd1-north-corridor
+b: nd1-east-corridor
+nature: corridor
+description: The corridor east of the octagonal room turns south to the octagonal hall's north doors.
+side_a:
+  direction: s
+side_b:
+  direction: n

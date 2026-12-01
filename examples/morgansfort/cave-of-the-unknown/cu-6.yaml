@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: cu-6
+type: location
+name: 6. Poison Gas Trap
+parent: cave-of-the-unknown
+description: A hallway that ends in a dirty trick.
+contents:
+  - id: cu-6-portcullis
+    type: trap
+    name: Portcullis and gas
+    trigger: anyone stepping into the last square of the hallway
+    detect: the hidden portcullis is found as a secret door, if looked for
+    disarm: "A special crank-handle in a hole in the wall near the secret door winds it up; Zelinth carries it in his belt when he comes here, otherwise it is in his chest in room 21. Or lift it: total Strength 30 or more, no more than four characters at a time."
+    save: Poison, each round for three rounds, for everyone trapped and anyone right next to the portcullis
+    effect: "The portcullis falls, trapping those behind it. After 1d4 rounds a bitter odour: poison gas. Those who fail fall into a death-like sleep, likely mistaken for death unless examined closely. A bell rings in rooms 20, 21 and 22."
+    notes: "When the bell rings, Zelinth is 80% likely to come at once with 2d4 zombies, reaching room 5 in six rounds (20%: he is away and doesn't hear). His zombies attack any conscious characters who escaped; he uses his magic on trapped ones still conscious. If he succeeds, he opens the trap and has the subdued victims taken to the southwest cell of room 8, five at most, the rest to the southeast cell. Any who died are taken to room 23 and made into zombies."

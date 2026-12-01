@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-47
+type: location
+name: 47. Room of the Pool
+parent: nd-level-2
+description: |-
+  > [!read]
+  > Steps lead down before you into a very large room. Phosphorescent fungus on the walls and ceiling give the room a ghostly illumination. The room is dominated by a large pool in the center. Gigantic mushrooms line the corners of the room.
+notes: |-
+  *Layout:* large and irregular, 40'×50' with 20' wide hallways centered on the east and west ends, each with a 30' run of steps up to a 10' landing and rickety open double doors; a 5' deep pool, 20'×30', in the centre.
+
+  The doors at each end no longer latch and swing freely. The water is cold, clean and safe. An inlet opens in the bottom near the centre; overflow drains are centered in the end walls of the pool, 5' from the bottom. Nothing in the drain attacks a hand reaching in, but the players don't have to know that.
+contents:
+  - id: nd-shriekers-47
+    type: mob
+    name: Shriekers
+    creatures:
+      - name: Shrieker
+        count: 4
+        catalog: bfrpg-4e:shrieker
+    behavior: Each shrieks when a character passes through its corner square (they are used to creatures coming to drink). While they shriek, 50% per round that a wandering monster is drawn, arriving in 2d6 rounds.
+    where: one in each corner, among the giant fungi
+    ext:
+      bfrpg:
+        stats: "AC 13, HD 3, #At shrieking, Dam nil, Mv 5', Sv F1, ML 12, XP 145 each"
+        hp:
+          - 20
+          - 14
+          - 16
+          - 14
+  - id: nd-47-package
+    type: loot
+    items:
+      - name: Aquamarine
+        quantity: 5
+        value: 375 gp each
+      - name: Small pearl
+        quantity: 3
+        value: 100 gp each
+      - name: Large pearl
+        quantity: 4
+        value: 500 gp each
+    container: a package wrapped in cloth and sealed in wax, in a secret chamber 18" deep inside the west drain
+    visibility: hidden

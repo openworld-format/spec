@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-80-west
+type: passage
+a: nd-80
+b: nd3-main-hall
+nature: corridor
+side_a:
+  direction: w
+side_b:
+  direction: e

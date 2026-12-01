@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: mf-knights-stairs
+type: passage
+name: Stairs to the Knights' Quarters
+a: mf-knights-quarters
+b: mf-knights-quarters-upper
+nature: stairs
+side_a:
+  direction: up
+side_b:
+  direction: down

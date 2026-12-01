@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-63
+type: location
+name: 63. Prison
+parent: nd-level-2
+notes: |-
+  *Layout:* 20'×20', southeast corner chopped 10', door north in the northwest corner, secret door in the southeast diagonal wall to room 64; a pit in the hallway just outside the north door.
+
+  The secret door is held by a hidden catch near the floor (the same on both sides) and swivels in the centre.

@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-cell-d
+type: location
+name: 4d. Fourth Cell
+parent: oif-level-1
+description: |-
+  > [!read]
+  > This cell smells of death. A heap of bones in various states of decomposition rests against the far wall.
+notes: "The door is unlocked but stuck: 1-2 on 1d6, adjusted by Strength. Once a character steps inside, the bones move: a bone-white giant crab spider ambushes from beneath them."
+contents:
+  - id: oif-crab-spider
+    type: mob
+    name: Bone-white giant crab spider
+    creatures:
+      - name: Giant Crab Spider
+        catalog: bfrpg-4e:giant-crab-spider
+    ext:
+      bfrpg:
+        stats: "AC 13, HD 2*, #At 1 bite, Dam 1d8 + poison, Mv 40', Sv F2, ML 7, XP 100"
+        hp:
+          - 10
+  - id: oif-cell-d-potions
+    type: loot
+    items:
+      - name: Potion of Healing
+        quantity: 2
+      - name: Potion of Poison
+      - name: Potion of Delusion
+        notes: appears to be a potion of speed
+    where: beneath the pile of bones
+    visibility: hidden

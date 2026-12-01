@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-long-passage
+type: location
+name: Long secret passage
+parent: oif-level-1
+description: A long, straight passage behind a secret door, leading west to the rabbit hole.

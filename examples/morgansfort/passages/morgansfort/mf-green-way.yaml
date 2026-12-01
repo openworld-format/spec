@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: mf-green-way
+type: passage
+name: Way between the Green and the Square
+a: mf-green
+b: mf-square
+nature: path

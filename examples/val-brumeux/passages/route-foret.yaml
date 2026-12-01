@@ -1,8 +1,0 @@
-# yaml-language-server: $schema=../../../schema/file.schema.json
-id: route-foret
-type: passage
-a: village-de-brume
-b: foret-des-pendus
-nature: road
-side_a: { direction: w, label: route de l'ouest }
-side_b: { label: vers le village }   # direction from the forest's plan: east

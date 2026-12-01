@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: cu-1-3
+type: passage
+a: cu-1
+b: cu-3
+nature: tunnel
+description: The tunnel to the left, where the females flee.
+side_a:
+  direction: sw
+side_b:
+  direction: ne

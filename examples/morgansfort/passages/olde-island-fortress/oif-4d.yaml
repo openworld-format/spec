@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-4d
+type: passage
+a: oif-cells
+b: oif-cell-d
+nature: door
+closure: closed
+description: "Unlocked but stuck: 1-2 on 1d6, adjusted by Strength."
+side_a:
+  direction: e
+side_b:
+  direction: w

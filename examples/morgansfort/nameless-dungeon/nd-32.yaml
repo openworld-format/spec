@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-32
+type: location
+name: 32. Looted Treasure Room
+parent: nd-level-1
+description: |-
+  > [!read]
+  > This room is empty, save only for the dirt on the floor and a mirror at the easternmost end of the room.
+
+  > [!read]
+  > The mirror is circular, made of a silvery metal set in an ornate golden frame. It seems to be attached to the wall with a mechanism of some sort. The mirror frame has a golden knob at the six o'clock position, and empty jewel settings at the twelve, three, and nine o'clock positions.
+notes: |-
+  *Layout:* irregular, a 30'×10' section with a 10'×20' extension east in the northeast corner, secret door centered in the west wall to room 31.
+
+  Read the second text if the party looks more closely at the mirror.
+contents:
+  - id: nd-crystal-mirror
+    type: fixture
+    name: The circular mirror
+    interactions: Its puzzle lock has no keyhole; a Thief can work it at -25%. The mirror is a kind of Crystal Ball. Touching the knob shows a room lit with a lavender hue (room 80; roll an encounter check for what is in it). With its jewels missing, no other room can be viewed. If the party recovers all three cat's eye rubies and has them reset by a master jeweller, the mirror works fully again.
+    contents:
+      - id: nd-mirror-vision
+        type: clue
+        name: The mirror's vision
+        content: A vision of a pillared room, magically lit in a lavender hue.
+        targets:
+          - nd-80
+        leads_to:
+          - n-nd-level-3
+        discovery: Touching the golden knob

@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-51
+type: location
+name: 51. Empty
+parent: nd-level-2
+notes: |-
+  *Layout:* irregular, door in the west wall; from the north side of the door: 20' east, diagonal 1 square southeast, 10' east, 20' south, 20' west, diagonal 1 square northwest, 10' west, 10' north.
+
+  Empty. Roll an encounter check when it is entered.

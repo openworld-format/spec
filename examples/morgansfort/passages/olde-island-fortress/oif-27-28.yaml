@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-27-28
+type: passage
+name: The bronze doors
+a: oif-mural-room
+b: oif-tomb
+nature: door
+closure: locked
+lock: A wizard lock (10th level of effect) and an archaic ordinary lock (+25% to pick); knock alone will not open them.
+description: Large bronze doors.
+side_a:
+  direction: w
+side_b:
+  direction: e

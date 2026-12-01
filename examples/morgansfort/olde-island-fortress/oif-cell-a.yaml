@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-cell-a
+type: location
+name: 4a. First Cell
+parent: oif-level-1
+description: |-
+  > [!read]
+  > The room is empty save for a pile of moldy straw on the floor and a set of corroded manacles bolted to the far wall. A rotting leather bag lies burst open on the floor next to the pile of straw. Several gold coins can be seen scattered on the floor near the bag.
+notes: The rusted iron-grilled door is unlocked.
+contents:
+  - id: oif-cell-a-coins
+    type: loot
+    coins:
+      gp: 100
+    container: in the bag and on the floor
+  - id: oif-yellow-mold-1
+    type: mob
+    name: Yellow mold
+    creatures:
+      - name: Yellow Mold
+        catalog: bfrpg-4e:yellow-mold
+    behavior: Automatically noticed by a character looking out for trouble.
+    where: growing under and around the bag
+    ext:
+      bfrpg:
+        stats: "AC nil, harmed only by fire, HD 2*, #At spores, Dam save vs. Death Ray or 1d8 damage per round for 6 rounds, Mv 0', Sv NM, ML n/a, XP 100"
+        hp:
+          - 13

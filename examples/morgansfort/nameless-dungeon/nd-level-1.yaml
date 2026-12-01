@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-level-1
+type: location
+name: Level 1
+parent: nameless-dungeon
+access: passages

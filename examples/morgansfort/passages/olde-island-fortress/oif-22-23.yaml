@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-22-23
+type: passage
+a: oif-crossroads
+b: oif-secret-room-2
+nature: door
+side_a:
+  direction: n
+  visibility: hidden
+  discovery: searching for secret doors
+side_b:
+  direction: s

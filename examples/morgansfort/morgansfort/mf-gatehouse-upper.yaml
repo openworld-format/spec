@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-gatehouse-upper
+type: location
+name: 1. Gatehouse, 2nd floor
+parent: mf-gatehouse
+description: The south wall is lined with 12 bunks, arranged so the defenders can reach the arrow slits, each with an unlocked trunk beneath it. Weapon racks on the east and west walls, next to the doors, hold a sword, dagger and crossbow for each guard. Down the middle of the floor runs a 10' wide line of holes, large enough to fire through into the hallway below. Against the north wall, two vats of oil hang over loaded braziers on wheels, with firewood stacked beside them.
+notes: The trunks contain nothing of value. A brazier is rolled beside the holes and its vat tipped, pouring boiling oil into the lower level.

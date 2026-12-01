@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-69a
+type: location
+name: 69A. Secret niche
+parent: nd-level-3
+description: A small space behind a secret door.

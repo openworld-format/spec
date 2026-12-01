@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-gatehouse
+type: location
+name: 1. Gatehouse
+parent: morgansfort
+origin:
+  x: 15
+  y: 17
+shape: |
+  ca.
+  .b.
+legend:
+  a: mf-inner-gate
+  b: mf-main-gate
+  c: mf-gatehouse-stairs
+description: A two-story building with a 10' hallway straight through the middle. Toward the back, a heavy iron-reinforced door on each side gives into the gatehouse; the double doors at each end of the hallway are heavily reinforced too. "Murder holes" pierce the walls and ceiling.
+notes: The doors to the interior are locked most of the time. The gatehouse is stocked with oil and ammunition for the murder holes. In peacetime it is manned by two soldiers and a corporal or sergeant, and a scribe who records the name, nationality and occupation of everyone who enters, and counts their animals.
+contents:
+  - id: hobeth
+    type: npc
+    name: Hobeth
+    role: scribe
+    personality: Bookish; does not like adventurers at all, even when they bring treasure (and taxes) into the fortress.
+    notes: Only one scribe is on duty at a time, with a 70% chance it is Glorin.
+  - id: glorin
+    type: npc
+    name: Glorin
+    role: apprentice scribe
+    personality: Bookish, dislikes adventurers. He and Hobeth look very much alike, and many think Glorin is Hobeth's son; it isn't true, and saying so angers them both.
+  - id: tax-chest
+    type: fixture
+    name: Iron-bound tax chest
+    interactions: Holds the tax stamp. Adventurers returning with treasure wait while the chest is brought out and the scribe counts; the 10% is put into the chest as it is counted, and the sergeant or corporal on duty stamps each coin. Each night when the gates close the chest is emptied into the treasury in the keep.

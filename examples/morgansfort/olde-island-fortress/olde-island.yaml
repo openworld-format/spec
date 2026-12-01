@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: olde-island
+type: location
+name: The island
+parent: morgansfort-barony
+description: A small, wooded island in the middle of the river. The Olde Island Fortress lies in ruins upon it. It doesn't look like much.
+notes: The bridge to the island has collapsed (see the collapsed bridge); the party must find a way across the river.
+where: a few hundred yards off the coast, a short journey south of Morgansfort on the Old Road

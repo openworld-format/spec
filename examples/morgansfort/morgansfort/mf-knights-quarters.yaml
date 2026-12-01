@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-knights-quarters
+type: location
+name: 23. Garrison Stable
+parent: morgansfort
+origin:
+  x: 3
+  y: 5
+shape: |
+  ..
+  .a
+  ..
+  .b
+  ..
+  cd
+legend:
+  a: mf-stable-doors-north
+  b: mf-stable-doors-south
+  c: mf-knights-door
+  d: mf-knights-stairs
+description: The horses of Baronet Halden and the Knights of the Garrison are stabled here, cared for by the knights' squires, who bunk in the stable with them. Along the south wall a stairway leads to the second level.

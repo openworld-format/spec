@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-common-stable
+type: location
+name: 3. Common Stable
+parent: morgansfort
+origin:
+  x: 19
+  y: 13
+shape: |
+  a...b
+  .....
+legend:
+  a: mf-stable-door-west
+  b: mf-stable-door-east
+description: All civilian-owned riding and draft animals are kept here, as there is no other place for them.
+notes: The stableman Hardel and his three sons care for it; at least one of them is always here, and the lazy boys sleep in the hayloft whenever their father is away. All are normal men, armed with spears only in the direst straits.
+contents:
+  - id: stable-service
+    type: service
+    name: Stabling
+    offers:
+      - name: Horse, mule or donkey, feed and daily exercise included
+        price: 5 cp per day, 25 cp per week
+  - id: hardel
+    type: npc
+    name: Hardel
+    role: stableman
+    notes: A widower; lives with his three sons in building 8.

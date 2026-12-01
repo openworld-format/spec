@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-observation-room
+type: location
+name: 18. Observation Room
+parent: oif-level-2
+description: |-
+  > [!read]
+  > This small stone chamber is sparsely furnished with a crude wooden bench and an open wooden crate of torches. Three ceramic flasks also rest on the bench.
+notes: Five wolves lair here. As in the first wolf lair, the floor is littered with bones and fur pushed into nest-like beds; the litter is noisy, and Thieves move silently at -20%. The flasks hold lamp oil.
+contents:
+  - id: oif-wolves-18
+    type: mob
+    name: Wolves
+    creatures:
+      - name: Wolf
+        count: 5
+        catalog: bfrpg-4e:wolf
+    ext:
+      bfrpg:
+        stats: "AC 13, HD 2, #At 1 bite, Dam 1d6, Mv 60', Sv F2, ML 8, XP 75 each"
+        hp:
+          - 6
+          - 7
+          - 9
+          - 9
+          - 10
+  - id: oif-wolf-bedding
+    type: loot
+    items:
+      - name: Silver ring set with a small amethyst
+        value: 100 gp
+    coins:
+      cp: 14
+      sp: 3
+      gp: 6
+      pp: 2
+    where: scattered around, mixed with the wolves' bedding

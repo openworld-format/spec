@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: cu-19
+type: location
+name: 19. Well
+parent: cave-of-the-unknown
+description: |-
+  > [!read]
+  > This room is unevenly lit by what appears to be sunlight, streaming in from a circular hole in the center of the ceiling. Centered below the hole in the ceiling is an identical hole in the floor; the rest of the floor is covered with animal droppings.
+  >
+  > The ceiling of the room is in shadow, but you think you see movement there...
+
+  > [!read]
+  > The floor of this room is covered in animal droppings, everywhere save for a circular hole in the middle of the floor.
+notes: "Read the first text by day, the second after nightfall. By day the room is full of sleeping bats; at night they go out to hunt. Disturbed by day, they \"attack\": anyone warding them off may fall into the hole unless the player says they stay clear (save vs. Death Ray with Wisdom as a bonus). The hole is full of cold water, not clean but not dangerous: a fall of 10' to the surface does no harm, unless metal armour or heavy gear drags the character down. An intelligence test for the players; encourage creativity."
+contents:
+  - id: cu-bats
+    type: mob
+    name: Normal bats
+    creatures:
+      - name: Bat
+        count: 82
+        catalog: bfrpg-4e:bat
+    presence: by day
+    ext:
+      bfrpg:
+        stats: "AC 14, HD 1 hp each, #At confusion, Dam n/a, Mv 30' Fly 40', Sv NM, ML 6, XP 10 each"

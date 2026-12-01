@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-70
+type: location
+name: 70. False Temple
+parent: nd-level-3
+description: This room appears to have been a temple to some evil god. Its furnishings were removed over the centuries, and the murals on the walls are defaced and faded beyond recognition.
+notes: |-
+  *Layout:* 30'×30', southeast and southwest corners chopped 10', double doors south to area 69, secret door west in the northwest corner to the hallway.
+
+  A false temple built to protect the real one, room 73.
+contents:
+  - id: nd-tarantula-70
+    type: mob
+    name: Giant tarantula
+    creatures:
+      - name: Giant Tarantula
+        catalog: bfrpg-4e:giant-tarantula
+    behavior: Devouring a giant bee; if left alone it ignores the party until it is done.
+    ext:
+      bfrpg:
+        stats: "AC 15, HD 4*, #At 1 bite, Dam 1d8 + poison, Mv 50', Sv F4, ML 8, XP 280"
+        hp:
+          - 19

@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: cu-10
+type: location
+name: 10. Arena Viewing Room
+parent: cave-of-the-unknown
+description: On the short wall section beside the bars are four levers. The first and second are up, the third and fourth down.
+notes: Zelinth uses this room to control the events in room 9.
+contents:
+  - id: cu-10-levers
+    type: fixture
+    name: Four levers
+    interactions: "Each does the reverse when raised back up. 1st, pulled down: uncovers a stud with continual light in the middle of the arena's ceiling, blinding to anyone who came in in the dark (not Zelinth, who no longer sees as the living do). 2nd, pulled down: closes the portcullis between the arena and the cell corridor. 3rd, raised: opens the monster cage on the north side. 4th: controls the portcullis between rooms 9 and 10, down (closed) at first."

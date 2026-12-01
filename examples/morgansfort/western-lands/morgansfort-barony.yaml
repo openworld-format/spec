@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: morgansfort-barony
+type: location
+name: Morgansfort Barony
+parent: western-lands
+grid:
+  size: 120
+  unit: yd
+description: Fertile lowlands along the coast south of Slateholm, prone to annual flooding, with forest on every side. The Old Road follows the coast north to south; it dates from the age when the Olde Island Fortress was built. North of the fort it has been cleared and repaired; south of it, it is partly overgrown.
+notes: |-
+  Few farm near the fort because of the floods; to the north, farms line the Old Road in hamlets of three to eight farmhouses around a grassy commons. Morgansfort must still import grain.
+
+  The fortress was built on the site of an ancient city of some forgotten empire; rumours say there are tunnels or catacombs beneath it. Ruins lie nearby, including a fortress on an island in a river, and many caves serve as lairs for orcs, goblins and the like.
+
+  **Travel.** An unencumbered character on the road, not mapping, crosses two squares (240 yards) every three minutes; mapping, one square per turn. Off-road travel follows the core rules.
+contents:
+  - id: barony-travel-rates
+    type: encounter-table
+    name: Squares per hour on the road
+    mode: sequence
+    when: look up the party's encounter movement
+    entries:
+      - text: 10' — 10 squares per hour, 2 if mapping
+      - text: 20' — 20, 3 if mapping
+      - text: 30' — 30, 4 if mapping
+      - text: 40' — 40, 6 if mapping
+      - text: 50' — 50, 7 if mapping
+      - text: 60' — 60, 9 if mapping
+      - text: 70' — 70, 10 if mapping
+      - text: 80' — 80, 12 if mapping

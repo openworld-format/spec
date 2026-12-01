@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-46-south
+type: passage
+a: nd-46
+b: nd2-41-46-hall
+nature: door
+description: Blocked by the rotten altar.
+side_a:
+  direction: s
+  visibility: hidden
+  discovery: searching for secret doors
+side_b:
+  direction: n
+  visibility: hidden
+  discovery: searching for secret doors

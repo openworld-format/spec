@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-53
+type: location
+name: 53. Jelly Room
+parent: nd-level-2
+description: |-
+  > [!read]
+  > This room is barren and empty. There is a large wet spot just inside the doorway.
+notes: "*Layout:* 40'×20' with a 10'×10' alcove west just south of the centre of the west wall, door west in the alcove."
+contents:
+  - id: nd-gray-jelly-53
+    type: mob
+    name: Gray jelly
+    creatures:
+      - name: Gray Jelly
+        catalog: bfrpg-4e:gray-jelly
+    description: The wet spot.
+    ext:
+      bfrpg:
+        stats: "AC 12, HD 3*, #At 1 pseudopod, Dam 2d8, Mv 1', Sv F3, ML 12, XP 175"
+        hp:
+          - 13

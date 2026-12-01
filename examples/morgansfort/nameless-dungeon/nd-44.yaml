@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-44
+type: location
+name: 44. Secret Room
+parent: nd-level-2
+notes: |-
+  *Layout:* 20'×20', obvious secret door north in the northwest corner to the hallway, almost opposite room 45's door.
+
+  Once a treasure room. The adventurers who looted it disarmed its trap with a twig, long since gone.
+contents:
+  - id: nd-44-sleep-gas
+    type: trap
+    name: Sleep gas
+    trigger: opening the door
+    detect: a Thief, as normal
+    disarm: a Thief, as normal
+    save: Poison
+    effect: "Sleep gas fills the room in one round and flows 20' each way down the hallway the next; those who fail fall unconscious. If all fall asleep, roll on the wandering monster table, then roll saves until one succeeds: that character wakes to find the party surrounded."

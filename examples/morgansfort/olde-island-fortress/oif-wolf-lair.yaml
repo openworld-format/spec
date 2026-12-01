@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-wolf-lair
+type: location
+name: 2. Wolf Lair
+parent: oif-level-1
+description: The floor is littered with bones, fur and nests.
+notes: "75% chance the wolves are out in daytime, 50% at night. They growl when they hear anyone in room 1, but ignore a quiet party. The litter is noisy: Thieves move silently at -20% here."
+contents:
+  - id: oif-wolves-1
+    type: mob
+    name: Wolves
+    creatures:
+      - name: Wolf
+        count: 6
+        catalog: bfrpg-4e:wolf
+    presence: 25% of the time by day, 50% at night
+    ext:
+      bfrpg:
+        stats: "AC 13, HD 2, #At 1 bite, Dam 1d6, Mv 60', Sv F2, ML 8, XP 75 each"
+        hp:
+          - 7
+          - 9
+          - 5
+          - 9
+          - 11
+          - 7
+  - id: oif-wolf-lair-sack
+    type: loot
+    coins:
+      sp: 548
+    container: an old, rotten sack under a loose stone beneath the mess in the southwest corner
+    notes: The sack tears open noisily if anyone pulls it out.
+    visibility: hidden
+    discovery: found as a secret door

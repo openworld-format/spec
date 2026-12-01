@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: cu-8-west
+type: passage
+a: cu-8
+b: cu-9
+nature: door
+description: From the southwest cell, a secret door (a loose stone in the upper right corner opens it), then a pitch-black corridor to the arena's portcullis.
+side_a:
+  direction: w
+  visibility: hidden
+  discovery: "any search finds it: it doesn't quite close"
+side_b:
+  direction: e
+  visibility: hidden
+  discovery: searching for secret doors

@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-42
+type: location
+name: 42. Oil Beetle Lair
+parent: nd-level-2
+notes: |-
+  *Layout:* 30'×30', an open hallway east in the northeast corner runs 10', turns south and runs 30' to an obvious secret door.
+
+  The secret door opens when pushed forcefully from either side and closes by itself.
+contents:
+  - id: nd-oil-beetles
+    type: mob
+    name: Giant oil beetles
+    creatures:
+      - name: Giant Oil Beetle
+        count: 8
+        catalog: bfrpg-4e:giant-oil-beetle
+    ext:
+      bfrpg:
+        stats: "AC 16, HD 2*, #At 1 bite, 1 oil spray, Dam 2d4 bite, blisters oil spray (range 5'; -2 to attacks and saves for 24 hours or until magically healed), Mv 40', Sv F2, ML 8, XP 100 each"
+        hp:
+          - 7
+          - 8
+          - 7
+          - 10
+          - 7
+          - 8
+          - 7
+          - 10

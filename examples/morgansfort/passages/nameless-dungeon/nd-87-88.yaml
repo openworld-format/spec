@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-87-88
+type: passage
+name: The door in the tapestry
+a: nd-87
+b: nd-88
+nature: portal
+description: "Speaking or singing the tapestry's verse opens a door at the end of the woven path: oak bound with brass, with a brass handle."
+side_a:
+  direction: s
+  label: into the tapestry, along the path
+  visibility: hidden
+  discovery: speaking or singing the verse woven in the border
+side_b:
+  direction: in
+  label: the door in the centre of one long wall

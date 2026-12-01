@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: mf-inn-door
+type: passage
+name: Inn door
+a: mf-inn
+b: mf-square
+nature: door

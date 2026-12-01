@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: q-nameless-dungeon
+type: quest
+name: The Nameless Dungeon
+parent: q-western-lands
+description: A three-level dungeon a day's travel north of Morgansfort, which goblins mean to make their lair.
+contents:
+  - id: n-nd-camp
+    type: node
+    name: Goblins in the night
+    locations:
+      - nd-roadside
+    start: true
+    proactive: true
+    description: Camped beside the Old Road on their way north, the characters are attacked by goblins, who flee.
+    contents:
+      - id: nd-fleeing-goblins
+        type: clue
+        name: The fleeing goblins
+        content: The goblins flee into the woods. Characters who give chase find the ground giving way beneath them after two or three rounds.
+        leads_to:
+          - n-nd-level-1
+  - id: n-nd-level-1
+    type: node
+    name: The first level
+    locations:
+      - nd-level-1
+  - id: n-nd-level-2
+    type: node
+    name: The second level
+    locations:
+      - nd-level-2
+  - id: n-nd-level-3
+    type: node
+    name: The third level
+    locations:
+      - nd-level-3
+  - id: n-nd-library
+    type: node
+    name: The library beyond the tapestry
+    locations:
+      - nd-88
+    end: true
+  - id: n-nd-ambush
+    type: node
+    name: The goblin ambush
+    locations:
+      - nd-roadside
+    end: true
+    proactive: true
+    description: After turn 18, the goblin chief lets the characters finish clearing the dungeon, then ambushes them just outside.

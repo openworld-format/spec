@@ -1,7 +1,0 @@
-# yaml-language-server: $schema=../../schema/file.schema.json
-format: dungeon-maker
-version: "0.1"
-world:
-  title: Le Val brumeux
-  system: dnd5e
-  description: Petit exemple du format — un village, son auberge, une cave et une crypte oubliée.

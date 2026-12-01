@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-1
+type: location
+name: 1. Entrance
+parent: nd-level-1
+notes: |-
+  *Layout:* 10'×10' landing, stairs ascending north, descending south, east and west.
+
+  The character who fell through the ground lands here.

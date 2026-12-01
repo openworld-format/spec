@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-30
+type: location
+name: 30. Giant Bee Lair
+parent: nd-level-1
+description: The floor is wet, with puddles here and there, and stony rubble strewn about the centre. The walls are covered with honeycomb. The ceiling is high, with several holes about 2 feet across where daylight comes in (by day).
+notes: |-
+  *Layout:* 80'×100', open double doors east to room 31, a 20'×10' alcove centered in the west wall with steps up to open double doors west to the hallway.
+
+  Rooms 30 and 31 are the lair of twenty-four giant bees; the queen is in room 31. Above ground, this room is covered by small, stunted trees and brush.
+contents:
+  - id: nd-bees
+    type: mob
+    name: Giant bees
+    creatures:
+      - name: Giant Bee
+        count: 24
+        catalog: bfrpg-4e:giant-bee
+    ext:
+      bfrpg:
+        stats: "AC 13, HD ½* (1d4 HP), #At 1 sting, Dam 1d4 + poison + 1 pt per round until the stinger is removed; the bee dies after it stings. Mv 10' Fly 50', Sv F1, ML 9, XP 13 each"
+        hp:
+          - 3
+          - 3
+          - 3
+          - 3
+          - 3
+          - 3
+          - 3
+          - 3
+          - 3
+          - 3
+          - 3
+          - 3
+          - 3
+          - 3
+          - 3
+          - 3
+          - 3
+          - 3
+          - 3
+          - 3
+          - 3
+          - 3
+          - 3
+          - 3

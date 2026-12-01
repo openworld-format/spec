@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-storage-room
+type: location
+name: 13. Storage Room
+parent: oif-level-1
+description: |-
+  > [!read]
+  > This dusty chamber contains a variety of desks, chairs, tables, stools, benches, and racks, as well as a number of framed paintings, piled in the center of the room.

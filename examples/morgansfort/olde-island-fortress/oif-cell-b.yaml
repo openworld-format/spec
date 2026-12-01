@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-cell-b
+type: location
+name: 4b. Second Cell
+parent: oif-level-1
+description: |-
+  > [!read]
+  > The room is empty except for a pile of moldy straw on the floor, a battered metal food dish, and a set of broken chains set into the opposite wall.
+notes: "The corroded iron-grilled door is unlocked but rusted shut: 1 on 1d6 to open, adjusted by Strength. Nothing else of value here."
+contents:
+  - id: oif-cell-e-key
+    type: loot
+    items:
+      - name: Key to cell 4e
+    where: under the metal food dish
+    visibility: hidden

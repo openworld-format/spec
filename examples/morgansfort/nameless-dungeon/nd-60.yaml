@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-60
+type: location
+name: 60. Elf Princess
+parent: nd-level-2
+description: |-
+  > [!read]
+  > This room is totally empty, and surprisingly clean.
+
+  If one or more Elves are present:
+
+  > [!read]
+  > This room is magically illuminated and is hung with rare and beautiful tapestries of Elven design. A long banquet table loaded with elvish foods is in the center of the room. A beautiful Elven woman with long blonde hair and crystal-blue eyes is seated at the head of the table; she wears a fine gown and a delicate silver coronet.
+notes: |-
+  *Layout:* 20'×30', double door north in the centre of the north wall.
+
+  With Elves present there are enough chairs for every Elf in the party. Everyone sees the contents, but they are insubstantial to non-Elves. Anything taken fades swiftly to nothing, and once the party leaves the room is empty if re-entered. The princess and her bounty appear only once a year.
+contents:
+  - id: nd-elf-princess
+    type: npc
+    name: The Elven princess
+    attitude: friendly
+    goals: Grants a single cure light wounds to each injured Elf. If her guests treat her inappropriately, she disappears at once with everything in the room.
+    personality: Greets the Elves at once and invites them to sit and feast; the food is of the highest quality and plentiful. She speaks pleasantly with her Elven guests but knows nothing beyond the room, not even her name, and ignores questions she can't answer and anything non-Elves say.
+    presence: only when Elves are present, once a year

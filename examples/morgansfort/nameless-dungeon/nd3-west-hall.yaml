@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd3-west-hall
+type: location
+name: Long hallway
+parent: nd-level-3
+description: A long hallway from the landing north and east to the prison.

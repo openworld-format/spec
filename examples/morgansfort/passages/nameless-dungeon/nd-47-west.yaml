@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-47-west
+type: passage
+name: Rickety double doors
+a: nd-47
+b: nd2-pool-corridor
+nature: door
+closure: open
+description: They no longer latch and swing freely.
+side_a:
+  direction: w
+  label: up 30' of steps to a landing
+side_b:
+  direction: e

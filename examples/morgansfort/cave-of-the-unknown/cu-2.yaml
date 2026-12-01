@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: cu-2
+type: location
+name: 2. Orc Warrior Barracks
+parent: cave-of-the-unknown
+description: |-
+  > [!read]
+  > This room is obviously a barracks for the rank and file orcs. There are many piles of bedding, resembling nests, spread around the perimeter of the room.
+notes: Orcs are here only at night, or if they flee here from room 1.

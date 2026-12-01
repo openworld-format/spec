@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd2-south-corridor
+type: location
+name: Southern corridors
+parent: nd-level-2
+description: A tangle of corridors in the south of the level, with stairs down to level 3 at the west end.

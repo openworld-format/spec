@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-meeting-room
+type: location
+name: 12. Meeting Room
+parent: oif-level-1
+description: |-
+  > [!read]
+  > A heavy, long table and ornate chairs, badly deteriorated, occupy the center of this room. Discolored patches on the wall seem to indicate that many paintings once hung there.
+notes: Basically empty, but roll an encounter check the first time it is entered.
+contents:
+  - id: oif-pit-east
+    type: trap
+    name: Pit trap
+    trigger: 200 pounds or more on the trapdoor
+    save: Death Ray, Dexterity bonus applies
+    effect: Fall into room 17 on the second level, taking 2d6 damage.
+    resets: true
+    notes: Drops onto the east side of room 17.
+    where: in front of the west door
+    visibility: hidden

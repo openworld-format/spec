@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: mf-keep-front-door
+type: passage
+name: Keep, front door
+a: mf-keep
+b: mf-green
+nature: door
+description: Lit at night by a continual light spell.

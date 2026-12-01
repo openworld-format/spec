@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-17-18
+type: passage
+a: oif-pits
+b: oif-observation-room
+nature: door
+closure: locked
+description: A locked stone door with a window set with stone bars.
+side_a:
+  direction: n
+side_b:
+  direction: s

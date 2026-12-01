@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-chapel
+type: location
+name: 15. The Chapel of St. Queril
+parent: morgansfort
+origin:
+  x: 13
+  y: 3
+shape: |
+  ....
+  ....
+  ....
+  ....
+  .a..
+legend:
+  a: mf-chapel-door
+description: Outfitted in the plain style of the Reformers, but the woodwork is highly polished and the floors beautifully inlaid, thanks to a large donation by a previous group of adventurers.
+contents:
+  - id: father-thelbain
+    type: npc
+    name: Father Thelbain
+    role: 6th-level Cleric of the Church of Tah, Reformed
+    goals: Casts spells for his parishioners for free, and for adventurers in return for a substantial charitable donation. He will not go on adventures.
+    notes: "Normally prepared: cure light wounds (twice), bless, hold person, cure disease; he may pray for any spell allowed to a Reformer Cleric."
+  - id: baris
+    type: npc
+    name: Baris
+    role: 1st-level Cleric
+  - id: jerard
+    type: npc
+    name: Jerard
+    role: 1st-level Cleric
+  - id: melean
+    type: npc
+    name: Melean
+    role: 1st-level Cleric

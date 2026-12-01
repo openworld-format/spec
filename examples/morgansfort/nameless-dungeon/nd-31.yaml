@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-31
+type: location
+name: 31. Giant Bee Lair
+parent: nd-level-1
+description: The walls are lined with honeycomb; each cell holds a larval giant bee.
+notes: |-
+  *Layout:* 40'×30', a 20'×10' alcove centered in the west wall to the open double doors to room 30, secret door east in the southeast corner to room 32.
+
+  The queen and four superior giant bees.
+contents:
+  - id: nd-queen-bee
+    type: mob
+    name: Queen bee
+    creatures:
+      - name: Giant Bee
+        catalog: bfrpg-4e:giant-bee
+    ext:
+      bfrpg:
+        stats: "AC 13, HD 2*, #At 1 sting, Dam 1d6 + poison, stings repeatedly without dying, Mv 20', Sv F2, ML 10, XP 100"
+        hp:
+          - 13
+  - id: nd-superior-bees
+    type: mob
+    name: Superior giant bees
+    creatures:
+      - name: Giant Bee
+        count: 4
+        catalog: bfrpg-4e:giant-bee
+    ext:
+      bfrpg:
+        stats: "AC 13, HD 1*, #At 1 sting, Dam 1d4 + poison, stings repeatedly without dying, Mv Fly 50', Sv F2, ML 10, XP 37 each"
+        hp:
+          - 4
+          - 5
+          - 4
+          - 6
+  - id: nd-31-honey
+    type: loot
+    items:
+      - name: Special honey
+        notes: Acts as a Potion of Healing, restoring 1d4 hp.
+    container: one honeycomb cell
+    visibility: hidden
+    discovery: 2d4 turns of searching, and only with some way of identifying it

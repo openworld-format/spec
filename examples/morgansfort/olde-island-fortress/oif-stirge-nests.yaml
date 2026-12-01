@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-stirge-nests
+type: location
+name: 3. Stirge Nests
+parent: oif-level-1
+description: |-
+  > [!read]
+  > Five nests made of dried mud dot the north wall of this room, all higher than eye level. You hear a strange, high-pitched mewling. A strong, foul odor of dung fills the air, and piles of dung are visible on the floor, mostly clustered around the nests.
+notes: Thirteen noncombatant stirge chicks in the nests only mewl. Surprised stirges simply do nothing for a round; to use a surprise in their favour, the adventurers must attack the nests as soon as they see them.
+contents:
+  - id: oif-stirges
+    type: mob
+    name: Adult stirges
+    creatures:
+      - name: Stirge
+        count: 5
+        catalog: bfrpg-4e:stirge
+    ext:
+      bfrpg:
+        stats: "AC 13, HD 1*, #At 1 bite, Dam 1d4 + 1d4/round blood drain, Mv 10' Fly 60', Sv F1, ML 9, XP 37 each"
+        hp:
+          - 5
+          - 3
+          - 6
+          - 6
+          - 2
+  - id: oif-stirge-hoard
+    type: loot
+    items:
+      - name: Jade statuette of an Elven woman dancing
+        value: 130 gp
+      - name: Gold brooch shaped like a lizard
+        value: 120 gp
+      - name: Silver bracelet engraved in a knotwork pattern
+        value: 60 gp
+      - name: Man's gold earring
+        value: 50 gp
+      - name: Silver necklace
+        quantity: 2
+        value: 90 gp each
+      - name: Silver letter opener with a wooden dragon's-head handle
+        value: 150 gp
+    where: scattered along the north wall
+    visibility: hidden
+    discovery: "a thorough search: the items are tarnished and the floor is littered with dung"

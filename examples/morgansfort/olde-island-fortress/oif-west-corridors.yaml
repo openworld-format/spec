@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-west-corridors
+type: location
+name: Western corridors
+parent: oif-level-1
+description: "Corridors circling the western rooms: the goblin hideout, the rogue orcs, the goblin lair and the grand hall."

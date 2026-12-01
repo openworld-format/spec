@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: q-cave-of-the-unknown
+type: quest
+name: The Cave of the Unknown
+parent: q-western-lands
+description: Rescue a merchant's daughter from the orcs, and from the necromancer behind them, before midnight.
+contents:
+  - id: n-cu-plea
+    type: node
+    name: Kardon Karien's plea
+    locations:
+      - mf-tavern
+    start: true
+    proactive: true
+    contents:
+      - id: cu-kardon-plea
+        type: clue
+        name: Kardon's story
+        content: |-
+          > [!read]
+          > You are relaxing in the Toothless Dragon, enjoying the ale and regaling the other patrons with the story of your latest exploits. A man enters, wearing dirty, torn clothing, with a worried expression on his face. He looks around the room, evidently still sun-dazzled, but then his eyes fall upon you, and he quickly approaches.
+          >
+          > "I am Kardon Karien, a merchant. I heard from the watchmen that you are capable individuals who might be available for hire... is that so?"
+
+          > [!read]
+          > "My caravan was attacked north of here by orcs... I am the only man who survived, and then only because they thought me dead after they overturned my wagon. My daughter Gwelayn and her serving girl were taken by them into the forest. As soon as I recovered my senses and dragged myself from under the wagon, I came directly here to look for help.
+          >
+          > "Hunt them down for me, rescue my daughter, and I will give you eight hundred gold pieces, all I have available right now. Will you help?"
+        targets:
+          - wrecked-caravan
+        leads_to:
+          - n-cu-wreck
+          - n-cu-reward
+        notes: Read the second part if the characters answer more or less positively. Feel free to adapt it.
+  - id: n-cu-wreck
+    type: node
+    name: The wrecked caravan
+    locations:
+      - wrecked-caravan
+  - id: n-cu-orc-lair
+    type: node
+    name: The orc caves
+    locations:
+      - cu-1
+      - cu-2
+      - cu-3
+      - cu-4
+  - id: n-cu-halls
+    type: node
+    name: The necromancer's halls
+    locations:
+      - cu-5
+      - cu-6
+      - cu-7
+      - cu-9
+      - cu-10
+      - cu-11
+      - cu-12
+      - cu-13
+      - cu-14
+      - cu-15
+      - cu-16
+      - cu-17
+      - cu-18
+      - cu-19
+      - cu-20
+      - cu-21
+      - cu-22
+  - id: n-cu-prison
+    type: node
+    name: The prisoners
+    locations:
+      - cu-8
+    description: Gwelayn and Saril in their cells, before midnight; only Saril after.
+  - id: n-cu-altar
+    type: node
+    name: The Altar of Darkness
+    locations:
+      - cu-23
+      - cu-24
+    end: true
+    description: At midnight Zelinth takes Gwelayn to the altar.
+  - id: n-cu-reward
+    type: node
+    name: Back to Kardon Karien
+    locations:
+      - mf-tavern
+    end: true
+    description: Kardon pays the reward for his daughter, even for her body.

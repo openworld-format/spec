@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-71-72
+type: passage
+a: nd-71
+b: nd-72
+nature: door
+description: A secret door and a short hallway, then room 72's door.
+side_a:
+  direction: e
+  visibility: hidden
+  discovery: the pull-ring in the statue's mouth
+  label: 10' from the northeast corner
+side_b:
+  direction: w
+  label: an obvious handle on this side

@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-4f
+type: passage
+a: oif-cells
+b: oif-cell-f
+nature: door
+description: Stands open.
+side_a:
+  direction: e
+side_b:
+  direction: w

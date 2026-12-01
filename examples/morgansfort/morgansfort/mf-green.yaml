@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-green
+type: location
+name: 20. The "Green"
+parent: morgansfort
+origin:
+  x: 3
+  y: 3
+shape: |2
+     e
+     .
+    a..
+    b..f
+    .....
+    c.....g
+    .......
+    .......
+  d........
+  .........
+  .........
+  .  .....
+  .
+  .........h
+legend:
+  a: mf-barracks-door
+  b: mf-stable-doors-north
+  c: mf-stable-doors-south
+  d: mf-knights-door
+  e: mf-keep-west-door
+  f: mf-keep-front-door
+  g: mf-keep-south-door
+  h: mf-green-way
+description: "Just as the Square is not square, the Green is not green: constant foot traffic from military manoeuvres has killed all grass and weeds except at the margins. Continual light spells illuminate the doorways of the keep and the barracks."
+notes: In daylight and good weather, 85% likely that 1d4+1 knights or 3d6 soldiers are practising here. At night, 1 in 1d6 each turn of meeting 2d4 soldiers going to or from the barracks or the keep.

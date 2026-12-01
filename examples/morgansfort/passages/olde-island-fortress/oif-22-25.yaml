@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: oif-22-25
+type: passage
+a: oif-crossroads
+b: oif-weapon-room
+nature: door
+description: A door, then a corridor turning west and south.
+side_a:
+  direction: s
+side_b:
+  direction: e

@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-18
+type: location
+name: 18. Narrow Room
+parent: nd-level-1
+notes: |-
+  *Layout:* 20'×10', door west in the southwest corner.
+
+  Six giant fire beetles lair here, among the empty, broken carapaces of others that came before. The door doesn't latch properly and swings closed unless held.
+contents:
+  - id: nd-fire-beetles
+    type: mob
+    name: Giant fire beetles
+    creatures:
+      - name: Giant Fire Beetle
+        count: 6
+        catalog: bfrpg-4e:giant-fire-beetle
+    ext:
+      bfrpg:
+        stats: "AC 16, HD 1+2, #At 1 bite, Dam 2d4, Mv 40', Sv F1, ML 7, XP 25 each"
+        hp:
+          - 3
+          - 3
+          - 5
+          - 5
+          - 4
+          - 7
+  - id: nd-18-refuse
+    type: loot
+    items:
+      - name: Pearl
+        value: 100 gp
+    coins:
+      sp: 41
+      gp: 28
+      pp: 3
+    where: among the refuse
+    discovery: at least a turn of searching to find it all

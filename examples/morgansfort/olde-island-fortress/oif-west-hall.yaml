@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: oif-west-hall
+type: location
+name: Western hallway
+parent: oif-level-1
+description: A hallway running west from the entrance room, between the wolf lair and the stirge nests, to the cells and the stairs down.
+contents:
+  - id: oif-pit-west
+    type: trap
+    name: Pit trap
+    trigger: 200 pounds or more on the trapdoor
+    save: Death Ray, Dexterity bonus applies
+    effect: Fall into room 17 on the second level, taking 2d6 damage.
+    resets: true
+    notes: The wolves know to jump it. It drops onto the west side of room 17.
+    where: just west of the entrance room, in sight of the wolf lair
+    visibility: hidden

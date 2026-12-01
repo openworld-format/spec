@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: goblin-archers
+type: mob
+name: Goblin archers
+template: true
+creatures:
+  - name: Goblin
+    catalog: bfrpg-4e:goblin
+behavior: "1d8 per war party (10 in all). AC 13, HD 1-1, #At 1 shortbow or shortsword, Dam 1d6, Mv 20', Sv F1, ML 9, XP 10 each."
+ext:
+  bfrpg:
+    hp:
+      - 3
+      - 4
+      - 3
+      - 5
+      - 4
+      - 3
+      - 3
+      - 4
+      - 5
+      - 3

@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: mf-mage-house
+type: location
+name: 10. Residence (magic-user)
+parent: morgansfort
+origin:
+  x: 21
+  y: 9
+shape: |
+  a.
+  ..
+legend:
+  a: mf-mage-door
+description: A heavy iron-bound door, carved with an obscure mystical symbol noticeable only on careful inspection. The main living area is dimly lit by strangely shaped lamps and filled with tomes, scrolls and sorcerous equipment; the air smells acrid from his experiments. In the bedroom, a cheap cot is buried under papers, beside a locked trunk of mostly useless scrolls.
+contents:
+  - id: thelan-taramedes
+    type: npc
+    name: Thelan Taramedes
+    role: semi-retired 4th-level Magic-User
+    attitude: friendly
+    goals: To study the scrolls and tomes he has accumulated over the years.
+    personality: An old man in fine but out-of-fashion clothes and jewellery. He puts on airs and thinks himself more important than he is, but he is kind and helps anyone who needs aid.
+    contents:
+      - id: thelan-scrolls
+        type: loot
+        items:
+          - name: Scroll of protection from magic
+          - name: Scroll of detect magic
+          - name: Scroll of detect evil
+          - name: Scroll of shield
+          - name: Scroll of web
+        container: deep at the bottom of the locked trunk, amid the papers
+        visibility: hidden

@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-69b
+type: location
+name: 69B. Secret niche
+parent: nd-level-3
+description: A small space behind a secret door.
+contents:
+  - id: nd-ochre-jelly
+    type: mob
+    name: Ochre jelly
+    creatures:
+      - name: Ochre Jelly
+        catalog: bfrpg-4e:ochre-jelly
+    behavior: Enters the main hallway 1d6 rounds after the characters arrive.
+    ext:
+      bfrpg:
+        stats: "AC 12, HD 5*, #At 1 pseudopod, Dam 2d6, Mv 10', Sv F5, ML 12, XP 405"
+        hp:
+          - 25

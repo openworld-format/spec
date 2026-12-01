@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: nd-67
+type: location
+name: 67. Pit Vipers
+parent: nd-level-2
+notes: |-
+  *Layout:* 30'×20', a 10'×20' alcove west in the southwest corner, a 20'×10' alcove south in the southeast corner, door north in the northwest corner.
+
+  Six pit vipers sleep in a nest of dirt at the back of the west alcove, behind the chest.
+contents:
+  - id: nd-vipers-67
+    type: mob
+    name: Pit vipers
+    creatures:
+      - name: Pit Viper
+        count: 6
+        catalog: bfrpg-4e:pit-viper
+    ext:
+      bfrpg:
+        stats: "AC 14, HD 1*, #At 1 bite, Dam 1d4 + poison, Mv 30', Sv F1, ML 7, XP 37 each"
+        hp:
+          - 8
+          - 7
+          - 8
+          - 6
+          - 12
+          - 10
+  - id: nd-67-chest
+    type: fixture
+    name: Large metal-bound chest
+    interactions: "Locked with a padlock of the same metal, of high quality: -15% to pick. Smashing it should be harder too; the key is inside the glass jelly of room 68."
+    description: Of unknown wood and metal, with no rot, rust or corrosion.
+    contents:
+      - id: nd-67-hoard
+        type: loot
+        items:
+          - name: Cat's-eye agate
+            value: 10 gp
+          - name: Jade
+            value: 75 gp
+          - name: Jasper
+            value: 10 gp
+          - name: Tiger eye
+            value: 1 gp
+        coins:
+          sp: 1350
+          gp: 370

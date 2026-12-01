@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../../schema/file.schema.json
+id: nd-36-east
+type: passage
+name: Rickety double doors
+a: nd-36
+b: nd2-central-corridor
+nature: door
+closure: open
+side_a:
+  direction: e
+side_b:
+  direction: w
