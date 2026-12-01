@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Dungeon Maker world package (world.json)",
-  "description": "A whole world as one flat list of objects. See SPEC.md §9.1.",
+  "description": "A whole world as one flat list of objects. See SPEC.md §10.1.",
   "type": "object",
   "required": ["format", "version", "world", "objects"],
   "properties": {
@@ -33,7 +33,7 @@
     },
 
     "meta-file": {
-      "description": "Content of world.yaml at the root of a YAML folder. See SPEC.md §9.2.",
+      "description": "Content of world.yaml at the root of a YAML folder. See SPEC.md §10.2.",
       "type": "object",
       "required": ["format", "version", "world"],
       "properties": {
@@ -124,8 +124,39 @@
       "oneOf": [
         { "$ref": "#/$defs/location" },
         { "$ref": "#/$defs/passage" },
+        { "$ref": "#/$defs/quest" },
+        { "$ref": "#/$defs/node" },
         { "$ref": "#/$defs/contained" }
       ]
+    },
+
+    "nestable": {
+      "description": "What a YAML file may nest in `contents`: contained objects, and the nodes and sub-quests of a quest.",
+      "oneOf": [
+        { "$ref": "#/$defs/quest" },
+        { "$ref": "#/$defs/node" },
+        { "$ref": "#/$defs/contained" }
+      ]
+    },
+
+    "quest": {
+      "description": "A quest of the scenario; its parent, if any, is a larger quest. See SPEC.md §9.1.",
+      "allOf": [{ "$ref": "#/$defs/base" }],
+      "properties": {
+        "type": { "const": "quest" }
+      }
+    },
+
+    "node": {
+      "description": "A scene of the scenario; its parent is the one quest it belongs to. See SPEC.md §9.2.",
+      "allOf": [{ "$ref": "#/$defs/base" }],
+      "properties": {
+        "type": { "const": "node" },
+        "locations": { "$ref": "#/$defs/ids" },
+        "start": { "type": "boolean", "default": false },
+        "end": { "type": "boolean", "default": false },
+        "proactive": { "type": "boolean", "default": false }
+      }
     },
 
     "contained": {
@@ -270,7 +301,9 @@
       "properties": {
         "type": { "const": "clue" },
         "content": { "$ref": "#/$defs/markdown" },
-        "targets": { "$ref": "#/$defs/ids" }
+        "targets": { "$ref": "#/$defs/ids" },
+        "node": { "$ref": "#/$defs/id", "description": "The node where it is found. See SPEC.md §9.3." },
+        "leads_to": { "$ref": "#/$defs/ids", "description": "The nodes it points to. See SPEC.md §9.3." }
       }
     },
 

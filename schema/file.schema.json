@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Dungeon Maker YAML file",
-  "description": "One file of a YAML world folder: either world.yaml (world metadata) or one object, with contained objects nested in `contents`. See SPEC.md §9.2.",
+  "description": "One file of a YAML world folder: either world.yaml (world metadata) or one object, with contained objects nested in `contents`. See SPEC.md §10.2.",
   "oneOf": [
     { "$ref": "world.schema.json#/$defs/meta-file" },
     { "$ref": "#/$defs/file-object" }
@@ -10,7 +10,7 @@
   "$defs": {
     "contents": {
       "type": "array",
-      "description": "Contained objects whose parent is the object they are nested in.",
+      "description": "Objects whose parent is the object they are nested in: contained objects, or the nodes and sub-quests of a quest.",
       "items": { "$ref": "#/$defs/nested-object" }
     },
 
@@ -24,7 +24,7 @@
     },
 
     "nested-object": {
-      "$ref": "world.schema.json#/$defs/contained",
+      "$ref": "world.schema.json#/$defs/nestable",
       "not": { "required": ["parent"] },
       "properties": {
         "contents": { "$ref": "#/$defs/contents" }

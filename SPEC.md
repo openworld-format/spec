@@ -2,13 +2,13 @@
 
 Version 0.1 (draft) · machine-readable schemas in [`schema/`](schema/)
 
-A world is a set of **locations** that nest inside each other, **passages** that connect them, and **contained objects** (creatures, loot, clues, traps…) placed in them. The format describes the world *as authored*. It is text only, independent of any game system, and contains no copyrighted game content.
+A world is a set of **locations** that nest inside each other, **passages** that connect them, and **contained objects** (creatures, loot, clues, traps…) placed in them. Beside this map, a world MAY describe its adventure as a **scenario**: quests made of scenes (**nodes**) that clues lead the players between. The format describes the world *as authored*. It is text only, independent of any game system, and contains no copyrighted game content.
 
 The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 
 ## 1. Scope
 
-- **In scope:** locations, passages, contained objects and their text, including text floor plans of locations (§5.3).
+- **In scope:** locations, passages, contained objects and their text, including text floor plans of locations (§5.3); the scenario: quests, nodes and the clues that join them (§9).
 - **Out of scope:**
   - map images and vector drawings;
   - **play state** (visited, crossed, found, defeated, looted, current HP…), which each consuming app keeps on its side, keyed by object id;
@@ -17,7 +17,7 @@ The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 ## 2. Principles
 
 1. **Stable ids.** Every object has an `id`, unique in the world, that never changes, even when the object is renamed. Every reference is an id.
-2. **One parent.** Every object has exactly one parent, except passages (which sit between two locations), templates, and the root location.
+2. **One parent.** Every object has exactly one parent, except passages (which sit between two locations), templates, the root location and top-level quests.
 3. **Relations become objects only when they must.** A relation gets its own object when it links things many-to-many or carries attributes that belong to neither end. Passages qualify; containment does not, so containment is the `parent` field on the child.
 4. **Object or field.** Something is an object when it has identity (it is referenced or reused), state in play, or can move. Otherwise it is a field.
 5. **Names, not rules.** Creatures and items are referenced by name, with an optional catalog hint. The format never contains stat blocks or item rules.
@@ -64,7 +64,7 @@ Every object MAY carry these attributes. `id` and `type` are REQUIRED.
 | Attribute | Value | Meaning |
 | --- | --- | --- |
 | `id` | id | Stable unique id |
-| `type` | `location`, `passage`, `mob`, `loot`, `clue`, `npc`, `trap`, `fixture`, `event`, `encounter-table`, `service` | What the object is |
+| `type` | `location`, `passage`, `mob`, `loot`, `clue`, `npc`, `trap`, `fixture`, `event`, `encounter-table`, `service`, `quest`, `node` | What the object is |
 | `name` | string | Display name |
 | `parent` | id | The one object it sits in (§5.2) |
 | `description` | Markdown | What it is like |
@@ -106,12 +106,16 @@ A location is any place that can be visited: a region, a town, a district, a bui
 | location | a location, or absent for the root |
 | passage | absent |
 | npc | a location or a passage |
-| mob, loot, clue, trap, fixture, event, encounter-table, service | a location, a passage, an npc, a fixture, a loot or an event |
+| mob, loot, clue, trap, fixture, event, encounter-table, service | a location, a passage, an npc, a fixture, a loot, an event or a node |
+| quest | a quest, or absent for a top-level quest |
+| node | a quest. REQUIRED. |
 | any template | absent |
 
 **Inside.** Something that sits inside something else is its child: a clue in a chest is nested under the chest (a fixture or a loot), not described by a field. An object whose parent is an **event** appears when the event happens: the creatures it summons, the item it leaves behind.
 
-A world has exactly one root location. Following `parent` from any object MUST reach the root without a cycle (passages and templates excepted).
+A world has exactly one root location. Following `parent` from any object MUST reach the root or a top-level quest without a cycle (passages and templates excepted).
+
+An object whose parent is a **node** has no place on the map: what an NPC says, a dream, a letter delivered by a messenger (§9.2).
 
 ### 5.3 Shape, scale and orientation
 
@@ -279,7 +283,10 @@ An **item entry** is `{ name, quantity?, catalog?, rarity?, value?, notes?, ext?
 | `content` | Markdown | What is learned. REQUIRED. |
 | `targets` | list of ids | What it points to: locations, NPCs, objects, events |
 
-Clue targets form a graph of reasons to go somewhere, beside the graph of passages.
+| `node` | id of a node | The scene where it is found (§9.3) |
+| `leads_to` | list of node ids | The scenes it points to (§9.3) |
+
+Clue targets form a graph of reasons to go somewhere, beside the graph of passages: `targets` points at things on the map, `leads_to` at scenes of the scenario.
 
 ### 8.4 npc
 
@@ -337,7 +344,53 @@ Fixtures are often the parent of clues, traps and loot.
 | `offers` | list of `{ name, price?, catalog?, ext? }` | `price` is free text ("2 sp") |
 | `hours` | string | When it is available |
 
-## 9. Serialization
+## 9. Scenario
+
+A world MAY describe its adventure beside its map, in the node-based style of scenario design described by Justin Alexander (*The Alexandrian*, "Node-Based Scenario Design"). The adventure is a set of **nodes**, the scenes the players can reach. **Clues** found in one node point to others. Nodes belong to **quests**, so a large campaign can be looked at one quest at a time.
+
+The scenario and the map share their clues. A clue is a contained object (§8.3): it sits somewhere on the map, or in a node when it has no place, and it can lead to nodes.
+
+### 9.1 quest
+
+A quest is a storyline: the main plot, a side quest, one chapter of a campaign.
+
+| Attribute | Value | Meaning |
+| --- | --- | --- |
+| `parent` | id of a quest | The larger quest it is part of. Absent for a top-level quest. |
+
+A quest takes the shared attributes (§4); `description` says what it is about, `notes` how it can go. Quests have no place on the map.
+
+### 9.2 node
+
+A node is a scene of the adventure: a place to explore, a person to meet, an organisation to deal with, an event that happens.
+
+| Attribute | Value | Meaning |
+| --- | --- | --- |
+| `parent` | id of a quest | The one quest it belongs to. REQUIRED. |
+| `locations` | list of location ids | Where it takes place, if anywhere. |
+| `start` | boolean, default `false` | The quest starts here. |
+| `end` | boolean, default `false` | The quest ends here. |
+| `proactive` | boolean, default `false` | It comes to the players (an ambush, a messenger): it needs no clue leading to it. |
+
+A quest MAY have several starts and several ends. A node that is the start of one quest and the end of another is two nodes: going from one quest to the next is a clue from an end node of the first to a start node of the second. Whether a scene opens a side quest or continues the main one is the author's choice, made by the quest it is put in.
+
+A node MAY contain clues and events that have no place on the map (§5.2).
+
+### 9.3 Clues in the scenario
+
+A clue leads to the nodes in its `leads_to`. The node where it is found is, in order:
+
+1. its `node`;
+2. the node it sits in, following `parent`;
+3. the one node whose `locations` include the clue's location (for a clue on a passage: either end). When no node takes place there, the location's parent is tried, and so on up.
+
+When step 3 finds several nodes, or none, the clue SHOULD have a `node`.
+
+**The Three Clue Rule.** Players miss clues, misread them or ignore them, so a conclusion the adventure depends on needs more than one way to reach it. A node SHOULD have at least three clues leading to it, from other nodes. Quest starts and proactive nodes are exempt: the players do not need to find them.
+
+Which clues the players found and which nodes they reached are play state (§1).
+
+## 10. Serialization
 
 The same model has two forms. Both are UTF-8.
 
@@ -346,7 +399,7 @@ The same model has two forms. Both are UTF-8.
 | Folder of YAML files | Authoring, Git history | People, or an editor | [`schema/file.schema.json`](schema/file.schema.json) |
 | `world.json` | Exchange: what apps import | A converter. Not edited by hand. | [`schema/world.schema.json`](schema/world.schema.json) |
 
-### 9.1 world.json
+### 10.1 world.json
 
 ```json
 {
@@ -360,25 +413,26 @@ The same model has two forms. Both are UTF-8.
 
 `objects` is one flat list. Every contained object carries its `parent` id; there is no nesting.
 
-### 9.2 YAML folder
+### 10.2 YAML folder
 
 - A file named `world.yaml` at the root of the folder holds `format`, `version` and `world`, as in `world.json`, without `objects`.
 - Every other `*.yaml` file in the folder or its subfolders holds **one** object.
 - One file per location, passage, npc and template is RECOMMENDED. Other objects SHOULD be nested in their parent's `contents` list. A nested object takes its parent from the object it is nested in and MUST NOT have a `parent` field.
 - Any object MAY instead have its own file with a `parent` field.
+- A quest file MAY nest its nodes and sub-quests in `contents`, and a node its clues and events.
 - Folder and file names carry no meaning: the hierarchy comes from `parent` alone. Naming each file after its id is RECOMMENDED.
 - Files MAY start with `# yaml-language-server: $schema=<path to file.schema.json>` for validation in editors.
 
 Converting the folder to `world.json` means reading every file, lifting each nested object out of `contents` with its parent set, and listing everything in `objects`.
 
-## 10. Validation
+## 11. Validation
 
 The JSON Schemas check the shape of each object. These rules need the whole world and are checked by a linter:
 
 **Errors:**
 1. Ids are unique.
-2. Every referenced id exists: `parent`, `a`, `b`, `targets`, `from`, encounter `mob`, `key`, and `revealed_by` (which is `other-side` or an event).
-3. Exactly one location has no parent (the root); templates excepted.
+2. Every referenced id exists: `parent`, `a`, `b`, `targets`, `from`, encounter `mob`, `key`, `revealed_by` (which is `other-side` or an event), `locations`, `node` and `leads_to`.
+3. Exactly one location has no parent (the root); templates excepted. Every other object without a parent is a passage, a template or a top-level quest.
 4. Parents follow §5.2, and no `parent` chain loops.
 5. Passage ends are locations, and `a` ≠ `b`.
 6. `from` points to a template of the same type; templates have no `parent` and no `from`.
@@ -388,14 +442,17 @@ The JSON Schemas check the shape of each object. These rules need the whole worl
 10. A location with `origin` has the same `grid` and `orientation` as its parent. Siblings' shapes do not overlap.
 11. An `encounter-table` in `roll` mode has a `die` and a `range` on every entry.
 12. In a hex shape, shifted and plain rows alternate. A placed hex shape puts its shifted rows on odd rows of its parent's grid, and the shapes placed under one parent use one kind of grid.
+13. A node's `locations` are locations; a clue's `node` and `leads_to` are nodes.
 
 **Warnings:**
 1. A location that no passage reaches when its parent has `access: passages`.
-2. A clue target with fewer than three clues pointing to it (the Three Clue Rule), for targets the author marks as important (tag `key`).
+2. A node with fewer than three clues leading to it from other nodes (the Three Clue Rule, §9.3), unless it is a quest start or proactive.
 3. A creature, NPC or item name the consumer's catalog cannot resolve (checked by consumers).
 4. A location with a `shape` that leaves one of its passages out of `legend`.
+5. A clue with `leads_to` whose node cannot be settled (§9.3).
+6. A quest with nodes of its own, none of them a start.
 
-## 11. Open questions
+## 12. Open questions
 
 - Key language: keys are English for interoperability; apps translate labels. Confirm.
 - Catalog hint naming: which catalog prefixes to standardize (`srd-5.1`, `aidedd`…).
