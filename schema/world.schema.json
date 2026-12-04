@@ -24,7 +24,7 @@
       "required": ["title"],
       "properties": {
         "title": { "type": "string" },
-        "system": { "type": "string", "description": "Game system the world is written for, e.g. dnd5e." },
+        "system": { "type": "string", "description": "Game system the world is written for. Known values: dnd5e (D&D 5th edition, 2014 rules), dnd5e-2024 (2024 rules). See SPEC.md §5.2." },
         "description": { "$ref": "#/$defs/markdown" },
         "grid": { "$ref": "#/$defs/grid" },
         "orientation": { "$ref": "#/$defs/orientation" }
@@ -169,7 +169,8 @@
         { "$ref": "#/$defs/fixture" },
         { "$ref": "#/$defs/event" },
         { "$ref": "#/$defs/encounter-table" },
-        { "$ref": "#/$defs/service" }
+        { "$ref": "#/$defs/service" },
+        { "$ref": "#/$defs/document" }
       ]
     },
 
@@ -401,6 +402,16 @@
         "type": { "const": "service" },
         "offers": { "type": "array", "items": { "$ref": "#/$defs/offer" } },
         "hours": { "type": "string" }
+      }
+    },
+
+    "document": {
+      "description": "Something handed to the players, which they keep: a letter, a map, a journal. The clues it holds are its children. Since version 0.2. See SPEC.md §10.10.",
+      "allOf": [{ "$ref": "#/$defs/base" }],
+      "properties": {
+        "type": { "const": "document" },
+        "form": { "type": "string", "description": "What it is: letter, map, journal… Free text." },
+        "text": { "$ref": "#/$defs/markdown", "description": "Its content, as the players read it." }
       }
     }
   }

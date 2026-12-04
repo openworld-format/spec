@@ -1,6 +1,6 @@
 # OpenWorld Format — specification
 
-Version 0.1 (draft) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference linter in [`scripts/check.mjs`](scripts/check.mjs) · reference geometry in [`public/shape.js`](public/shape.js) and [`public/scenario.js`](public/scenario.js)
+Version 0.2 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference linter in [`scripts/check.mjs`](scripts/check.mjs) · reference geometry in [`public/shape.js`](public/shape.js) and [`public/scenario.js`](public/scenario.js)
 
 ## Contents
 
@@ -34,7 +34,7 @@ Version 0.1 (draft) · [openworld.observer](https://openworld.observer) · machi
 
 The OpenWorld Format (OWF) is an open, text-based format for the **worlds of tabletop role-playing games**, as a game master prepares them. It describes two things that share their content:
 
-- **The map.** **Locations** nest inside each other: a region holds a village, which holds an inn, which holds a common room. **Passages** connect locations at any level, with a separate description seen from each end. Locations hold **contained objects**: creatures, loot, clues, traps, NPCs, fixtures, events, encounter tables, services. A location MAY carry a text **floor plan**, drawn with one character per cell on a square or hex grid.
+- **The map.** **Locations** nest inside each other: a region holds a village, which holds an inn, which holds a common room. **Passages** connect locations at any level, with a separate description seen from each end. Locations hold **contained objects**: creatures, loot, clues, traps, NPCs, fixtures, events, encounter tables, services, and **documents** handed to the players. A location MAY carry a text **floor plan**, drawn with one character per cell on a square or hex grid.
 - **The scenario.** The adventure is a set of scenes (**nodes**) grouped into **quests**. **Clues** found in one node lead the players to others, in the node-based style of scenario design described by Justin Alexander (*The Alexandrian*, "Node-Based Scenario Design"). The clues are the same objects the map places in its rooms.
 
 A world is written as a **folder of YAML files**, one file per place, passage or character, so that people can write it by hand and keep it in Git. It is exchanged as a single **`.owf`** file, in JSON, that applications import.
@@ -48,6 +48,7 @@ A world document lets a consuming application, without any other input:
 - navigate the world up and down its hierarchy (breadcrumb) and across it through passages;
 - draw floor plans with their walls and doors, and assemble the rooms of one level into a single plan;
 - follow clues to the places, people and scenes they point to;
+- show the DM the documents to hand to the players, and know which clues the players learn from them;
 - show the scenario as a graph of scenes and check that every scene can be reached (the Three Clue Rule);
 - let the DM record play state (visited rooms, found secrets, defeated creatures, scenes reached) against stable ids.
 
@@ -67,7 +68,7 @@ A world document lets a consuming application, without any other input:
 - Map images, tiles and vector drawings. A text floor plan (§8) is the only geometry.
 - Play state: visited, crossed, found, defeated, looted, current hit points, time. Appendix A suggests conventions.
 - Stat blocks, spells and item rules, which are referenced by name only (§4.6).
-- Player-facing handouts as files. Text meant for players is Markdown with a read-aloud callout (§4.2).
+- Files of any kind: images, scans, PDFs. A handout the players receive is a **document** (§10.10), which MAY carry its text; any file that goes with it is kept by the consuming application and linked to the document's id. Text meant to be read aloud is Markdown with a read-aloud callout (§4.2).
 
 ### 1.5 Notation
 
@@ -103,7 +104,9 @@ world
 │   │   │   │   ├── npc
 │   │   │   │   ├── fixture
 │   │   │   │   │   └── clue ──leads_to──▶ node
-│   │   │   │   └── loot
+│   │   │   │   ├── loot
+│   │   │   │   └── document
+│   │   │   │       └── clue           what reading it teaches
 │   │   │   └── location
 │   │   └── …
 │   └── …
@@ -194,7 +197,7 @@ Both are set on the world or on a location and inherited (§7.3).
 ```json
 {
   "format": "openworld",
-  "version": "0.1",
+  "version": "0.2",
   "world": {
     "title": "The Misty Vale",
     "system": "dnd5e",
@@ -221,7 +224,7 @@ No other key is allowed.
 | Key | Value | Meaning |
 | --- | --- | --- |
 | `title` | string | REQUIRED. The world's title. |
-| `system` | string | The game system it is written for, e.g. `dnd5e`. Free text; RECOMMENDED to match an `ext` namespace. |
+| `system` | string | The game system it is written for. Free text; RECOMMENDED to match an `ext` namespace. Known values: `dnd5e` (Dungeons & Dragons 5th edition, 2014 rules), `dnd5e-2024` (the 2024 rules, sometimes called 5.5). |
 | `description` | Markdown | What the world is. |
 | `grid` | grid (§4.8) | Default cell size for every floor plan. |
 | `orientation` | orientation (§4.8) | Default orientation for every floor plan. |
@@ -243,10 +246,11 @@ No other key is allowed.
 | `event` | Something that happens | §10.7 |
 | `encounter-table` | A table to roll on, or a sequence of happenings | §10.8 |
 | `service` | What can be bought, sold or done here | §10.9 |
+| `document` | Something handed to the players, which they can keep: a letter, a map, a journal | §10.10 |
 | `quest` | A storyline of the scenario | §12.1 |
 | `node` | A scene of the scenario | §12.2 |
 
-The nine types from `mob` to `service` are the **contained objects**.
+The ten types from `mob` to `document` are the **contained objects**.
 
 ### 6.2 Shared attributes
 
@@ -278,7 +282,8 @@ Each type adds its own attributes (§7 to §12). An object MUST NOT carry an att
 | `location` | a location; absent for the one root location |
 | `passage` | absent |
 | `npc` | a location or a passage |
-| `mob`, `loot`, `clue`, `trap`, `fixture`, `event`, `encounter-table`, `service` | a location, a passage, an npc, a fixture, a loot, an event or a node |
+| `mob`, `loot`, `trap`, `fixture`, `event`, `encounter-table`, `service`, `document` | a location, a passage, an npc, a fixture, a loot, an event or a node |
+| `clue` | the same, or a document |
 | `quest` | a quest; absent for a top-level quest |
 | `node` | a quest. REQUIRED. |
 | any template | absent |
@@ -291,6 +296,7 @@ Rules:
 - An object whose parent is an **event** appears when the event happens: the creatures it summons, the item it leaves behind.
 - An object whose parent is a **node** has no place on the map: what an NPC says, a dream, a letter brought by a messenger (§12.2).
 - An object whose parent is an **npc** is something the NPC carries or knows: a key in their pocket, a rumour they tell.
+- A clue whose parent is a **document** is something reading the document teaches (§10.10).
 
 ### 6.4 Defaults and absent attributes
 
@@ -622,6 +628,44 @@ An entry SHOULD have `text`, `mob` or both. In `sequence` mode the list order is
 | `offers` | list of `{ name, price?, catalog?, ext? }` | `name` REQUIRED; `price` free text ("2 sp") |
 | `hours` | string | When it is available |
 
+### 10.10 document
+
+A document is something the DM hands to the players, or may choose to: a letter, a map, a page of a journal, a wanted poster. The players can keep it and read it again. A painting on a wall or an inscription carved in stone is not a document but a fixture, which may hold clues.
+
+| Attribute | Value | Meaning |
+| --- | --- | --- |
+| `form` | string | What it is: letter, map, journal, scroll, poster… Free text. |
+| `text` | Markdown | Its content, as the players read it |
+
+- `description` says what it looks like (yellowed paper, a broken wax seal); `text` is what is written on it. `text` is OPTIONAL: a map or a drawing may have no text worth transcribing.
+- A document is not necessarily a clue. What reading it teaches is given by **clues whose parent is the document**, one clue per thing learned. Several documents that teach the same thing each hold their own clue, and each counts as one way to reach its scenes (§12.3).
+- When the players receive a document, they have seen every clue it holds. Consumers that record play state SHOULD then count those clues as found (Appendix A).
+- A document is found and taken like anything else: `visibility` and `discovery` for a letter hidden in a drawer, its parent for where it lies or who hands it over (an npc, a node for a letter brought by a messenger).
+- The format holds no files. An application that has a file for a document (a scan of the handout, a PDF) keeps it and links it to the document's id, which never changes (§4.1).
+
+```yaml
+id: smugglers-letter
+type: document
+name: The smuggler's letter
+parent: captains-cabin
+form: letter
+description: A damp letter, its wax seal broken, tucked under the captain's pillow.
+visibility: hidden
+discovery: { skill: Investigation, dc: 12 }
+text: |
+  Tide's in on the third night. Same cove, same lantern.
+  Bring the crates to the chapel; the priest has the key. — M.
+contents:
+  - id: letter-names-the-cove
+    type: clue
+    content: The smugglers land at the cove on the third night.
+    leads_to: [n-smugglers-cove]
+  - id: letter-names-the-priest
+    type: clue
+    content: The village priest is in league with the smugglers.
+    targets: [father-anselm]
+```
+
 ## 11. Templates and instances
 
 An object is **unique** by default: it exists once and can move during play.
@@ -677,7 +721,7 @@ A clue leads to the nodes in its `leads_to`. The **node where it is found** is s
    - if a **node** is met first, the clue is found there;
    - if a **location** is met first, its **places** are that location;
    - if a **passage** is met first, its places are both its ends, `a` and `b`;
-   - other objects (fixture, loot, npc, event) are passed through.
+   - other objects (fixture, loot, npc, event, document) are passed through.
 
    If the chain ends without any of these, the node is unsettled (`nowhere`).
 3. Look for the nodes whose `locations` include one of the places. Exactly one: the clue is found there. Several: unsettled (`ambiguous`). None: replace the places with their parents (each id once, skipping ids already tried) and look again, up to the root. If nothing is found, the node is unsettled (`none`).
@@ -750,6 +794,7 @@ When an object has no `name`, consumers SHOULD show a stand-in rather than its i
 
 - a passage: its nature and its two ends' names ("door Common room ↔ Cellar");
 - a clue: the start of its `content`;
+- a document: its `form`, or the start of its `text`;
 - any other object: its type, in the consumer's language.
 
 ## 14. Serialization
@@ -777,7 +822,7 @@ Both forms carry the same information. Converting one into the other and back MU
 - A file named `world.yaml` at the root of the folder holds `format`, `version` and `world`, as in the `.owf` file, without `objects`. There is exactly one.
 - Every other file holds **one** YAML document, which is **one** object.
 - An object MAY list, in a `contents` key, objects whose parent it is. A nested object takes its parent from the object it is nested in and MUST NOT have a `parent` key. Nesting is allowed at any depth.
-- What may be nested is what §6.3 allows as a child: contained objects in locations, passages, NPCs, fixtures, loot, events and nodes; nodes and sub-quests in a quest. Locations, passages and templates are never nested.
+- What may be nested is what §6.3 allows as a child: contained objects in locations, passages, NPCs, fixtures, loot, events and nodes; clues in documents; nodes and sub-quests in a quest. Locations, passages and templates are never nested.
 - Any object MAY instead have its own file with a `parent` key.
 - Folder and file names carry no meaning: the hierarchy comes from `parent` and `contents` alone.
 - A file MAY start with `# yaml-language-server: $schema=<path to file.schema.json>`, so editors validate it.
@@ -804,7 +849,7 @@ An editor that saves a folder chooses a layout. The layout carries no meaning, s
 When an editor writes YAML:
 - It SHOULD write keys in the order of the tables of this specification: `id`, `type`, `name`, `parent`, then the type's own attributes, then the other shared attributes, then `contents`.
 - It MUST write `shape` as a literal block scalar (`|`, with an indentation indicator when the first row starts with a space) so that rows and trailing characters survive.
-- It MUST quote values that YAML would otherwise read as another type, such as `version: "0.1"`, `"srd-5.1:wolf"`, `"yes"`, `"no"`, `"on"`, `"off"`, numbers in strings, and values starting with `>`, `|`, `*`, `&`, `!`, `%`, `@`, `` ` ``.
+- It MUST quote values that YAML would otherwise read as another type, such as `version: "0.2"`, `"srd-5.1:wolf"`, `"yes"`, `"no"`, `"on"`, `"off"`, numbers in strings, and values starting with `>`, `|`, `*`, `&`, `!`, `%`, `@`, `` ` ``.
 
 ## 15. Validation
 
@@ -849,7 +894,7 @@ A document with warnings is conforming. Linters SHOULD report them; editors SHOU
 
 ### 16.1 Versions
 
-`version` is `<major>.<minor>`. This document is version **0.1**.
+`version` is `<major>.<minor>`. This document is version **0.2**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 - A **minor** version only adds: new optional attributes, new values for open-ended strings, new object types, new warnings. A document valid in `x.y` is valid in `x.(y+1)`.
 - A **major** version MAY change or remove anything.
@@ -877,7 +922,7 @@ Anything the core does not define goes in `ext`, under a namespace:
 ```
 
 - Readers MUST ignore namespaces they don't know. Producers MUST keep, unchanged, the namespaces they read and don't know.
-- `dnd5e` is reserved for Dungeons & Dragons 5th edition data. A namespace for a game system SHOULD match the world's `system`. A namespace for one tool SHOULD be the tool's name.
+- `dnd5e` is reserved for Dungeons & Dragons 5th edition data under the 2014 rules, and `dnd5e-2024` for data under the 2024 rules. A world whose `system` is `dnd5e-2024` SHOULD put its game data under `ext.dnd5e-2024`. A namespace for a game system SHOULD match the world's `system`. A namespace for one tool SHOULD be the tool's name.
 - An extension MUST NOT change the meaning of core attributes; a reader that ignores it MUST still read the world correctly.
 - An extension that proves useful to several tools is a candidate for the core in a later minor version.
 
@@ -895,12 +940,12 @@ Play state is not part of the format (§1.4). Applications that want to exchange
 | --- | --- |
 | list of visited location ids | the party has been in the location |
 | `<id>:found` | a hidden object, or a trap with `detect`, has been found |
-| `<id>:done` | a trap triggered, a clue seen, a loot taken, a mob defeated, an event happened (not for `repeat: each`) |
+| `<id>:done` | a trap triggered, a clue seen, a loot taken, a document given to the players, a mob defeated, an event happened (not for `repeat: each`) |
 | `<id>:disarmed` | a trap has been disarmed |
 | `<passage>:a:found`, `<passage>:b:found` | a hidden side has been found from that end |
 | `<node>:reached` | the players have reached a scene |
 
-A clue counts as found when it is `done` or `found`. An object with no state recorded is in its authored state.
+A clue counts as found when it is `done` or `found`, or when the document it sits in is `done`. An object with no state recorded is in its authored state.
 
 ## Appendix B. Hex grid reference
 
@@ -934,7 +979,7 @@ A placed shape uses the same formulas with `(x + origin.x, y + origin.y)`. On a 
 ```yaml
 # world.yaml
 format: openworld
-version: "0.1"
+version: "0.2"
 world:
   title: The Misty Vale
   system: dnd5e
@@ -1064,7 +1109,8 @@ A full example world, adapted from *Morgansfort: The Western Lands Campaign*, is
 | Term | Meaning |
 | --- | --- |
 | **Ancestor** | Any object up the `parent` chain |
-| **Contained object** | A mob, loot, clue, npc, trap, fixture, event, encounter table or service |
+| **Contained object** | A mob, loot, clue, npc, trap, fixture, event, encounter table, service or document |
+| **Document** | Something handed to the players, which they keep; the clues it holds are learned by reading it (§10.10) |
 | **Door** | A passage drawn on a cell with an outer edge (§8.7) |
 | **Exit** | A passage seen from one of its ends (§13.2) |
 | **Incoming clue** | A clue that leads to a node from another node (§12.3) |

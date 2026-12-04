@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../../schema/file.schema.json
 format: openworld
-version: "0.1"
+version: "0.2"
 world:
   title: "Morgansfort: The Western Lands Campaign"
   system: bfrpg
