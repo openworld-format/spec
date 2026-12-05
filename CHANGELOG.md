@@ -2,6 +2,17 @@
 
 Changes to the format, version by version: the specification ([`SPEC.md`](SPEC.md)), its schemas and its validation rules. A minor version only adds; a file valid in one minor version is valid in the next (SPEC.md §16.1). Changes to the site and the viewer are not listed here.
 
+## 0.3 — 2026-12-05
+
+### Added
+
+- **What a mob carries.** A loot, a document or a clue may now have a mob as its parent (§6.3, §10.1): the coins in the bandits' purses, a letter on their leader, the name of whoever hired them. It is reachable only once the mob is defeated (`<mob>:done`, Appendix A); consumers may then hand it to the party.
+- **Version check in the reference linter.** A loot, document or clue inside a mob in a world that declares a version below 0.3 is an error.
+
+### Changed
+
+- The scene where a clue is found is settled through a mob like through an npc (§12.3).
+
 ## 0.2 — 2026-12-04
 
 ### Added

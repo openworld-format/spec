@@ -252,6 +252,7 @@
     },
 
     "mob": {
+      "description": "A group of creatures. Since version 0.3 it may hold, as its children, the loot, documents and clues it carries, reachable once it is defeated. See SPEC.md §10.1 and §6.3.",
       "allOf": [{ "$ref": "#/$defs/base" }],
       "anyOf": [{ "required": ["creatures"] }, { "required": ["from"] }],
       "properties": {

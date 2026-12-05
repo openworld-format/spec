@@ -1,6 +1,6 @@
 # OpenWorld Format — specification
 
-Version 0.2 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference linter in [`scripts/check.mjs`](scripts/check.mjs) · reference geometry in [`public/shape.js`](public/shape.js) and [`public/scenario.js`](public/scenario.js)
+Version 0.3 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference linter in [`scripts/check.mjs`](scripts/check.mjs) · reference geometry in [`public/shape.js`](public/shape.js) and [`public/scenario.js`](public/scenario.js)
 
 ## Contents
 
@@ -197,7 +197,7 @@ Both are set on the world or on a location and inherited (§7.3).
 ```json
 {
   "format": "openworld",
-  "version": "0.2",
+  "version": "0.3",
   "world": {
     "title": "The Misty Vale",
     "system": "dnd5e",
@@ -282,8 +282,9 @@ Each type adds its own attributes (§7 to §12). An object MUST NOT carry an att
 | `location` | a location; absent for the one root location |
 | `passage` | absent |
 | `npc` | a location or a passage |
-| `mob`, `loot`, `trap`, `fixture`, `event`, `encounter-table`, `service`, `document` | a location, a passage, an npc, a fixture, a loot, an event or a node |
-| `clue` | the same, or a document |
+| `mob`, `trap`, `fixture`, `event`, `encounter-table`, `service` | a location, a passage, an npc, a fixture, a loot, an event or a node |
+| `loot`, `document` | the same, or a mob |
+| `clue` | the same, or a mob or a document |
 | `quest` | a quest; absent for a top-level quest |
 | `node` | a quest. REQUIRED. |
 | any template | absent |
@@ -296,6 +297,7 @@ Rules:
 - An object whose parent is an **event** appears when the event happens: the creatures it summons, the item it leaves behind.
 - An object whose parent is a **node** has no place on the map: what an NPC says, a dream, a letter brought by a messenger (§12.2).
 - An object whose parent is an **npc** is something the NPC carries or knows: a key in their pocket, a rumour they tell.
+- An object whose parent is a **mob** is something the band carries or knows: the coins in their purses, a letter on their leader, the name of whoever hired them. It is reachable only once the mob is defeated (`<mob>:done`, Appendix A). Only loot, documents and clues sit in a mob.
 - A clue whose parent is a **document** is something reading the document teaches (§10.10).
 
 ### 6.4 Defaults and absent attributes
@@ -527,6 +529,8 @@ A **creature entry** is:
 
 Statistics come from the stat block the consumer resolves. Current hit points are play state.
 
+A mob MAY hold the loot, documents and clues it carries, as its children (§6.3). The players get them once the mob is defeated.
+
 ### 10.2 loot
 
 | Attribute | Value | Meaning |
@@ -640,7 +644,7 @@ A document is something the DM hands to the players, or may choose to: a letter,
 - `description` says what it looks like (yellowed paper, a broken wax seal); `text` is what is written on it. `text` is OPTIONAL: a map or a drawing may have no text worth transcribing.
 - A document is not necessarily a clue. What reading it teaches is given by **clues whose parent is the document**, one clue per thing learned. Several documents that teach the same thing each hold their own clue, and each counts as one way to reach its scenes (§12.3).
 - When the players receive a document, they have seen every clue it holds. Consumers that record play state SHOULD then count those clues as found (Appendix A).
-- A document is found and taken like anything else: `visibility` and `discovery` for a letter hidden in a drawer, its parent for where it lies or who hands it over (an npc, a node for a letter brought by a messenger).
+- A document is found and taken like anything else: `visibility` and `discovery` for a letter hidden in a drawer, its parent for where it lies or who hands it over (an npc, a mob that carries it, a node for a letter brought by a messenger).
 - The format holds no files. An application that has a file for a document (a scan of the handout, a PDF) keeps it and links it to the document's id, which never changes (§4.1).
 
 ```yaml
@@ -721,7 +725,7 @@ A clue leads to the nodes in its `leads_to`. The **node where it is found** is s
    - if a **node** is met first, the clue is found there;
    - if a **location** is met first, its **places** are that location;
    - if a **passage** is met first, its places are both its ends, `a` and `b`;
-   - other objects (fixture, loot, npc, event, document) are passed through.
+   - other objects (fixture, loot, npc, mob, event, document) are passed through.
 
    If the chain ends without any of these, the node is unsettled (`nowhere`).
 3. Look for the nodes whose `locations` include one of the places. Exactly one: the clue is found there. Several: unsettled (`ambiguous`). None: replace the places with their parents (each id once, skipping ids already tried) and look again, up to the root. If nothing is found, the node is unsettled (`none`).
@@ -849,7 +853,7 @@ An editor that saves a folder chooses a layout. The layout carries no meaning, s
 When an editor writes YAML:
 - It SHOULD write keys in the order of the tables of this specification: `id`, `type`, `name`, `parent`, then the type's own attributes, then the other shared attributes, then `contents`.
 - It MUST write `shape` as a literal block scalar (`|`, with an indentation indicator when the first row starts with a space) so that rows and trailing characters survive.
-- It MUST quote values that YAML would otherwise read as another type, such as `version: "0.2"`, `"srd-5.1:wolf"`, `"yes"`, `"no"`, `"on"`, `"off"`, numbers in strings, and values starting with `>`, `|`, `*`, `&`, `!`, `%`, `@`, `` ` ``.
+- It MUST quote values that YAML would otherwise read as another type, such as `version: "0.3"`, `"srd-5.1:wolf"`, `"yes"`, `"no"`, `"on"`, `"off"`, numbers in strings, and values starting with `>`, `|`, `*`, `&`, `!`, `%`, `@`, `` ` ``.
 
 ## 15. Validation
 
@@ -894,7 +898,7 @@ A document with warnings is conforming. Linters SHOULD report them; editors SHOU
 
 ### 16.1 Versions
 
-`version` is `<major>.<minor>`. This document is version **0.2**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
+`version` is `<major>.<minor>`. This document is version **0.3**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 - A **minor** version only adds: new optional attributes, new values for open-ended strings, new object types, new warnings. A document valid in `x.y` is valid in `x.(y+1)`.
 - A **major** version MAY change or remove anything.
@@ -945,7 +949,7 @@ Play state is not part of the format (§1.4). Applications that want to exchange
 | `<passage>:a:found`, `<passage>:b:found` | a hidden side has been found from that end |
 | `<node>:reached` | the players have reached a scene |
 
-A clue counts as found when it is `done` or `found`, or when the document it sits in is `done`. An object with no state recorded is in its authored state.
+A clue counts as found when it is `done` or `found`, or when the document it sits in is `done`. What a mob carries (its loot, documents and clues) becomes reachable when the mob is `done`; consumers MAY then hand it to the party. An object with no state recorded is in its authored state.
 
 ## Appendix B. Hex grid reference
 
@@ -979,7 +983,7 @@ A placed shape uses the same formulas with `(x + origin.x, y + origin.y)`. On a 
 ```yaml
 # world.yaml
 format: openworld
-version: "0.2"
+version: "0.3"
 world:
   title: The Misty Vale
   system: dnd5e
