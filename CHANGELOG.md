@@ -2,6 +2,21 @@
 
 Changes to the format, version by version: the specification ([`SPEC.md`](SPEC.md)), its schemas and its validation rules. A minor version only adds; a file valid in one minor version is valid in the next (SPEC.md §16.1). Changes to the site and the viewer are not listed here.
 
+## 0.4 — 2026-12-07
+
+### Added
+
+- **Terrain on floor plans.** A location's `terrain` maps characters of its `shape` to `difficult`, `shallow-water` or `deep-water` (§8.8), drawn hatched, light blue and deep blue.
+- **Openings.** The passage nature `opening` (§9.4): two places open to each other, with nothing to cross. Nothing is drawn for it on a plan, not even the wall.
+- **Doors.** `door`, `gate` and `trapdoor` are the natures that open and close (§9.4). Consumers draw them closed or opened, and let the DM open and close them during play; the play-state key `<passage>:open` records it (Appendix A).
+- **Drawing passages** (§8.9, informative): openings, doors and other passages are drawn so they can be told apart; a passage with a hidden side is shaded on the DM's plan until it is found from either end or revealed.
+- **Version check in the reference linter.** `terrain` in a world that declares a version below 0.4 is an error.
+
+### Changed
+
+- **A door starts closed.** In a world of version 0.4 or later, a door, gate or trapdoor without `closure` is `closed` (§9.1). Files of version 0.3 and earlier keep their meaning: a passage without `closure` is `open`.
+- A passage character on a cell's outer edge is "in the wall", not necessarily a door (§8.7).
+
 ## 0.3 — 2026-12-05
 
 ### Added

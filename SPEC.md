@@ -1,6 +1,6 @@
 # OpenWorld Format — specification
 
-Version 0.3 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference linter in [`scripts/check.mjs`](scripts/check.mjs) · reference geometry in [`public/shape.js`](public/shape.js) and [`public/scenario.js`](public/scenario.js)
+Version 0.4 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference linter in [`scripts/check.mjs`](scripts/check.mjs) · reference geometry in [`public/shape.js`](public/shape.js) and [`public/scenario.js`](public/scenario.js)
 
 ## Contents
 
@@ -197,7 +197,7 @@ Both are set on the world or on a location and inherited (§7.3).
 ```json
 {
   "format": "openworld",
-  "version": "0.3",
+  "version": "0.4",
   "world": {
     "title": "The Misty Vale",
     "system": "dnd5e",
@@ -316,6 +316,7 @@ A location is any place that can be visited.
 | `conditions` | list of strings | Darkness, fog, magical silence, difficult terrain… Free text. |
 | `shape` | string | Text floor plan (§8) |
 | `legend` | map of one character → id | What the non-built-in characters of `shape` stand for (§8.2) |
+| `terrain` | map of one character → terrain kind | Cells of `shape` that are difficult terrain or water (§8.8). Since 0.4. |
 | `origin` | `{ x, y }`, integers ≥ 0 | Where `shape` sits on the parent's grid (§8.6) |
 | `grid` | grid (§4.8) | Cell size. Inherited (§7.3). |
 | `orientation` | orientation (§4.8) | Which way is up in the drawings. Inherited (§7.3). |
@@ -370,10 +371,11 @@ Tabs MUST NOT appear in a shape. Lines MAY differ in length.
 | `#` | Solid: a pillar, a thick wall, a block of rock, when its size matters | no |
 | space | Not part of the location | no |
 | `>` | Only as the first character of a row: the row is shifted (§8.4). Not a cell. | — |
-| any other character | Defined by `legend`. The cell is floor with something on it. | yes |
+| any other character | Defined by `legend` (the cell is floor with something on it) or by `terrain` (the cell is floor of that kind, §8.8). | yes |
 
 - `legend` maps a single character other than `.`, `#`, `>`, space, tab, CR and LF to one id.
-- Every non-built-in character drawn in `shape` MUST be a key of `legend`, and every key of `legend` MUST be drawn.
+- A character MUST NOT be a key of both `legend` and `terrain`.
+- Every non-built-in character drawn in `shape` MUST be a key of `legend` or of `terrain`, and every key of either MUST be drawn.
 - Two keys MUST NOT map to the same id.
 - A legend id is either a **passage** with this location as one of its ends, or an **object whose `parent` chain reaches this location** (a trap, a fixture, a mob…). It MUST NOT be a location.
 - A character MAY fill several cells: a pit, a trap across a corridor, a wide gate.
@@ -442,8 +444,8 @@ With `up: n`, the `up-right` side of a hex is `ne`, its `right` side `e`. With `
 
 A passage in a location's legend is drawn on that location's plan.
 
-- A passage character on a cell with an outer edge is a **door**: the opening is in the wall on that edge.
-- A passage character on a cell with no outer edge is an opening in the floor or ceiling: a trapdoor, stairs, a ladder.
+- A passage character on a cell with an outer edge is **in the wall** on that edge: a door, a gate, an arch, or an opening with nothing in it (§9.4).
+- A passage character on a cell with no outer edge is in the floor or ceiling: a trapdoor, stairs, a ladder.
 
 The **direction of a side** can then be derived, and the side's `direction` MAY be omitted (§9.3). To derive it for the end of passage `P` in location `L`:
 
@@ -453,7 +455,46 @@ The **direction of a side** can then be derived, and the side's `direction` MAY 
 4. If exactly one side is left, the side's direction is that side turned into a compass direction (§8.5).
 5. Otherwise nothing is derived: `ambiguous` if some cell of `C` has an outer edge (a corner, the end of a corridor), `floor` if none does (a trapdoor in the middle of the room).
 
-**Geometry of a passage.** When both ends' cells sit on one assembled level and face each other across an edge, the passage is a door in that wall and has no length. Otherwise consumers MAY draw it between its cells; the route of a longer passage stays in its description. A hallway whose shape matters is a location with its own shape, not a passage.
+**Geometry of a passage.** When both ends' cells sit on one assembled level and face each other across an edge, the passage is in that wall and has no length. Otherwise consumers MAY draw it between its cells; the route of a longer passage stays in its description. A hallway whose shape matters is a location with its own shape, not a passage.
+
+### 8.8 Terrain
+
+`terrain` maps a single character, with the same restrictions as a `legend` key (§8.2), to a **terrain kind**. A cell holding that character is floor, part of the location, and of that kind:
+
+| Kind | Meaning | Suggested drawing |
+| --- | --- | --- |
+| `difficult` | Rubble, undergrowth, mud, a steep slope: moving through it is slowed | hatched |
+| `shallow-water` | Water the characters can wade through | light blue |
+| `deep-water` | Water they have to swim, or cross by boat | deep blue |
+
+```yaml
+id: flooded-crypt
+type: location
+shape: |
+  ..~~~..
+  .~~==~.
+  ..~~~.A
+  ::.....
+terrain:
+  "~": shallow-water
+  "=": deep-water
+  ":": difficult
+legend:
+  A: crypt-door
+```
+
+- A cell holds one character: a passage, an object or a terrain. Something standing in water is placed with `where` or in its description.
+- The rules of each kind (movement cost, swimming checks) are the game system's. A kind that covers the whole location MAY instead be written in `conditions` (§7.1).
+
+### 8.9 Drawing passages
+
+*Informative.* How the reference viewer draws a passage in the wall (§8.7), by its nature (§9.4); other consumers SHOULD draw them so that the three cases can be told apart:
+
+- An **opening** is drawn as nothing at all: no wall and no mark on that edge. The two places read as one open space.
+- A **door** (§9.4) is drawn as a door, **closed** or **opened**. It starts as its `closure` says (§9.1); the DM MAY open or close it during play (Appendix A).
+- Any other passage in a wall (a tunnel mouth, a window, a portal) keeps a gap in the wall with a mark of its nature.
+
+A passage with a hidden side (§9.2) is drawn **shaded** on the DM's plan until it has been found from either end, or revealed; it is then drawn as its nature says. A plan shown to the players SHOULD NOT draw it at all until then.
 
 ## 9. Passages
 
@@ -466,7 +507,7 @@ A passage connects two locations, `a` and `b`, at any level of the hierarchy, an
 | `a`, `b` | location ids | The two ends. REQUIRED. MUST differ. |
 | `nature` | string | What it is (§9.4). Free text. |
 | `flow` | `both` (default), `a-to-b`, `b-to-a` | Which way it can be crossed: one way for a drop or a slide |
-| `closure` | `open` (default), `closed`, `locked`, `barred` | Its state at the start |
+| `closure` | `open`, `closed`, `locked`, `barred` | Its state at the start. Default: `closed` for a door (§9.4) in a world of version 0.4 or later, `open` otherwise |
 | `lock` | check | How to open it when locked |
 | `key` | list of ids | What opens the lock, usually the loot holding the key |
 | `side_a`, `side_b` | side | How it is seen and used from each end |
@@ -499,7 +540,12 @@ A side MAY omit `direction` when one can be derived from the shape of its locati
 
 ### 9.4 Nature
 
-Suggested values: `door`, `gate`, `stairs`, `ladder`, `trapdoor`, `dumbwaiter`, `lift`, `shaft`, `tunnel`, `corridor`, `street`, `road`, `path`, `bridge`, `window`, `portal`. Other values are allowed. Consumers MAY pick an icon from it.
+Suggested values: `opening`, `door`, `gate`, `stairs`, `ladder`, `trapdoor`, `dumbwaiter`, `lift`, `shaft`, `tunnel`, `corridor`, `street`, `road`, `path`, `bridge`, `window`, `portal`. Other values are allowed. Consumers MAY pick an icon from it.
+
+- **`opening`**: two places that are open to each other, with nothing in between: the end of a wide hall where it becomes another room, a cave that widens, a square that opens onto a street. Someone walking through sees nothing to cross. A passage with a length of its own, even a short one, is a `tunnel` or a `corridor`; a hallway whose shape matters is a location (§8.7). An opening is `open` and has no `lock` or `key`.
+- **Doors**: `door`, `gate` and `trapdoor` are the natures that open and close. Without a `closure`, a door starts `closed` in a world of version 0.4 or later (§9.1). Consumers SHOULD let the DM open and close a door during play (§8.9, Appendix A).
+
+*Version 0.3 and earlier*: a passage without `closure` is `open`, whatever its nature. A file keeps the meaning of the version it declares.
 
 ### 9.5 More than two ends
 
@@ -853,7 +899,7 @@ An editor that saves a folder chooses a layout. The layout carries no meaning, s
 When an editor writes YAML:
 - It SHOULD write keys in the order of the tables of this specification: `id`, `type`, `name`, `parent`, then the type's own attributes, then the other shared attributes, then `contents`.
 - It MUST write `shape` as a literal block scalar (`|`, with an indentation indicator when the first row starts with a space) so that rows and trailing characters survive.
-- It MUST quote values that YAML would otherwise read as another type, such as `version: "0.3"`, `"srd-5.1:wolf"`, `"yes"`, `"no"`, `"on"`, `"off"`, numbers in strings, and values starting with `>`, `|`, `*`, `&`, `!`, `%`, `@`, `` ` ``.
+- It MUST quote values that YAML would otherwise read as another type, such as `version: "0.4"`, `"srd-5.1:wolf"`, `"yes"`, `"no"`, `"on"`, `"off"`, numbers in strings, and values starting with `>`, `|`, `*`, `&`, `!`, `%`, `@`, `` ` ``.
 
 ## 15. Validation
 
@@ -871,7 +917,7 @@ These rules need the whole world. A document that breaks one is not conforming.
 4. Parents follow §6.3, and no `parent` chain loops.
 5. Passage ends are locations, and `a` ≠ `b`. A passage has no parent. `revealed_by`, when not `other-side`, is an event.
 6. `from` points to a template of the same type. Templates have no `parent` and no `from`.
-7. Every character in a `shape` is `.`, `#`, a space, or a key of `legend`; `>` appears only as the first character of a row; no tab. Every `legend` key is one character other than `.`, `#`, `>` and space, and is drawn in `shape`. No two keys map to the same id. `legend` and `origin` appear only with `shape`.
+7. Every character in a `shape` is `.`, `#`, a space, or a key of `legend` or `terrain`; `>` appears only as the first character of a row; no tab. Every `legend` and `terrain` key is one character other than `.`, `#`, `>` and space, is drawn in `shape`, and is not a key of both. No two `legend` keys map to the same id. `legend`, `terrain` and `origin` appear only with `shape`.
 8. Every `legend` id is a passage with this location as one end, or a non-location object whose `parent` chain reaches this location.
 9. A side has a `direction` when §9.3 requires one. A compass `direction` that can also be derived from a shape equals it.
 10. A location with `origin` has a parent and the same `grid` and `orientation` as that parent. Placed siblings' cells do not overlap.
@@ -889,6 +935,7 @@ A document with warnings is conforming. Linters SHOULD report them; editors SHOU
 4. A location with a `shape` that leaves one of its passages out of `legend`.
 5. A clue with `leads_to` whose node cannot be settled (§12.3).
 6. A quest with nodes of its own, none of them a start.
+7. A passage of nature `opening` with a `closure` other than `open`, a `lock` or a `key` (§9.4).
 
 ### 15.4 Reference tools
 
@@ -898,7 +945,7 @@ A document with warnings is conforming. Linters SHOULD report them; editors SHOU
 
 ### 16.1 Versions
 
-`version` is `<major>.<minor>`. This document is version **0.3**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
+`version` is `<major>.<minor>`. This document is version **0.4**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 - A **minor** version only adds: new optional attributes, new values for open-ended strings, new object types, new warnings. A document valid in `x.y` is valid in `x.(y+1)`.
 - A **major** version MAY change or remove anything.
@@ -947,6 +994,7 @@ Play state is not part of the format (§1.4). Applications that want to exchange
 | `<id>:done` | a trap triggered, a clue seen, a loot taken, a document given to the players, a mob defeated, an event happened (not for `repeat: each`) |
 | `<id>:disarmed` | a trap has been disarmed |
 | `<passage>:a:found`, `<passage>:b:found` | a hidden side has been found from that end |
+| `<passage>:open` | the DM opened (`true`) or closed (`false`) a door; it replaces the door's `closure` from then on |
 | `<node>:reached` | the players have reached a scene |
 
 A clue counts as found when it is `done` or `found`, or when the document it sits in is `done`. What a mob carries (its loot, documents and clues) becomes reachable when the mob is `done`; consumers MAY then hand it to the party. An object with no state recorded is in its authored state.
@@ -983,7 +1031,7 @@ A placed shape uses the same formulas with `(x + origin.x, y + origin.y)`. On a 
 ```yaml
 # world.yaml
 format: openworld
-version: "0.3"
+version: "0.4"
 world:
   title: The Misty Vale
   system: dnd5e

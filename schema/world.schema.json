@@ -183,12 +183,18 @@
         "shape": {
           "type": "string",
           "pattern": "^[^\\t]*$",
-          "description": "Text floor plan: . floor, # wall, space outside, other glyphs from legend. See SPEC.md §8."
+          "description": "Text floor plan: . floor, # wall, space outside, other glyphs from legend or terrain. See SPEC.md §8."
         },
         "legend": {
           "type": "object",
           "propertyNames": { "pattern": "^[^.#> \\t\\r\\n]$" },
           "additionalProperties": { "$ref": "#/$defs/id" }
+        },
+        "terrain": {
+          "type": "object",
+          "description": "Since 0.4. Characters of shape that stand for a kind of terrain. See SPEC.md §8.8.",
+          "propertyNames": { "pattern": "^[^.#> \\t\\r\\n]$" },
+          "additionalProperties": { "enum": ["difficult", "shallow-water", "deep-water"] }
         },
         "origin": {
           "type": "object",
@@ -231,7 +237,7 @@
           "examples": ["door", "gate", "stairs", "ladder", "trapdoor", "tunnel", "corridor", "street", "road", "path", "bridge", "window", "portal"]
         },
         "flow": { "enum": ["both", "a-to-b", "b-to-a"], "default": "both" },
-        "closure": { "enum": ["open", "closed", "locked", "barred"], "default": "open" },
+        "closure": { "enum": ["open", "closed", "locked", "barred"], "description": "Default: closed for a door, gate or trapdoor in a world of version 0.4 or later, open otherwise. See SPEC.md §9.1." },
         "lock": { "$ref": "#/$defs/check" },
         "key": { "$ref": "#/$defs/ids" },
         "side_a": { "$ref": "#/$defs/side" },
