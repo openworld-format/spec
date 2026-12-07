@@ -2,6 +2,13 @@
 
 Changes to the format, version by version: the specification ([`SPEC.md`](SPEC.md)), its schemas and its validation rules. A minor version only adds; a file valid in one minor version is valid in the next (SPEC.md §16.1). Changes to the site and the viewer are not listed here.
 
+## 0.5 — 2026-12-07
+
+### Added
+
+- **Roads.** `_` is a built-in character of floor plans (§8.2): floor that is a road, a street or a track. On a hexcrawl it shows where the road runs; consumers draw it as a road.
+- **Version check in the reference linter.** In a world of version 0.5 or later, `_` cannot be a `legend` or `terrain` key. Worlds declaring an earlier version keep their meaning: there `_` may still be a key, and is not a road.
+
 ## 0.4 — 2026-12-07
 
 ### Added

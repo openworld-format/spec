@@ -183,7 +183,7 @@
         "shape": {
           "type": "string",
           "pattern": "^[^\\t]*$",
-          "description": "Text floor plan: . floor, # wall, space outside, other glyphs from legend or terrain. See SPEC.md §8."
+          "description": "Text floor plan: . floor, # wall, space outside, _ road (since 0.5), other glyphs from legend or terrain. See SPEC.md §8."
         },
         "legend": {
           "type": "object",

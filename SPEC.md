@@ -1,6 +1,6 @@
 # OpenWorld Format — specification
 
-Version 0.4 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference linter in [`scripts/check.mjs`](scripts/check.mjs) · reference geometry in [`public/shape.js`](public/shape.js) and [`public/scenario.js`](public/scenario.js)
+Version 0.5 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference linter in [`scripts/check.mjs`](scripts/check.mjs) · reference geometry in [`public/shape.js`](public/shape.js) and [`public/scenario.js`](public/scenario.js)
 
 ## Contents
 
@@ -197,7 +197,7 @@ Both are set on the world or on a location and inherited (§7.3).
 ```json
 {
   "format": "openworld",
-  "version": "0.4",
+  "version": "0.5",
   "world": {
     "title": "The Misty Vale",
     "system": "dnd5e",
@@ -369,11 +369,12 @@ Tabs MUST NOT appear in a shape. Lines MAY differ in length.
 | --- | --- | --- |
 | `.` | Floor | yes |
 | `#` | Solid: a pillar, a thick wall, a block of rock, when its size matters | no |
+| `_` | Road: floor that is a road, a street or a beaten track (since 0.5) | yes |
 | space | Not part of the location | no |
 | `>` | Only as the first character of a row: the row is shifted (§8.4). Not a cell. | — |
 | any other character | Defined by `legend` (the cell is floor with something on it) or by `terrain` (the cell is floor of that kind, §8.8). | yes |
 
-- `legend` maps a single character other than `.`, `#`, `>`, space, tab, CR and LF to one id.
+- `legend` maps a single character other than `.`, `#`, `_`, `>`, space, tab, CR and LF to one id. (`_` is reserved since 0.5: a world declaring an earlier version MAY still use it as a key, and then it is not a road.)
 - A character MUST NOT be a key of both `legend` and `terrain`.
 - Every non-built-in character drawn in `shape` MUST be a key of `legend` or of `terrain`, and every key of either MUST be drawn.
 - Two keys MUST NOT map to the same id.
@@ -459,7 +460,7 @@ The **direction of a side** can then be derived, and the side's `direction` MAY 
 
 ### 8.8 Terrain
 
-`terrain` maps a single character, with the same restrictions as a `legend` key (§8.2), to a **terrain kind**. A cell holding that character is floor, part of the location, and of that kind:
+`terrain` maps a single character, with the same restrictions as a `legend` key (§8.2), to a **terrain kind**. Roads have their own built-in character, `_` (§8.2): on a hex map they show where the road runs, and consumers SHOULD draw them so. A cell holding that character is floor, part of the location, and of that kind:
 
 | Kind | Meaning | Suggested drawing |
 | --- | --- | --- |
@@ -899,7 +900,7 @@ An editor that saves a folder chooses a layout. The layout carries no meaning, s
 When an editor writes YAML:
 - It SHOULD write keys in the order of the tables of this specification: `id`, `type`, `name`, `parent`, then the type's own attributes, then the other shared attributes, then `contents`.
 - It MUST write `shape` as a literal block scalar (`|`, with an indentation indicator when the first row starts with a space) so that rows and trailing characters survive.
-- It MUST quote values that YAML would otherwise read as another type, such as `version: "0.4"`, `"srd-5.1:wolf"`, `"yes"`, `"no"`, `"on"`, `"off"`, numbers in strings, and values starting with `>`, `|`, `*`, `&`, `!`, `%`, `@`, `` ` ``.
+- It MUST quote values that YAML would otherwise read as another type, such as `version: "0.5"`, `"srd-5.1:wolf"`, `"yes"`, `"no"`, `"on"`, `"off"`, numbers in strings, and values starting with `>`, `|`, `*`, `&`, `!`, `%`, `@`, `` ` ``.
 
 ## 15. Validation
 
@@ -917,7 +918,7 @@ These rules need the whole world. A document that breaks one is not conforming.
 4. Parents follow §6.3, and no `parent` chain loops.
 5. Passage ends are locations, and `a` ≠ `b`. A passage has no parent. `revealed_by`, when not `other-side`, is an event.
 6. `from` points to a template of the same type. Templates have no `parent` and no `from`.
-7. Every character in a `shape` is `.`, `#`, a space, or a key of `legend` or `terrain`; `>` appears only as the first character of a row; no tab. Every `legend` and `terrain` key is one character other than `.`, `#`, `>` and space, is drawn in `shape`, and is not a key of both. No two `legend` keys map to the same id. `legend`, `terrain` and `origin` appear only with `shape`.
+7. Every character in a `shape` is `.`, `#`, `_` (from 0.5), a space, or a key of `legend` or `terrain`; `>` appears only as the first character of a row; no tab. Every `legend` and `terrain` key is one character other than `.`, `#`, `>`, space and (from 0.5) `_`, is drawn in `shape`, and is not a key of both. No two `legend` keys map to the same id. `legend`, `terrain` and `origin` appear only with `shape`.
 8. Every `legend` id is a passage with this location as one end, or a non-location object whose `parent` chain reaches this location.
 9. A side has a `direction` when §9.3 requires one. A compass `direction` that can also be derived from a shape equals it.
 10. A location with `origin` has a parent and the same `grid` and `orientation` as that parent. Placed siblings' cells do not overlap.
@@ -945,7 +946,7 @@ A document with warnings is conforming. Linters SHOULD report them; editors SHOU
 
 ### 16.1 Versions
 
-`version` is `<major>.<minor>`. This document is version **0.4**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
+`version` is `<major>.<minor>`. This document is version **0.5**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 - A **minor** version only adds: new optional attributes, new values for open-ended strings, new object types, new warnings. A document valid in `x.y` is valid in `x.(y+1)`.
 - A **major** version MAY change or remove anything.
@@ -1031,7 +1032,7 @@ A placed shape uses the same formulas with `(x + origin.x, y + origin.y)`. On a 
 ```yaml
 # world.yaml
 format: openworld
-version: "0.4"
+version: "0.5"
 world:
   title: The Misty Vale
   system: dnd5e
@@ -1154,7 +1155,7 @@ Lifted into the exchange file (§14.3), the clue becomes:
 
 Its node is `n-the-inn`: it sits in `common-room`, which no node names, so its parent `inn` is tried, and `n-the-inn` takes place there (§12.3). `n-the-cellar` has one incoming clue, so a linter warns that the Three Clue Rule asks for three. `n-the-inn` is a start and is exempt.
 
-A full example world, adapted from *Morgansfort: The Western Lands Campaign*, is in [`examples/morgansfort/`](examples/morgansfort/), with its exchange file [`morgansfort.owf`](examples/morgansfort.owf).
+A full example world, *Brackenford*, written for this format, is in [`examples/brackenford/`](examples/brackenford/), with its exchange file [`brackenford.owf`](examples/brackenford.owf). A second one, adapted from *Morgansfort: The Western Lands Campaign*, is in [`examples/morgansfort/`](examples/morgansfort/).
 
 ## Appendix D. Glossary
 
