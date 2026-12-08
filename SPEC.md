@@ -1,6 +1,6 @@
 # OpenWorld Format — specification
 
-Version 0.5 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference linter in [`scripts/check.mjs`](scripts/check.mjs) · reference geometry in [`public/shape.js`](public/shape.js) and [`public/scenario.js`](public/scenario.js)
+Version 0.5 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference linter in [`scripts/check.mjs`](scripts/check.mjs) · reference geometry in [`shape.js`](https://github.com/gavrilo-bozovic/openworld-viewer/blob/main/src/shape.js) and [`scenario.js`](https://github.com/gavrilo-bozovic/openworld-viewer/blob/main/src/scenario.js), part of the reference viewer, [openworld-viewer](https://github.com/gavrilo-bozovic/openworld-viewer)
 
 ## Contents
 
@@ -940,7 +940,7 @@ A document with warnings is conforming. Linters SHOULD report them; editors SHOU
 
 ### 15.4 Reference tools
 
-`node scripts/check.mjs <folder> [out.owf]` validates a YAML folder against both schemas and every rule above, and optionally writes its `.owf` file. `node scripts/check.mjs --self-test` checks that the schemas reject known bad files and that shape and scenario rules give the expected results. `public/shape.js` (floor plans) and `public/scenario.js` (node of a clue, Three Clue Rule) are shared by the linter and the reference viewer, and can be reused by other implementations.
+`node scripts/check.mjs <folder> [out.owf]` validates a YAML folder against both schemas and every rule above, and optionally writes its `.owf` file. `node scripts/check.mjs --self-test` checks that the schemas reject known bad files and that shape and scenario rules give the expected results. `shape.js` (floor plans) and `scenario.js` (node of a clue, Three Clue Rule) are shared by the linter and the reference viewer, [openworld-viewer](https://github.com/gavrilo-bozovic/openworld-viewer) (MIT), which publishes them as `openworld-viewer/shape` and `openworld-viewer/scenario` for other implementations to reuse.
 
 ## 16. Versioning and extension
 
