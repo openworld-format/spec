@@ -1,6 +1,6 @@
 # OpenWorld Format — specification
 
-Version 0.5 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference linter in [`scripts/check.mjs`](scripts/check.mjs) · reference geometry in [`shape.js`](https://github.com/gavrilo-bozovic/openworld-viewer/blob/main/src/shape.js) and [`scenario.js`](https://github.com/gavrilo-bozovic/openworld-viewer/blob/main/src/scenario.js), part of the reference viewer, [openworld-viewer](https://github.com/gavrilo-bozovic/openworld-viewer)
+Version 0.6 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference linter in [`scripts/check.mjs`](scripts/check.mjs) · reference geometry in [`shape.js`](https://github.com/gavrilo-bozovic/openworld-viewer/blob/main/src/shape.js) and [`scenario.js`](https://github.com/gavrilo-bozovic/openworld-viewer/blob/main/src/scenario.js), part of the reference viewer, [openworld-viewer](https://github.com/gavrilo-bozovic/openworld-viewer)
 
 ## Contents
 
@@ -197,7 +197,7 @@ Both are set on the world or on a location and inherited (§7.3).
 ```json
 {
   "format": "openworld",
-  "version": "0.5",
+  "version": "0.6",
   "world": {
     "title": "The Misty Vale",
     "system": "dnd5e",
@@ -447,6 +447,7 @@ A passage in a location's legend is drawn on that location's plan.
 
 - A passage character on a cell with an outer edge is **in the wall** on that edge: a door, a gate, an arch, or an opening with nothing in it (§9.4).
 - A passage character on a cell with no outer edge is in the floor or ceiling: a trapdoor, stairs, a ladder.
+- From version 0.6, a passage whose `nature` is `stairs`, `ladder`, `trapdoor`, `dumbwaiter`, `lift` or `shaft` is in the floor or ceiling at an end whose side has the `direction` `up` or `down`, wherever its cells are: stairs along a wall, a ladder in a corner. Nothing is derived for that end. A doorway in a wall that opens onto stairs is a `door` (or an `opening`) whose side says `down`. In a world of an earlier version, such a passage on a cell with an outer edge stays in the wall.
 
 The **direction of a side** can then be derived, and the side's `direction` MAY be omitted (§9.3). To derive it for the end of passage `P` in location `L`:
 
@@ -532,7 +533,7 @@ The passage's `description` says what it is ("a narrow, damp tunnel"). A side's 
 
 ### 9.3 When `direction` is required
 
-A side MAY omit `direction` when one can be derived from the shape of its location (§8.7). A compass direction written anyway MUST equal the derived one. `up` and `down` MAY always be written and take precedence over a derived one (a door in the west wall that opens onto stairs going down).
+A side MAY omit `direction` when one can be derived from the shape of its location (§8.7). A compass direction written anyway MUST equal the derived one. `up` and `down` MAY always be written and take precedence over a derived one (a door in the west wall that opens onto stairs going down). Stairs, a ladder, a trapdoor, a dumbwaiter, a lift or a shaft whose side says `up` or `down` are then in the floor or ceiling, not in the wall (§8.7, from 0.6).
 
 `direction` is REQUIRED:
 - for `up`, `down`, `in` and `out`, which a flat grid cannot show;
@@ -946,7 +947,7 @@ A document with warnings is conforming. Linters SHOULD report them; editors SHOU
 
 ### 16.1 Versions
 
-`version` is `<major>.<minor>`. This document is version **0.5**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
+`version` is `<major>.<minor>`. This document is version **0.6**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 - A **minor** version only adds: new optional attributes, new values for open-ended strings, new object types, new warnings. A document valid in `x.y` is valid in `x.(y+1)`.
 - A **major** version MAY change or remove anything.
@@ -1032,7 +1033,7 @@ A placed shape uses the same formulas with `(x + origin.x, y + origin.y)`. On a 
 ```yaml
 # world.yaml
 format: openworld
-version: "0.5"
+version: "0.6"
 world:
   title: The Misty Vale
   system: dnd5e
@@ -1164,7 +1165,7 @@ A full example world, *Brackenford*, written for this format, is in [`examples/b
 | **Ancestor** | Any object up the `parent` chain |
 | **Contained object** | A mob, loot, clue, npc, trap, fixture, event, encounter table, service or document |
 | **Document** | Something handed to the players, which they keep; the clues it holds are learned by reading it (§10.10) |
-| **Door** | A passage drawn on a cell with an outer edge (§8.7) |
+| **Door** | A passage drawn on a cell with an outer edge, other than stairs and the like going up or down (§8.7) |
 | **Exit** | A passage seen from one of its ends (§13.2) |
 | **Incoming clue** | A clue that leads to a node from another node (§12.3) |
 | **Instance** | An object made from a template with `from` (§11) |

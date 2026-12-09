@@ -2,6 +2,12 @@
 
 Changes to the format, version by version: the specification ([`SPEC.md`](SPEC.md)), its schemas and its validation rules. A minor version only adds; a file valid in one minor version is valid in the next (SPEC.md §16.1). Changes to the site and the viewer are not listed here.
 
+## 0.6 — 2026-12-09
+
+### Changed
+
+- **Stairs against a wall stay in the floor.** In a world of version 0.6 or later, a passage whose nature is `stairs`, `ladder`, `trapdoor`, `dumbwaiter`, `lift` or `shaft` is in the floor or ceiling at an end whose side says `up` or `down`, even on a cell with an outer edge (§8.7, §9.3). Before, stairs drawn along a wall were read as a gap in that wall. A doorway onto stairs is a `door` or an `opening` whose side says `down`. Files of version 0.5 and earlier keep their meaning.
+
 ## 0.5 — 2026-12-07
 
 ### Added
