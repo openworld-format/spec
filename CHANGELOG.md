@@ -2,6 +2,17 @@
 
 Changes to the format, version by version: the specification ([`SPEC.md`](SPEC.md)), its schemas and its validation rules. A minor version only adds; a file valid in one minor version is valid in the next (SPEC.md §16.1). Changes to the site and the viewer are not listed here.
 
+## 0.7 — 2026-12-09
+
+### Removed
+
+- **The scenario.** `quest` and `node` objects, a clue's `node` and `leads_to`, the scenario graph, the scenes of a location, the Three Clue Rule warnings and the play-state key `<node>:reached` are no longer part of the format (§12, §13.7, §13.8, §15). A world describes what is where; its story goes in a separate scenario file that refers to the world by ids, to be specified later. Clues stay in the world, with `content` and `targets`.
+- A world of version 0.7 with a quest, a node, or a clue with `node` or `leads_to` is invalid. Applications reading an older world MAY keep those aside for a scenario file; the reference editor does.
+
+### Changed
+
+- **Before 1.0, a minor version may remove things** (§16.1). This is the first one that does.
+
 ## 0.6 — 2026-12-09
 
 ### Changed

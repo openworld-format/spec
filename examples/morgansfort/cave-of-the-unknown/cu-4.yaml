@@ -34,8 +34,6 @@ contents:
         content: Badushna saw the necromancer leave through a secret door in the grand entry room, and knows where it is; she knows nothing of what lies beyond.
         targets:
           - cu-5
-        leads_to:
-          - n-cu-halls
   - id: cu-tribe-treasure
     type: loot
     items:

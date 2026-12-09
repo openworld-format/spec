@@ -39,15 +39,11 @@ contents:
     content: A low-level necromancer named Starisel Zelinth disappeared while searching for an ancient underground complex reportedly built for unholy practices involving the undead.
     targets:
       - cave-of-the-unknown
-    node: n-rumours
-    leads_to:
-      - n-cu-altar
     discovery: Spend 1 gp at the Toothless Dragon (buy a patron a drink) and roll on the rumour table
   - id: rumour-2
     type: clue
     name: Rumour 2
     content: A group of adventurers has hidden a boat in the swamp south of the collapsed bridge.
-    node: n-rumours
     notes: False.
     discovery: Spend 1 gp at the Toothless Dragon (buy a patron a drink) and roll on the rumour table
   - id: rumour-3
@@ -56,9 +52,6 @@ contents:
     content: Orcs have been raiding the area to the north, stealing livestock and waylaying travellers.
     targets:
       - cu-hill
-    node: n-rumours
-    leads_to:
-      - n-cu-orc-lair
     discovery: Spend 1 gp at the Toothless Dragon (buy a patron a drink) and roll on the rumour table
   - id: rumour-4
     type: clue
@@ -66,9 +59,6 @@ contents:
     content: Hostilities have broken out between the goblins and kobolds in the area.
     targets:
       - olde-island-fortress
-    node: n-rumours
-    leads_to:
-      - n-oif-level-1
     discovery: Spend 1 gp at the Toothless Dragon (buy a patron a drink) and roll on the rumour table
   - id: rumour-5
     type: clue
@@ -76,9 +66,6 @@ contents:
     content: An adventurer wearing magic armour never returned from the Olde Island Fortress.
     targets:
       - olde-island-fortress
-    node: n-rumours
-    leads_to:
-      - n-oif-level-1
     discovery: Spend 1 gp at the Toothless Dragon (buy a patron a drink) and roll on the rumour table
   - id: rumour-6
     type: clue
@@ -86,7 +73,6 @@ contents:
     content: The river around the collapsed bridge is full of giant crocodiles.
     targets:
       - ruined-bridge
-    node: n-rumours
     notes: False, though you might place some regular-sized crocodiles there as an added challenge.
     discovery: Spend 1 gp at the Toothless Dragon (buy a patron a drink) and roll on the rumour table
   - id: rumour-7
@@ -95,9 +81,6 @@ contents:
     content: Orcs have been trying to abduct a fair maiden during their raids in the north.
     targets:
       - cu-hill
-    node: n-rumours
-    leads_to:
-      - n-cu-orc-lair
     discovery: Spend 1 gp at the Toothless Dragon (buy a patron a drink) and roll on the rumour table
   - id: rumour-8
     type: clue
@@ -105,23 +88,18 @@ contents:
     content: Piles of magic armour are hoarded in the dungeons beneath the ancient fortress in the middle of the river.
     targets:
       - oif-level-2
-    node: n-rumours
-    leads_to:
-      - n-oif-level-2
     notes: The Weapon Room (25) on the second level holds a suit of Chain Mail +1.
     discovery: Spend 1 gp at the Toothless Dragon (buy a patron a drink) and roll on the rumour table
   - id: rumour-9
     type: clue
     name: Rumour 9
     content: Lizard-men live in the marshes to the south.
-    node: n-rumours
     notes: False, unless you choose to create a lair or village of such monsters.
     discovery: Spend 1 gp at the Toothless Dragon (buy a patron a drink) and roll on the rumour table
   - id: rumour-10
     type: clue
     name: Rumour 10
     content: Nobody has ever returned from the lakes a few days' travel south.
-    node: n-rumours
     notes: The teller is making it up, but it might be true or false as you wish.
     discovery: Spend 1 gp at the Toothless Dragon (buy a patron a drink) and roll on the rumour table
   - id: rumour-11
@@ -130,9 +108,6 @@ contents:
     content: Goblin war parties have been seen in the area.
     targets:
       - nameless-dungeon
-    node: n-rumours
-    leads_to:
-      - n-nd-camp
     discovery: Spend 1 gp at the Toothless Dragon (buy a patron a drink) and roll on the rumour table
   - id: rumour-12
     type: clue
@@ -140,7 +115,4 @@ contents:
     content: An ancient barbarian chieftain is entombed within the ruins on the nearby island. He's said to have owned a magic sword.
     targets:
       - oif-tomb
-    node: n-rumours
-    leads_to:
-      - n-oif-tomb
     discovery: Spend 1 gp at the Toothless Dragon (buy a patron a drink) and roll on the rumour table

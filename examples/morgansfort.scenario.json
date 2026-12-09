@@ -1,0 +1,388 @@
+{
+  "format": "openworld-scenario",
+  "draft": "Kept aside when the world moved to OWF 0.7, which no longer holds the scenario. The format of this file is not specified yet.",
+  "world": "Morgansfort: The Western Lands Campaign",
+  "objects": [
+    {
+      "id": "q-cave-of-the-unknown",
+      "type": "quest",
+      "name": "The Cave of the Unknown",
+      "parent": "q-western-lands",
+      "description": "Rescue a merchant's daughter from the orcs, and from the necromancer behind them, before midnight."
+    },
+    {
+      "id": "n-cu-plea",
+      "type": "node",
+      "name": "Kardon Karien's plea",
+      "locations": [
+        "mf-tavern"
+      ],
+      "start": true,
+      "proactive": true,
+      "parent": "q-cave-of-the-unknown"
+    },
+    {
+      "id": "cu-kardon-plea",
+      "type": "clue",
+      "name": "Kardon's story",
+      "content": "> [!read]\n> You are relaxing in the Toothless Dragon, enjoying the ale and regaling the other patrons with the story of your latest exploits. A man enters, wearing dirty, torn clothing, with a worried expression on his face. He looks around the room, evidently still sun-dazzled, but then his eyes fall upon you, and he quickly approaches.\n>\n> \"I am Kardon Karien, a merchant. I heard from the watchmen that you are capable individuals who might be available for hire... is that so?\"\n\n> [!read]\n> \"My caravan was attacked north of here by orcs... I am the only man who survived, and then only because they thought me dead after they overturned my wagon. My daughter Gwelayn and her serving girl were taken by them into the forest. As soon as I recovered my senses and dragged myself from under the wagon, I came directly here to look for help.\n>\n> \"Hunt them down for me, rescue my daughter, and I will give you eight hundred gold pieces, all I have available right now. Will you help?\"",
+      "targets": [
+        "wrecked-caravan"
+      ],
+      "leads_to": [
+        "n-cu-wreck",
+        "n-cu-reward"
+      ],
+      "notes": "Read the second part if the characters answer more or less positively. Feel free to adapt it.",
+      "parent": "n-cu-plea"
+    },
+    {
+      "id": "n-cu-wreck",
+      "type": "node",
+      "name": "The wrecked caravan",
+      "locations": [
+        "wrecked-caravan"
+      ],
+      "parent": "q-cave-of-the-unknown"
+    },
+    {
+      "id": "n-cu-orc-lair",
+      "type": "node",
+      "name": "The orc caves",
+      "locations": [
+        "cu-1",
+        "cu-2",
+        "cu-3",
+        "cu-4"
+      ],
+      "parent": "q-cave-of-the-unknown"
+    },
+    {
+      "id": "n-cu-halls",
+      "type": "node",
+      "name": "The necromancer's halls",
+      "locations": [
+        "cu-5",
+        "cu-6",
+        "cu-7",
+        "cu-9",
+        "cu-10",
+        "cu-11",
+        "cu-12",
+        "cu-13",
+        "cu-14",
+        "cu-15",
+        "cu-16",
+        "cu-17",
+        "cu-18",
+        "cu-19",
+        "cu-20",
+        "cu-21",
+        "cu-22"
+      ],
+      "parent": "q-cave-of-the-unknown"
+    },
+    {
+      "id": "n-cu-prison",
+      "type": "node",
+      "name": "The prisoners",
+      "locations": [
+        "cu-8"
+      ],
+      "description": "Gwelayn and Saril in their cells, before midnight; only Saril after.",
+      "parent": "q-cave-of-the-unknown"
+    },
+    {
+      "id": "n-cu-altar",
+      "type": "node",
+      "name": "The Altar of Darkness",
+      "locations": [
+        "cu-23",
+        "cu-24"
+      ],
+      "end": true,
+      "description": "At midnight Zelinth takes Gwelayn to the altar.",
+      "parent": "q-cave-of-the-unknown"
+    },
+    {
+      "id": "n-cu-reward",
+      "type": "node",
+      "name": "Back to Kardon Karien",
+      "locations": [
+        "mf-tavern"
+      ],
+      "end": true,
+      "description": "Kardon pays the reward for his daughter, even for her body.",
+      "parent": "q-cave-of-the-unknown"
+    },
+    {
+      "id": "q-nameless-dungeon",
+      "type": "quest",
+      "name": "The Nameless Dungeon",
+      "parent": "q-western-lands",
+      "description": "A three-level dungeon a day's travel north of Morgansfort, which goblins mean to make their lair."
+    },
+    {
+      "id": "n-nd-camp",
+      "type": "node",
+      "name": "Goblins in the night",
+      "locations": [
+        "nd-roadside"
+      ],
+      "start": true,
+      "proactive": true,
+      "description": "Camped beside the Old Road on their way north, the characters are attacked by goblins, who flee.",
+      "parent": "q-nameless-dungeon"
+    },
+    {
+      "id": "nd-fleeing-goblins",
+      "type": "clue",
+      "name": "The fleeing goblins",
+      "content": "The goblins flee into the woods. Characters who give chase find the ground giving way beneath them after two or three rounds.",
+      "leads_to": [
+        "n-nd-level-1"
+      ],
+      "parent": "n-nd-camp"
+    },
+    {
+      "id": "n-nd-level-1",
+      "type": "node",
+      "name": "The first level",
+      "locations": [
+        "nd-level-1"
+      ],
+      "parent": "q-nameless-dungeon"
+    },
+    {
+      "id": "n-nd-level-2",
+      "type": "node",
+      "name": "The second level",
+      "locations": [
+        "nd-level-2"
+      ],
+      "parent": "q-nameless-dungeon"
+    },
+    {
+      "id": "n-nd-level-3",
+      "type": "node",
+      "name": "The third level",
+      "locations": [
+        "nd-level-3"
+      ],
+      "parent": "q-nameless-dungeon"
+    },
+    {
+      "id": "n-nd-library",
+      "type": "node",
+      "name": "The library beyond the tapestry",
+      "locations": [
+        "nd-88"
+      ],
+      "end": true,
+      "parent": "q-nameless-dungeon"
+    },
+    {
+      "id": "n-nd-ambush",
+      "type": "node",
+      "name": "The goblin ambush",
+      "locations": [
+        "nd-roadside"
+      ],
+      "end": true,
+      "proactive": true,
+      "description": "After turn 18, the goblin chief lets the characters finish clearing the dungeon, then ambushes them just outside.",
+      "parent": "q-nameless-dungeon"
+    },
+    {
+      "id": "q-olde-island-fortress",
+      "type": "quest",
+      "name": "The Olde Island Fortress",
+      "parent": "q-western-lands",
+      "description": "A two-level dungeon for beginning adventurers in the ruins of a fortress on an island in the river, south of Morgansfort."
+    },
+    {
+      "id": "n-oif-bart",
+      "type": "node",
+      "name": "Bart's tale",
+      "locations": [
+        "mf-tavern"
+      ],
+      "start": true,
+      "description": "For impatient or beginning players, this gets them into the action. Experienced players may start at the gates of Morgansfort and role-play their arrival.",
+      "parent": "q-olde-island-fortress"
+    },
+    {
+      "id": "oif-bart-tale",
+      "type": "clue",
+      "name": "Bart's tale",
+      "content": "> [!read]\n> In search of wealth and adventure, your party has traveled to Morgansfort, a lonely stronghold on the fringe of civilization. You spend a few days there, replenishing supplies, mending equipment and seeking rumors of treasure.\n>\n> One evening at the Toothless Dragon Tavern, a one-eyed farmer named Bart tells you of the Olde Island Fortress. It was built in ancient times by a people long forgotten, and it now lies in ruins. It is said to be home to both fearsome monsters and fabulous treasure.\n>\n> You set out the next day. After a short journey south on the Old Road, you found the Fortress. It lies on a small island, a few hundred yards off the coast. It doesn't look like much, but the stories Bart told you are leading you onward...",
+      "targets": [
+        "olde-island"
+      ],
+      "leads_to": [
+        "n-oif-level-1"
+      ],
+      "parent": "n-oif-bart"
+    },
+    {
+      "id": "n-oif-level-1",
+      "type": "node",
+      "name": "Into the ruins",
+      "locations": [
+        "oif-level-1"
+      ],
+      "description": "The first level: wolves, stirges, goblins at war with the kobolds, and pits that drop to the level below.",
+      "parent": "q-olde-island-fortress"
+    },
+    {
+      "id": "n-oif-level-2",
+      "type": "node",
+      "name": "The level below",
+      "locations": [
+        "oif-level-2"
+      ],
+      "description": "The second level, reached by the pits, the hidden stairs or the stairs from the western hallway.",
+      "parent": "q-olde-island-fortress"
+    },
+    {
+      "id": "n-oif-tomb",
+      "type": "node",
+      "name": "The chieftain's tomb",
+      "locations": [
+        "oif-tomb"
+      ],
+      "end": true,
+      "description": "The tomb of the ancient barbarian chieftain, behind bronze doors with a wizard lock.",
+      "parent": "q-olde-island-fortress"
+    },
+    {
+      "id": "q-western-lands",
+      "type": "quest",
+      "name": "The Western Lands Campaign",
+      "description": "A frontier keep on the edge of civilization, and three adventures that start from it: the ruins on the island, the Nameless Dungeon in the woods, and the cave of the necromancer.",
+      "notes": "As written, the module is a sandbox: adventures start from the rumours and meetings at the Toothless Dragon. Several scenes have fewer than three clues leading to them: the book gives no more."
+    },
+    {
+      "id": "n-rumours",
+      "type": "node",
+      "name": "Rumours at the Toothless Dragon",
+      "locations": [
+        "mf-tavern"
+      ],
+      "start": true,
+      "description": "While equipping and provisioning in Morgansfort, the characters can solicit rumours: 1 gp spent at the tavern (a drink for a patron) buys a roll on the rumour table. Don't re-roll repeats. You may give one rumour at random to each player as starting information; it may be best not to give out all of them. Add false rumours if you wish, but adding true information is not recommended.",
+      "parent": "q-western-lands"
+    }
+  ],
+  "clues": [
+    {
+      "clue": "cu-badushna-door",
+      "leads_to": [
+        "n-cu-halls"
+      ]
+    },
+    {
+      "clue": "cu-saril-tale",
+      "leads_to": [
+        "n-cu-altar"
+      ]
+    },
+    {
+      "clue": "cu-orc-trail",
+      "leads_to": [
+        "n-cu-orc-lair"
+      ]
+    },
+    {
+      "clue": "rumour-1",
+      "node": "n-rumours",
+      "leads_to": [
+        "n-cu-altar"
+      ]
+    },
+    {
+      "clue": "rumour-2",
+      "node": "n-rumours"
+    },
+    {
+      "clue": "rumour-3",
+      "node": "n-rumours",
+      "leads_to": [
+        "n-cu-orc-lair"
+      ]
+    },
+    {
+      "clue": "rumour-4",
+      "node": "n-rumours",
+      "leads_to": [
+        "n-oif-level-1"
+      ]
+    },
+    {
+      "clue": "rumour-5",
+      "node": "n-rumours",
+      "leads_to": [
+        "n-oif-level-1"
+      ]
+    },
+    {
+      "clue": "rumour-6",
+      "node": "n-rumours"
+    },
+    {
+      "clue": "rumour-7",
+      "node": "n-rumours",
+      "leads_to": [
+        "n-cu-orc-lair"
+      ]
+    },
+    {
+      "clue": "rumour-8",
+      "node": "n-rumours",
+      "leads_to": [
+        "n-oif-level-2"
+      ]
+    },
+    {
+      "clue": "rumour-9",
+      "node": "n-rumours"
+    },
+    {
+      "clue": "rumour-10",
+      "node": "n-rumours"
+    },
+    {
+      "clue": "rumour-11",
+      "node": "n-rumours",
+      "leads_to": [
+        "n-nd-camp"
+      ]
+    },
+    {
+      "clue": "rumour-12",
+      "node": "n-rumours",
+      "leads_to": [
+        "n-oif-tomb"
+      ]
+    },
+    {
+      "clue": "nd-oracle-answers",
+      "leads_to": [
+        "n-nd-level-2",
+        "n-nd-level-3"
+      ]
+    },
+    {
+      "clue": "nd-mirror-vision",
+      "leads_to": [
+        "n-nd-level-3"
+      ]
+    },
+    {
+      "clue": "nd-87-verse",
+      "leads_to": [
+        "n-nd-library"
+      ]
+    }
+  ]
+}

@@ -22,9 +22,6 @@ contents:
         type: clue
         name: The oracle's answers
         content: Detailed answers about any of the three levels of the dungeon.
-        leads_to:
-          - n-nd-level-2
-          - n-nd-level-3
         notes: Every odd-numbered answer (first, third…) is a cunning lie; every even-numbered one is true.
         discovery: Sit in a chair and pay the toll of 10 gp
       - id: nd-oracle-hoard

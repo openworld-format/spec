@@ -13,5 +13,3 @@ contents:
     content: The orcs' trail, plain to follow, leads into the forest toward a hill a few miles north of Morgansfort.
     targets:
       - cu-hill
-    leads_to:
-      - n-cu-orc-lair

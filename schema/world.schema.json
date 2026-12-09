@@ -124,39 +124,15 @@
       "oneOf": [
         { "$ref": "#/$defs/location" },
         { "$ref": "#/$defs/passage" },
-        { "$ref": "#/$defs/quest" },
-        { "$ref": "#/$defs/node" },
         { "$ref": "#/$defs/contained" }
       ]
     },
 
     "nestable": {
-      "description": "What a YAML file may nest in `contents`: contained objects, and the nodes and sub-quests of a quest.",
+      "description": "What a YAML file may nest in `contents`: contained objects.",
       "oneOf": [
-        { "$ref": "#/$defs/quest" },
-        { "$ref": "#/$defs/node" },
         { "$ref": "#/$defs/contained" }
       ]
-    },
-
-    "quest": {
-      "description": "A quest of the scenario; its parent, if any, is a larger quest. See SPEC.md §12.1.",
-      "allOf": [{ "$ref": "#/$defs/base" }],
-      "properties": {
-        "type": { "const": "quest" }
-      }
-    },
-
-    "node": {
-      "description": "A scene of the scenario; its parent is the one quest it belongs to. See SPEC.md §12.2.",
-      "allOf": [{ "$ref": "#/$defs/base" }],
-      "properties": {
-        "type": { "const": "node" },
-        "locations": { "$ref": "#/$defs/ids" },
-        "start": { "type": "boolean", "default": false },
-        "end": { "type": "boolean", "default": false },
-        "proactive": { "type": "boolean", "default": false }
-      }
     },
 
     "contained": {
@@ -309,9 +285,7 @@
       "properties": {
         "type": { "const": "clue" },
         "content": { "$ref": "#/$defs/markdown" },
-        "targets": { "$ref": "#/$defs/ids" },
-        "node": { "$ref": "#/$defs/id", "description": "The node where it is found. See SPEC.md §12.3." },
-        "leads_to": { "$ref": "#/$defs/ids", "description": "The nodes it points to. See SPEC.md §12.3." }
+        "targets": { "$ref": "#/$defs/ids" }
       }
     },
 

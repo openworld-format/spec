@@ -25,6 +25,4 @@ contents:
         content: A vision of a pillared room, magically lit in a lavender hue.
         targets:
           - nd-80
-        leads_to:
-          - n-nd-level-3
         discovery: Touching the golden knob

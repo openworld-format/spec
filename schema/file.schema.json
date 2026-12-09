@@ -10,7 +10,7 @@
   "$defs": {
     "contents": {
       "type": "array",
-      "description": "Objects whose parent is the object they are nested in: contained objects, or the nodes and sub-quests of a quest.",
+      "description": "Objects whose parent is the object they are nested in: contained objects.",
       "items": { "$ref": "#/$defs/nested-object" }
     },
 

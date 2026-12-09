@@ -40,6 +40,4 @@ contents:
         type: clue
         name: What Saril heard
         content: "Zelinth told Gwelayn he would make her his wife. She said \"Never!\" He answered: \"Don't worry, my dear, you'll change your mind after you've arisen from my altar.\""
-        leads_to:
-          - n-cu-altar
         presence: after midnight, when only Saril is here
