@@ -1,6 +1,6 @@
 # OpenWorld Format — specification
 
-Version 0.7 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference linter in [`scripts/check.mjs`](scripts/check.mjs) · reference geometry in [`shape.js`](https://github.com/gavrilo-bozovic/openworld-viewer/blob/main/src/shape.js), part of the reference viewer, [openworld-viewer](https://github.com/gavrilo-bozovic/openworld-viewer)
+Version 0.7 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/gavrilo-bozovic/openworld-validator) · reference reading and geometry in [openworld-core](https://github.com/gavrilo-bozovic/openworld-core) · reference viewer [openworld-viewer](https://github.com/gavrilo-bozovic/openworld-viewer)
 
 ## Contents
 
@@ -872,7 +872,11 @@ A document with warnings is conforming. Linters SHOULD report them; editors SHOU
 
 ### 15.4 Reference tools
 
-`node scripts/check.mjs <folder> [out.owf]` validates a YAML folder against both schemas and every rule above, and optionally writes its `.owf` file. `node scripts/check.mjs --self-test` checks that the schemas reject known bad files and that shape rules give the expected results. `shape.js` (floor plans) is shared by the linter and the reference viewer, [openworld-viewer](https://github.com/gavrilo-bozovic/openworld-viewer) (MIT), which publishes it as `openworld-viewer/shape` for other implementations to reuse.
+All MIT, on npm:
+
+- [openworld-validator](https://github.com/gavrilo-bozovic/openworld-validator): `npx openworld-validator <world.owf | yaml folder> [--out world.owf]` checks a world against both schemas and every rule above, and from a YAML folder can write its `.owf` file (§14). It is also a library (`validate(world)`), for editors and build steps.
+- [openworld-core](https://github.com/gavrilo-bozovic/openworld-core): reads a world as the spec means it: templates (§11), inherited attributes, where each passage leads and in which direction (§8.7), and floor plans (`openworld-core/shape`, §8). The validator, viewer and editor share it, so they read a world the same way.
+- [openworld-viewer](https://github.com/gavrilo-bozovic/openworld-viewer) and [openworld-editor](https://github.com/gavrilo-bozovic/openworld-editor): show and edit `.owf` files.
 
 ## 16. Versioning and extension
 
