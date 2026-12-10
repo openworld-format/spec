@@ -2,6 +2,18 @@
 
 Changes to the format, version by version: the specification ([`SPEC.md`](SPEC.md)), its schemas and its validation rules. A minor version only adds; a file valid in one minor version is valid in the next (SPEC.md §16.1). Changes to the site and the viewer are not listed here.
 
+## 0.8 — 2026-12-10
+
+### Added
+
+- **Levels stacked on one grid** (§8.6). A building's floors can be placed under the building itself, one above the other on its grid. The building lists them in `levels`, from the bottom up (`{ key, name }`), and each placed room says which one it is on with `level`. Stairs drawn on the same cell of two levels arrive where they leave. Rooms on different levels may overlap; rooms on one level still may not.
+- `levels` is required when two placed children of one location are joined by a passage going `up` or `down`. A passage going `up` must not lead to a lower level, and one going `down` not to a higher one; other passages, such as portals, may join any two levels. Putting each floor under a parent of its own stays valid.
+- §13.6 (assembled levels): consumers should draw one level at a time and may draw the others faded.
+
+### Changed
+
+- **An unreachable room is an error** (§15.2, rule 15): a location that no passage reaches when its parent has `access: passages`. It was warning 1, and stays a warning in worlds of earlier versions.
+
 ## 0.7 — 2026-12-09
 
 ### Removed

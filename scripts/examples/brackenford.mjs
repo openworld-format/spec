@@ -172,7 +172,7 @@ function emitShapes() {
 // =====================================================================================
 files.push(["world.yaml", {
   format: "openworld",
-  version: "0.7",
+  version: "0.8",
   world: {
     title: "Brackenford",
     system: "dnd5e-2024",
@@ -500,30 +500,29 @@ mark("bf-churchyard", "bf-yew", [18, 18]);
 // ---------- the manor ----------
 loc("bf-manor", "Bracken Hall", "bf-village", {
   access: "passages",
+  // its three floors are stacked on the manor's own grid (§8.6, from 0.8)
+  levels: [{ key: "cellar", name: "Cellars" }, { key: "ground", name: "Ground floor" }, { key: "upper", name: "Upper floor" }],
   description: read("A grey manor house behind a wall and a pair of iron gates: two storeys of mullioned windows, tall chimneys, and a forecourt of raked gravel."),
 }, "village/manor");
 region("bf-manor", "village", rect(24, 16, 41, 29));
 const MN = [24, 16];
-loc("bf-manor-ground", "Ground floor", "bf-manor", { access: "passages" }, "village/manor");
-loc("bf-manor-upper", "Upper floor", "bf-manor", { access: "passages" }, "village/manor");
-loc("bf-manor-cellar", "Cellars", "bf-manor", { access: "passages" }, "village/manor");
-const mRoom = (id, name, parent, extra) => loc(id, name, parent, extra, "village/manor");
-mRoom("bf-manor-forecourt", "Forecourt", "bf-manor-ground", { description: "Raked gravel between the gates and the front steps, with a mounting block and two clipped yews." });
-mRoom("bf-manor-entrance", "Entrance hall", "bf-manor-ground", { description: read("A cold hall of chequered stone with antlers on the walls and a portrait of a woman in armour over the cold fireplace.") });
-mRoom("bf-manor-great-hall", "Great hall", "bf-manor-ground", { description: "A long hall with a hammer-beam roof, a high table and faded banners of a green boar." });
-mRoom("bf-manor-study", "Steward's study", "bf-manor-ground", { description: "Ledgers, maps, a desk under a window, and a smell of sealing wax." });
-mRoom("bf-manor-kitchen", "Manor kitchen", "bf-manor-ground", { description: "A big kitchen with two hearths, copper pans, and a scullery maid scrubbing." });
-mRoom("bf-manor-servants", "Servants' hall", "bf-manor-ground", { description: "A plain room with a long table, benches and a row of bells on springs." });
-mRoom("bf-manor-back", "Back passage", "bf-manor-ground", { description: "A stone passage with a stair going up and another going down to the cellars." });
-mRoom("bf-manor-gallery", "Gallery", "bf-manor-upper", { description: "A long gallery lined with portraits, the floorboards creaking." });
-mRoom("bf-manor-chamber", "Lady's chamber", "bf-manor-upper", { description: "A great curtained bed, a writing desk, a sword on the wall above the fireplace." });
-mRoom("bf-manor-guest", "Guest chamber", "bf-manor-upper", { description: "A guest bed, aired and ready, and a window over the forecourt." });
-mRoom("bf-manor-library", "Library", "bf-manor-upper", { description: "Three walls of books, a globe, a telescope at the window pointed at the hills." });
-mRoom("bf-manor-steward-room", "Steward's chamber", "bf-manor-upper", { description: "A narrow room kept very neat: one chair, one bed, a locked chest." });
-mRoom("bf-manor-stairfoot", "Cellar stair", "bf-manor-cellar", { description: "The foot of the stair, damp and cold, a lamp on a hook." });
-mRoom("bf-manor-wine", "Wine cellar", "bf-manor-cellar", { description: "Racks of dusty bottles and three great casks." });
-mRoom("bf-manor-storeroom", "Cellar storeroom", "bf-manor-cellar", { description: "Sacks, salt meat on hooks, broken furniture." });
-mRoom("bf-manor-vault", "Old vault", "bf-manor-cellar", { description: "A vaulted room forgotten behind the stair: the old family's strongroom, its iron-bound chests furred with dust." });
+const mRoom = (id, name, level, extra) => loc(id, name, "bf-manor", { level, ...extra }, "village/manor");
+mRoom("bf-manor-forecourt", "Forecourt", "ground", { description: "Raked gravel between the gates and the front steps, with a mounting block and two clipped yews." });
+mRoom("bf-manor-entrance", "Entrance hall", "ground", { description: read("A cold hall of chequered stone with antlers on the walls and a portrait of a woman in armour over the cold fireplace.") });
+mRoom("bf-manor-great-hall", "Great hall", "ground", { description: "A long hall with a hammer-beam roof, a high table and faded banners of a green boar." });
+mRoom("bf-manor-study", "Steward's study", "ground", { description: "Ledgers, maps, a desk under a window, and a smell of sealing wax." });
+mRoom("bf-manor-kitchen", "Manor kitchen", "ground", { description: "A big kitchen with two hearths, copper pans, and a scullery maid scrubbing." });
+mRoom("bf-manor-servants", "Servants' hall", "ground", { description: "A plain room with a long table, benches and a row of bells on springs." });
+mRoom("bf-manor-back", "Back passage", "ground", { description: "A stone passage with a stair going up and another going down to the cellars." });
+mRoom("bf-manor-gallery", "Gallery", "upper", { description: "A long gallery lined with portraits, the floorboards creaking." });
+mRoom("bf-manor-chamber", "Lady's chamber", "upper", { description: "A great curtained bed, a writing desk, a sword on the wall above the fireplace." });
+mRoom("bf-manor-guest", "Guest chamber", "upper", { description: "A guest bed, aired and ready, and a window over the forecourt." });
+mRoom("bf-manor-library", "Library", "upper", { description: "Three walls of books, a globe, a telescope at the window pointed at the hills." });
+mRoom("bf-manor-steward-room", "Steward's chamber", "upper", { description: "A narrow room kept very neat: one chair, one bed, a locked chest." });
+mRoom("bf-manor-stairfoot", "Cellar stair", "cellar", { description: "The foot of the stair, damp and cold, a lamp on a hook." });
+mRoom("bf-manor-wine", "Wine cellar", "cellar", { description: "Racks of dusty bottles and three great casks." });
+mRoom("bf-manor-storeroom", "Cellar storeroom", "cellar", { description: "Sacks, salt meat on hooks, broken furniture." });
+mRoom("bf-manor-vault", "Old vault", "cellar", { description: "A vaulted room forgotten behind the stair: the old family's strongroom, its iron-bound chests furred with dust." });
 rooms("village", MN, [
   ["bf-manor-forecourt", 0, 0, 17, 2], ["bf-manor-great-hall", 0, 3, 5, 9], ["bf-manor-entrance", 6, 3, 11, 8], ["bf-manor-study", 12, 3, 17, 7],
   ["bf-manor-servants", 0, 10, 5, 13], ["bf-manor-back", 6, 9, 11, 13], ["bf-manor-kitchen", 12, 8, 17, 13],

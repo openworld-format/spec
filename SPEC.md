@@ -1,6 +1,6 @@
 # OpenWorld Format — specification
 
-Version 0.7 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
+Version 0.8 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
 
 ## Contents
 
@@ -192,7 +192,7 @@ Both are set on the world or on a location and inherited (§7.3).
 ```json
 {
   "format": "openworld",
-  "version": "0.7",
+  "version": "0.8",
   "world": {
     "title": "The Misty Vale",
     "system": "dnd5e",
@@ -308,10 +308,12 @@ A location is any place that can be visited.
 | `legend` | map of one character → id | What the non-built-in characters of `shape` stand for (§8.2) |
 | `terrain` | map of one character → terrain kind | Cells of `shape` that are difficult terrain or water (§8.8). Since 0.4. |
 | `origin` | `{ x, y }`, integers ≥ 0 | Where `shape` sits on the parent's grid (§8.6) |
+| `levels` | list of `{ key, name }` | The levels its placed children are on, from the bottom up (§8.6). Since 0.8. |
+| `level` | string | The `key` of the parent's level this location is on (§8.6). Since 0.8. |
 | `grid` | grid (§4.8) | Cell size. Inherited (§7.3). |
 | `orientation` | orientation (§4.8) | Which way is up in the drawings. Inherited (§7.3). |
 
-`legend` and `origin` MUST NOT appear without `shape`.
+`legend` and `origin` MUST NOT appear without `shape`, and `level` without `origin`.
 
 ### 7.2 Access
 
@@ -426,10 +428,29 @@ With `up: n`, the `up-right` side of a hex is `ne`, its `right` side `e`. With `
 
 - The parent's grid is the parent's own shape grid, placed at `(0, 0)`, if it has one; otherwise an unbounded grid of the same scale.
 - A location with `origin` MUST have a parent, and the same inherited `grid` and `orientation` as that parent.
-- The rooms placed under one parent are a **level**. Consumers MAY assemble the plan of a level from its rooms.
-- Placed siblings' cells that are part of their locations (§8.2) MUST NOT share a cell of the parent's grid.
+- The rooms placed under one parent are a **level**, or several when the parent declares `levels` (below). Consumers MAY assemble the plan of a level from its rooms (§13.6).
+- Placed siblings on the same level MUST NOT share a cell of the parent's grid: their cells that are part of their locations (§8.2), that is. In a world of a version before 0.8, all placed siblings are on one level.
 - All shapes placed under one parent, and the parent's own shape, MUST use the same kind of grid (square or hex).
 - On a hex parent grid, the odd rows (1, 3, …) are the shifted ones. A placed hex shape's `origin.y` MUST put its shifted rows on odd rows: row 0 of the child is shifted exactly when `origin.y` is odd. A parent's own hex shape SHOULD have its odd rows shifted too.
+
+**Levels stacked on one grid** (from 0.8). A building's floors can be placed under the building itself, one above the other on its grid. The building then lists them in `levels`, from the bottom up, and each placed room says which one it is on with `level`:
+
+```yaml
+id: manor
+type: location
+access: passages
+levels:
+  - { key: cellar, name: Cellars }
+  - { key: ground, name: Ground floor }
+  - { key: upper, name: Upper floor }
+```
+
+- Each entry has a `key`, written like an id (§4.1) and unique in the list, and a `name`.
+- All the levels share the parent's grid: a cell of one level is right above the same cell of the level below. Stairs drawn on the same cell of two levels arrive where they leave.
+- A location MUST declare `levels` when two of its placed children are joined by a passage whose side, at either end, has the direction `up` or `down`. Without them, rooms one above the other cannot be told apart. A location whose placed children are all on one floor, or that puts each floor under a parent of its own, needs no `levels`.
+- When a location has `levels`, each of its children with `origin` MUST have a `level` that is one of its keys. A location whose parent has no `levels` MUST NOT have a `level`.
+- A passage between two placed children of one location, whose side at one end says `up`, MUST NOT lead to a lower level than that end's; one whose side says `down` MUST NOT lead to a higher level. A few steps between two rooms of one level are allowed. Any other passage, such as a `portal`, MAY join any two levels.
+- The parent's own shape, if it has one, is part of every level: the ground the building stands on, or its outer walls.
 
 ### 8.7 Passages on a plan
 
@@ -443,7 +464,7 @@ The **direction of a side** can then be derived, and the side's `direction` MAY 
 
 1. Let `C` be the cells of `L`'s shape that hold `P`'s legend character. If there are none, nothing is derived (`absent`).
 2. Let `E` be the outer edges (grid sides) shared by **every** cell of `C`.
-3. If `E` has more than one side and the other end `L2` of `P` is placed on the same grid as `L` (both have `origin`, the same `parent`, and `L2` has a shape with `P` in its legend), keep only the sides of `E` across which some cell of `C` faces a cell of `L2` that holds `P`'s character in `L2`'s legend. Neighbours are computed with `L`'s own row parity (Appendix B) and translated through both origins.
+3. If `E` has more than one side and the other end `L2` of `P` is placed on the same grid as `L` (both have `origin`, the same `parent`, the same `level` if any, and `L2` has a shape with `P` in its legend), keep only the sides of `E` across which some cell of `C` faces a cell of `L2` that holds `P`'s character in `L2`'s legend. Neighbours are computed with `L`'s own row parity (Appendix B) and translated through both origins.
 4. If exactly one side is left, the side's direction is that side turned into a compass direction (§8.5).
 5. Otherwise nothing is derived: `ambiguous` if some cell of `C` has an outer edge (a corner, the end of a corridor), `floor` if none does (a trapdoor in the middle of the room).
 
@@ -543,7 +564,7 @@ Suggested values: `opening`, `door`, `gate`, `stairs`, `ladder`, `trapdoor`, `du
 
 A passage always has two ends. Something that links three or more places (a crossroads, a hall of doors) is a small location with one passage to each place.
 
-When the places are stacked one above the other (a dumbwaiter serving three floors, a lift, a well), use one small location per stop: a passage from each place to its stop, and `up`/`down` passages from stop to stop. A single location for the whole shaft cannot say at which stop the party is, so its exits would point the wrong way.
+Floors stacked on one grid are levels of one location (§8.6). When the places are stacked one above the other (a dumbwaiter serving three floors, a lift, a well), use one small location per stop: a passage from each place to its stop, and `up`/`down` passages from stop to stop. A single location for the whole shaft cannot say at which stop the party is, so its exits would point the wrong way.
 
 ## 10. Contained objects
 
@@ -759,9 +780,11 @@ From an `open` location, each of its child locations is reachable directly (§7.
 
 The **clues pointing to** object `X` are the clues whose `targets` include `X`. Consumers SHOULD show, on a location, the clues pointing to it or to its children.
 
-### 13.6 Assembled level
+### 13.6 Assembled levels
 
-The **level** of a location `P` is the set of its child locations that have an `origin`, placed on `P`'s grid (§8.6), plus `P`'s own shape at `(0, 0)` if it has one. Consumers MAY draw it as one plan, with walls between the rooms and the passages that join two placed rooms drawn as doors in the shared wall (§8.7).
+The **levels** of a location `P` are, when `P` declares `levels`, one per entry from the bottom up, each holding the child locations whose `level` is its key; otherwise a single level holding all its child locations that have an `origin` (§8.6). Each level is placed on `P`'s grid, with `P`'s own shape at `(0, 0)` if it has one.
+
+Consumers MAY draw a level as one plan, with walls between its rooms and the passages that join two of its rooms drawn as doors in the shared wall (§8.7). When there are several, consumers SHOULD draw one level at a time and MAY draw the others faded; going through a passage to a room of another level shows that level.
 
 ### 13.7 Scenario graph
 
@@ -853,16 +876,18 @@ These rules need the whole world. A document that breaks one is not conforming.
 7. Every character in a `shape` is `.`, `#`, `_` (from 0.5), a space, or a key of `legend` or `terrain`; `>` appears only as the first character of a row; no tab. Every `legend` and `terrain` key is one character other than `.`, `#`, `>`, space and (from 0.5) `_`, is drawn in `shape`, and is not a key of both. No two `legend` keys map to the same id. `legend`, `terrain` and `origin` appear only with `shape`.
 8. Every `legend` id is a passage with this location as one end, or a non-location object whose `parent` chain reaches this location.
 9. A side has a `direction` when §9.3 requires one. A compass `direction` that can also be derived from a shape equals it.
-10. A location with `origin` has a parent and the same `grid` and `orientation` as that parent. Placed siblings' cells do not overlap.
+10. A location with `origin` has a parent and the same `grid` and `orientation` as that parent. Placed siblings on one level do not overlap (§8.6).
 11. An `encounter-table` in `roll` mode has a `die`, and a `range` on every entry.
 12. In a hex shape, shifted and plain rows alternate and are marked accordingly. A placed hex shape puts its shifted rows on odd rows of its parent's grid. The shapes placed under one parent, and the parent's own shape, use one kind of grid.
 13. No object has the type `quest` or `node`, and no clue has `node` or `leads_to` (from 0.7).
+14. Levels (from 0.8, §8.6): `levels` keys are unique; a location has `levels` when two of its placed children are joined by a passage going `up` or `down`; when it has `levels`, each of its placed children has a `level` that is one of its keys, and no child of a location without `levels` has a `level`; a passage going `up` does not lead to a lower level, and one going `down` not to a higher one.
+15. A location that no passage reaches (at it or within it) when its parent has `access: passages` (from 0.8; a warning before, §15.3).
 
 ### 15.3 Warnings
 
 A document with warnings is conforming. Linters SHOULD report them; editors SHOULD show them where the author works.
 
-1. A location that no passage reaches (at it or within it) when its parent has `access: passages`.
+1. A location that no passage reaches (at it or within it) when its parent has `access: passages`, in a world of a version before 0.8. From 0.8 it is an error (§15.2, rule 15).
 2. *(Removed in 0.7.)*
 3. A creature, NPC or item name the consumer's catalog cannot resolve (checked by consumers).
 4. A location with a `shape` that leaves one of its passages out of `legend`.
@@ -882,7 +907,7 @@ All MIT, on npm:
 
 ### 16.1 Versions
 
-`version` is `<major>.<minor>`. This document is version **0.7**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
+`version` is `<major>.<minor>`. This document is version **0.8**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 - A **minor** version only adds: new optional attributes, new values for open-ended strings, new object types, new warnings. A document valid in `x.y` is valid in `x.(y+1)`. Before 1.0 this is not guaranteed: a `0.y` version MAY change or remove anything, and says so in the changelog.
 - A **major** version MAY change or remove anything.
@@ -968,7 +993,7 @@ A placed shape uses the same formulas with `(x + origin.x, y + origin.y)`. On a 
 ```yaml
 # world.yaml
 format: openworld
-version: "0.7"
+version: "0.8"
 world:
   title: The Misty Vale
   system: dnd5e
@@ -1082,7 +1107,7 @@ A full example world, *Brackenford*, written for this format, is in [`examples/b
 | **Door** | A passage drawn on a cell with an outer edge, other than stairs and the like going up or down (§8.7) |
 | **Exit** | A passage seen from one of its ends (§13.2) |
 | **Instance** | An object made from a template with `from` (§11) |
-| **Level** | The rooms placed with `origin` under one parent (§8.6) |
+| **Level** | The rooms placed with `origin` under one parent, or those of them on one of the parent's `levels` (§8.6) |
 | **Outer edge** | A side of a cell whose neighbour is not part of the location (§8.3) |
 | **Play state** | What happens at the table; kept by applications (Appendix A) |
 | **Root** | The one location without a parent |
