@@ -2,6 +2,15 @@
 
 Changes to the format, version by version: the specification ([`SPEC.md`](SPEC.md)), its schemas and its validation rules. A minor version only adds; a file valid in one minor version is valid in the next (SPEC.md §16.1). Changes to the site and the viewer are not listed here.
 
+## 0.9 — 2026-12-11
+
+### Added
+
+- **`entry`** on a location (§7.2): the room a party is put in when it goes to the location without taking a passage, such as the common room of an inn the DM clicks on the village map. Without it, consumers choose the room at the end of a passage from where the party is, else one at the end of an entrance, else the first child. It must name a location within this one (§15.2, rule 16).
+- **`site`** on a location (§7.4): what kind of place it is (`village`, `town`, `city`, `castle`, `tower`, `temple`, `ruin`, `cave`, `mine`, `camp`, `farm`, `port`), for an icon on maps. Passages to it are drawn on its edges.
+- **A site on one cell** (§7.4): a location with a `site` may have an `origin` and no `shape`. It then stands on one cell of its parent's grid, such as a village on one hex of its region's map, while its own places keep a grid of their own.
+- §13.4: going to a `passages` location puts the party in its entry room; going to a neighbour under another parent takes the passage between them, and consumers ask which when there are several.
+
 ## 0.8 — 2026-12-10
 
 ### Added

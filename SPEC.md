@@ -1,6 +1,6 @@
 # OpenWorld Format — specification
 
-Version 0.8 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
+Version 0.9 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
 
 ## Contents
 
@@ -192,7 +192,7 @@ Both are set on the world or on a location and inherited (§7.3).
 ```json
 {
   "format": "openworld",
-  "version": "0.8",
+  "version": "0.9",
   "world": {
     "title": "The Misty Vale",
     "system": "dnd5e",
@@ -310,10 +310,12 @@ A location is any place that can be visited.
 | `origin` | `{ x, y }`, integers ≥ 0 | Where `shape` sits on the parent's grid (§8.6) |
 | `levels` | list of `{ key, name }` | The levels its placed children are on, from the bottom up (§8.6). Since 0.8. |
 | `level` | string | The `key` of the parent's level this location is on (§8.6). Since 0.8. |
+| `entry` | id | The location within this one where a party arriving without a passage is put (§7.2). Since 0.9. |
+| `site` | site (§7.4) | What kind of place it is, for an icon on maps. Since 0.9. |
 | `grid` | grid (§4.8) | Cell size. Inherited (§7.3). |
 | `orientation` | orientation (§4.8) | Which way is up in the drawings. Inherited (§7.3). |
 
-`legend` and `origin` MUST NOT appear without `shape`, and `level` without `origin`.
+`legend` MUST NOT appear without `shape`, `origin` without `shape` or (from 0.9) `site` (§7.4), and `level` without `origin`.
 
 ### 7.2 Access
 
@@ -322,9 +324,25 @@ A location is any place that can be visited.
 
 A location with no child locations is a room; `access` makes no difference to it.
 
+**Entry** (from 0.9). When the party goes to a `passages` location without taking a passage (the DM clicks the inn on the map of the village), it has to be put in one of its rooms. `entry` names that room: a location within this one, at any depth. Without it, consumers SHOULD choose (§13.4):
+
+1. the room at the inner end of a passage between where the party is and this location (the common room, from the street outside its door); when there are several, consumers SHOULD ask which;
+2. else a room at the inner end of one of its entrances (§13.3);
+3. else its first child location, in document order, and so on down.
+
 ### 7.3 Inherited attributes
 
 `grid` and `orientation` are inherited. The value for a location is its own, else its nearest ancestor's, else the world's (`world.grid`, `world.orientation`), else none for `grid` and `{ up: n }` for `orientation`. The whole object is inherited, not its keys one by one.
+
+### 7.4 Sites
+
+`site` (from 0.9) says what kind of place a location is, so that maps can show it with an icon rather than as an outline: the village on the hex map of its region. It is one of:
+
+`village`, `town`, `city`, `castle`, `tower`, `temple`, `ruin`, `cave`, `mine`, `camp`, `farm`, `port`.
+
+When a location with a `site` is drawn on its parent's plan, consumers SHOULD draw the icon over its cells, and the passages that join it to its neighbours on its edges, not over it. `site` changes nothing else: what the place holds and how it is entered are as without it.
+
+**A site on one cell.** A location with a `site` MAY have an `origin` and no `shape`: it then stands on the one cell at `origin` of its parent's grid, of that grid's kind, like a shape of one cell. This is how a village sits on one hex of the map of its region while its streets keep a grid of their own: such a location is exempt from the same-grid rule (§15.2, rule 10), since it has no shape on its own grid. It counts as that one cell for overlap, and its neighbours' passages to it or into it are drawn on the shared edge (§8.7, §8.9).
 
 ## 8. Floor plans: shape, scale, orientation
 
@@ -774,7 +792,9 @@ The **exits through descendants** of `L` are the passages with exactly one end w
 
 ### 13.4 Places reachable without passages
 
-From an `open` location, each of its child locations is reachable directly (§7.2), and consumers MAY offer to go back up to an `open` parent from any of its children. A `passages` location is never stood in: a consumer asked to show one SHOULD show it as an overview of its children and its entrances.
+From an `open` location, each of its child locations is reachable directly (§7.2), and consumers MAY offer to go back up to an `open` parent from any of its children. A `passages` location is never stood in: a consumer asked to show one MAY show it as an overview of its children and its entrances, and one asked to move the party into it SHOULD put the party in its entry room (§7.2), not in the location itself.
+
+Moving to a location `Y` that is not within the same `passages` location as where the party is, and that a passage joins to it from there, SHOULD take that passage, and put the party at its end within `Y`; when several passages do, consumers SHOULD ask which.
 
 ### 13.5 Clue targets
 
@@ -868,20 +888,21 @@ The JSON Schemas check the shape of each object: required keys, value types, enu
 These rules need the whole world. A document that breaks one is not conforming.
 
 1. Ids are unique.
-2. Every referenced id exists: `parent`, `a`, `b`, `from`, `targets`, `key`, encounter entry `mob`, `revealed_by` (unless `other-side`), `legend` values.
+2. Every referenced id exists: `parent`, `a`, `b`, `from`, `entry` (from 0.9), `targets`, `key`, encounter entry `mob`, `revealed_by` (unless `other-side`), `legend` values.
 3. Exactly one non-template location has no parent (the root). Every other non-template object without a parent is a passage.
 4. Parents follow §6.3, and no `parent` chain loops.
 5. Passage ends are locations, and `a` ≠ `b`. A passage has no parent. `revealed_by`, when not `other-side`, is an event.
 6. `from` points to a template of the same type. Templates have no `parent` and no `from`.
-7. Every character in a `shape` is `.`, `#`, `_` (from 0.5), a space, or a key of `legend` or `terrain`; `>` appears only as the first character of a row; no tab. Every `legend` and `terrain` key is one character other than `.`, `#`, `>`, space and (from 0.5) `_`, is drawn in `shape`, and is not a key of both. No two `legend` keys map to the same id. `legend`, `terrain` and `origin` appear only with `shape`.
+7. Every character in a `shape` is `.`, `#`, `_` (from 0.5), a space, or a key of `legend` or `terrain`; `>` appears only as the first character of a row; no tab. Every `legend` and `terrain` key is one character other than `.`, `#`, `>`, space and (from 0.5) `_`, is drawn in `shape`, and is not a key of both. No two `legend` keys map to the same id. `legend` and `terrain` appear only with `shape`, and `origin` only with `shape` or `site` (§7.4).
 8. Every `legend` id is a passage with this location as one end, or a non-location object whose `parent` chain reaches this location.
 9. A side has a `direction` when §9.3 requires one. A compass `direction` that can also be derived from a shape equals it.
-10. A location with `origin` has a parent and the same `grid` and `orientation` as that parent. Placed siblings on one level do not overlap (§8.6).
+10. A location with `origin` has a parent and, unless it is a site on one cell (§7.4), the same `grid` and `orientation` as that parent. Placed siblings on one level do not overlap (§8.6).
 11. An `encounter-table` in `roll` mode has a `die`, and a `range` on every entry.
 12. In a hex shape, shifted and plain rows alternate and are marked accordingly. A placed hex shape puts its shifted rows on odd rows of its parent's grid. The shapes placed under one parent, and the parent's own shape, use one kind of grid.
 13. No object has the type `quest` or `node`, and no clue has `node` or `leads_to` (from 0.7).
 14. Levels (from 0.8, §8.6): `levels` keys are unique; a location has `levels` when two of its placed children are joined by a passage going `up` or `down`; when it has `levels`, each of its placed children has a `level` that is one of its keys, and no child of a location without `levels` has a `level`; a passage going `up` does not lead to a lower level, and one going `down` not to a higher one.
 15. A location that no passage reaches (at it or within it) when its parent has `access: passages` (from 0.8; a warning before, §15.3).
+16. `entry` names a location that is a descendant of this one and not a template (from 0.9).
 
 ### 15.3 Warnings
 
@@ -907,7 +928,7 @@ All MIT, on npm:
 
 ### 16.1 Versions
 
-`version` is `<major>.<minor>`. This document is version **0.8**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
+`version` is `<major>.<minor>`. This document is version **0.9**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 - A **minor** version only adds: new optional attributes, new values for open-ended strings, new object types, new warnings. A document valid in `x.y` is valid in `x.(y+1)`. Before 1.0 this is not guaranteed: a `0.y` version MAY change or remove anything, and says so in the changelog.
 - A **major** version MAY change or remove anything.
@@ -993,7 +1014,7 @@ A placed shape uses the same formulas with `(x + origin.x, y + origin.y)`. On a 
 ```yaml
 # world.yaml
 format: openworld
-version: "0.8"
+version: "0.9"
 world:
   title: The Misty Vale
   system: dnd5e
@@ -1105,6 +1126,7 @@ A full example world, *Brackenford*, written for this format, is in [`examples/b
 | **Contained object** | A mob, loot, clue, npc, trap, fixture, event, encounter table, service or document |
 | **Document** | Something handed to the players, which they keep; the clues it holds are learned by reading it (§10.10) |
 | **Door** | A passage drawn on a cell with an outer edge, other than stairs and the like going up or down (§8.7) |
+| **Entry room** | Where a party going to a `passages` location without a passage is put: its `entry`, or the room chosen as §7.2 says |
 | **Exit** | A passage seen from one of its ends (§13.2) |
 | **Instance** | An object made from a template with `from` (§11) |
 | **Level** | The rooms placed with `origin` under one parent, or those of them on one of the parent's `levels` (§8.6) |
@@ -1113,4 +1135,5 @@ A full example world, *Brackenford*, written for this format, is in [`examples/b
 | **Root** | The one location without a parent |
 | **Shape** | A location's text floor plan (§8) |
 | **Side** | A passage as seen from one end (§9.2) |
+| **Site** | What kind of place a location is (`village`, `cave`…), for an icon on maps (§7.4) |
 | **Template** | An object made to be reused, with `template: true` (§11) |

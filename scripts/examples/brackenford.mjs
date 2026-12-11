@@ -160,9 +160,13 @@ function emitShapes() {
       if (hex && (y - r.co[1]) % 2) row = `>${row}`;
       rows.push(row.replace(/\s+$/, ""));
     }
+    // a hex shape with no shifted row says so with an empty marked row after it (§8.1)
+    if (hex && !rows.some((row) => row.startsWith(">"))) rows.push(">");
     o.shape = rows.join("\n") + "\n";
     if (Object.keys(r.legend).length) o.legend = Object.fromEntries(Object.entries(r.legend).sort());
-    if (Object.keys(r.terrain).length) o.terrain = r.terrain;
+    // only the kinds of terrain still drawn: a passage or an object may cover them
+    const drawn = Object.entries(r.terrain).filter(([g]) => o.shape.includes(g));
+    if (drawn.length) o.terrain = Object.fromEntries(drawn);
     if (r.placed) o.origin = { x: x0 - r.co[0], y: y0 - r.co[1] };
   }
 }
@@ -172,7 +176,7 @@ function emitShapes() {
 // =====================================================================================
 files.push(["world.yaml", {
   format: "openworld",
-  version: "0.8",
+  version: "0.9",
   world: {
     title: "Brackenford",
     system: "dnd5e-2024",
@@ -210,52 +214,221 @@ tpl({ id: "bf-t-off-road", type: "encounter-table", name: "Off the road", die: "
 // =====================================================================================
 // the vale: a hexcrawl of half-mile hexes
 // =====================================================================================
+// Everything on the map is a part of a few hexes, placed on the vale's grid: sections of the road,
+// and named parts of the open vale, the bracken brake and the Greywood. The village and the caves
+// stand on one hex each (§7.4).
 loc("bf-vale", "The Bracken Vale", null, {
-  description: "A long green vale between wooded hills: pasture and bracken around a single road, a quick shallow river running north to south, and the Greywood closing in on every side.",
-  notes: "Hexes are half a mile across. On foot, the party crosses 2 hexes an hour on the road or in the open vale, 1 hex an hour through the bracken brake or the Greywood.",
+  description: [
+    "A long green vale between wooded hills: pasture and bracken around a single road, a quick shallow river running north to south, and the Greywood closing in on every side.",
+    "",
+    "**The open vale.** Rolling pasture cropped short by sheep, stone walls half-swallowed by turf, and the river glinting between alders.",
+    "",
+    "**The bracken brake.** Bracken taller than a man, tangled with bramble and young birch, where the pasture gives up and the forest has not yet begun.",
+    "",
+    "**The Greywood.** Old oak and holly, grey with lichen, crowding the hills. The light comes down green and the ground is soft with a hundred years of leaves.",
+  ].join("\n"),
+  notes: "Hexes are half a mile across. On foot, the party crosses 2 hexes an hour on the road or in the open vale, 1 hex an hour through the bracken brake or the Greywood. Travel on the road is quick and fairly safe by day: roll on *On the road* once per 4 hours of travel; off the road, on the table of the part the party is in.",
   grid: { size: 0.5, unit: "mi" },
 }, "vale");
 const VW = 24, VH = 16;
 system("vale", true);
 const forest = (x, y) => x <= 1 || x >= VW - 2 || y <= 1 || y >= VH - 2;
 const brake = (x, y) => !forest(x, y) && (x <= 3 || x >= VW - 4 || y <= 3 || y >= VH - 4);
-const road = (x, y) => (y === 9 && x <= 11) || (y === 8 && x >= 12);
 const river = (x, y) => (y <= 4 && x === 16) || (y >= 5 && y <= 10 && x === 15) || (y >= 11 && x === 14);
-const valeCells = { road: [], fields: [], brake: [], forest: [] };
-for (let y = 0; y < VH; y++) for (let x = 0; x < VW; x++) {
-  const kind = road(x, y) ? "road" : forest(x, y) ? "forest" : brake(x, y) ? "brake" : "fields";
-  valeCells[kind].push([x, y]);
-}
-loc("bf-road", "The Vale Road", "bf-vale", {
-  description: "A rutted cart road of packed earth, wide enough for one wagon, with grass down the middle. Every mile or so a moss-grown stone marks the distance to the ford.",
-  notes: "Travel on the road is quick and fairly safe by day. Roll on *On the road* once per 4 hours of travel.",
-}, "vale");
-loc("bf-fields", "The open vale", "bf-vale", {
-  description: "Rolling pasture cropped short by sheep, stone walls half-swallowed by turf, and the river glinting between alders.",
-}, "vale");
-loc("bf-brake", "The bracken brake", "bf-vale", {
-  description: "Bracken taller than a man, tangled with bramble and young birch, where the pasture gives up and the forest has not yet begun.",
-  conditions: ["difficult terrain"],
-}, "vale");
-loc("bf-forest", "The Greywood", "bf-vale", {
-  description: "Old oak and holly, grey with lichen, crowding the hills. The light comes down green and the ground is soft with a hundred years of leaves.",
-  conditions: ["dense forest", "lightly obscured"],
-}, "vale");
-region("bf-road", "vale", valeCells.road, { base: "_" });
-region("bf-fields", "vale", valeCells.fields);
-region("bf-brake", "vale", valeCells.brake);
-region("bf-forest", "vale", valeCells.forest);
-terrain("bf-brake", valeCells.brake, "difficult");
-for (const id of ["bf-fields", "bf-brake", "bf-forest"]) terrain(id, [...regions.get(id).cells.keys()].map(XY).filter(([x, y]) => river(x, y)), "shallow-water");
+// the road, west to east: it runs into the village at its west end and out again south-east of it
+const ROAD = [[0, 9], [1, 9], [2, 9], [3, 9], [4, 9], [5, 9], [6, 9], [7, 9], [9, 10], [10, 10], [10, 9], [11, 9],
+  ...Array.from({ length: 12 }, (_, i) => [12 + i, 8])];
+const VILLAGE_AT = [8, 9], CAVES_AT = [20, 3];
+const taken = new Set([...ROAD, VILLAGE_AT, CAVES_AT].map(([x, y]) => K(x, y)));
 
-// points of interest
-const at = (sector, x, y, o) => { const r = inside(sector, o); mark(sector, o.id, [x, y]); return r; };
-at("bf-road", 15, 8, { id: "bf-bridge", type: "fixture", name: "The old bridge",
-  description: "Three stone arches over the river, worn smooth. A carved head on the keystone has lost its face to the weather.",
-  interactions: "Fishing from the bridge for an hour catches supper on a DC 10 Wisdom (Survival) check." });
-at("bf-road", 20, 8, { id: "bf-milestone", type: "fixture", name: "Milestone",
-  description: "A stone post: BRACKENFORD III on one face, a weathered sun on the other." });
-inside("bf-road", { id: "bf-road-table", type: "encounter-table", name: "On the road", die: "d8",
+const ZONES = {
+  fields: {
+    prefix: "bf-field-", table: "bf-off-road-fields", tableName: "Off the road: the open vale", tableAt: [6, 5],
+    special: [
+      [[6, 5], "Wenna's Fold", "Sheep-cropped turf around a shepherd's hut and a fold of drystone walls. Three dogs come out to look at you."],
+      [[14, 6], "The Mill Meadows", "Water-meadows along the river, cut by the mill race; the slow knock of the wheel carries a long way."],
+      [[8, 11], "Tower Hill", "A long green hill above the road, crowned by the stump of a ruined tower."],
+      [[18, 11], "Maidens' Rise", "A low rise beyond the river where nine grey stones stand in a ring and nothing grazes."],
+      [[9, 9], "Lane End", "Pasture just outside Brackenford where Mill Lane runs out into a sheep track."],
+    ],
+    names: [
+      ["Long Acre", "A long strip of old ploughland gone back to grass, its ridges still showing."],
+      ["Five Walls", "Five drystone walls meet here at odd angles, and nobody remembers why."],
+      ["Hare's Furlong", "Short turf and hare runs; a buzzard hangs overhead."],
+      ["Thistle Leys", "Pasture gone to thistle, purple in summer and loud with goldfinches."],
+      ["Cowslip Bank", "A south-facing bank, yellow with cowslips in spring."],
+      ["Gallow Knap", "A bare knoll where an old gibbet post still stands, crusted with lichen."],
+      ["Middle Ground", "Open pasture in the middle of the vale, so flat a rider can be seen a mile off."],
+      ["Ewe Close", "A walled close where the ewes are brought to lamb; the gate hangs on one hinge."],
+      ["Rush Moor", "Wet ground, tussocks of rush and a smell of peat. Boots sink to the ankle."],
+      ["Lark Rise", "A gentle rise of short grass, with larks going up from it all day."],
+      ["Barrow Field", "A long low mound in the middle of a field, never ploughed."],
+      ["Alder Carr", "Alders and wet ground along a ditch, full of midges."],
+      ["Crook's Pasture", "Sheep pasture with a lean-to shelter of hurdles."],
+      ["Old Orchard", "A dozen ancient apple trees, unpruned, where a farm stood once."],
+      ["Kiln Field", "The ruin of a lime kiln, a stone throat full of nettles."],
+      ["Dewpond", "A round clay-lined pond that never quite dries, ringed with hoofprints."],
+      ["Hayward's Strip", "Hay meadow, mown at midsummer, the ricks standing like loaves."],
+      ["Foxearth", "A sandy bank riddled with fox earths."],
+      ["Blackthorn Hedge", "A thick old hedge of blackthorn between two pastures, heavy with sloes in autumn."],
+      ["Shepherd's Cross", "A worn stone cross where the shepherds meet to swap strays."],
+      ["Coney Warren", "A rabbit warren, the turf pocked and nibbled short."],
+      ["Brookside", "Water-meadow beside a quick brook, lush and soft underfoot."],
+      ["Stony Leas", "Thin grass over stone; the plough gave up here long ago."],
+      ["Peewit Flats", "Flat wet pasture where lapwings cry and tumble."],
+      ["Twelve Oaks", "A line of field oaks along an old boundary; three have fallen."],
+      ["Drovers' Green", "A wide grass verge where drovers rest their herds."],
+    ],
+  },
+  brake: {
+    prefix: "bf-brake-", table: "bf-off-road-brake", tableName: "Off the road: the brake", tableAt: [3, 6],
+    conditions: ["difficult terrain"],
+    special: [
+      [[3, 6], "Tusker's Wallow", "Churned mud and flattened bracken around a wallow. The bark of the birches is scored at the height of a man's hip."],
+      [[12, 12], "Bone Brake", "Bracken grown over a hollow where crows gather and something smells of old death."],
+      [[20, 4], "Stonechat Bank", "Rocky ground under the north-east hills, bracken to the shoulder; stonechats clack from the gorse tops."],
+    ],
+    names: [
+      ["Bramble Bank", "Bramble over everything, hooking at cloaks; blackberries in season."],
+      ["Birch Scrub", "Young birches crowding up through the bracken, white as bone."],
+      ["Adder's Slope", "A sunny slope of dead bracken where adders bask."],
+      ["Gorse Knoll", "A knoll of gorse, yellow and coconut-scented, impassable in places."],
+      ["The Tangle", "Bracken, bramble and honeysuckle knotted chest-high."],
+      ["Fernhollow", "A dip where the bracken grows taller than a rider."],
+      ["Nightjar Heath", "Open heath among the bracken; at dusk, the churr of nightjars."],
+      ["Rowan Scrub", "Rowans with red berries among the ferns, a charm against witches."],
+      ["Hollow Lane", "The sunken trace of an old lane, overgrown and roofed with briar."],
+      ["Foxglove Bank", "Foxgloves taller than a child on a bank of loose stone."],
+      ["Bracken Sea", "Unbroken bracken in every direction, rustling like surf."],
+      ["Burnt Brake", "A patch burnt last summer: black stalks and new green shoots."],
+      ["Thornyhurst", "A thicket of hawthorn and sloe, hung with tufts of sheep's wool."],
+      ["Broom Hill", "Broom and bracken on a stony hill, crackling in the heat."],
+      ["Wether's Loss", "Where sheep stray and do not come back. The shepherds go round it."],
+      ["Elder Bottom", "A damp bottom of elder bushes, smelling of cat."],
+      ["Snake Ditch", "An old boundary ditch, deep and choked with bracken."],
+      ["Hazel Brake", "Hazel coppice gone wild among the ferns."],
+      ["Fern Ridge", "A long ridge of bracken with a view over the whole vale."],
+      ["Whin Moor", "Whin and heather on poor ground, crossed by sheep tracks."],
+      ["Rabbit Bank", "A sandy bank where the bracken thins, pocked with burrows."],
+      ["Myrtle Flush", "A wet seep among the ferns, sweet-smelling and treacherous."],
+      ["Holly Brake", "Lone hollies standing in the bracken like sentries."],
+      ["Thistledown", "Bracken and spear thistle, the seeds drifting on the wind."],
+      ["Crow's Brake", "A rookery in a few dead trees above the bracken, never quiet."],
+      ["Dog Rose Thicket", "Wild roses scrambling over the bracken, pink in June, all thorn the rest of the year."],
+      ["Sloe Bottom", "A sheltered bottom of blackthorn, where the frost lies late."],
+    ],
+  },
+  forest: {
+    prefix: "bf-greywood-", table: "bf-off-road-forest", tableName: "Off the road: the Greywood", tableAt: [1, 5],
+    conditions: ["dense forest", "lightly obscured"],
+    special: [
+      [[1, 5], "Burners' Clearing", "A clearing of stumps and turf mounds under the oaks, the air blue with charcoal smoke."],
+      [[22, 13], "Wolf Hollow", "A hollow under the roots of a fallen oak, the ground trodden bare and littered with bones."],
+      [[12, 15], "Hollytangle", "Holly trees so close their crowns touch, grey sheets of web strung between them."],
+    ],
+    names: [
+      ["Mossy Bottom", "A valley floor of moss over boulders, every sound soft."],
+      ["The Grey Holt", "Lichen-grey oaks in close ranks, the oldest part of the wood."],
+      ["Owl Wood", "Ivy-choked oaks where owls call by day as well as night."],
+      ["Stag's Ride", "A long green ride kept open by deer, straight as a road."],
+      ["Hangman's Oak", "A huge lone oak in a glade, one branch worn smooth by a rope long gone."],
+      ["Deep Holly", "Holly understorey so thick the party goes in single file."],
+      ["Ivy Wood", "Every trunk wrapped in ivy, the wood dark even at noon."],
+      ["Badger Bank", "A steep bank of badger setts, the spoil heaps fresh."],
+      ["Wych Hollow", "A damp hollow of wych elms, their roots in black water."],
+      ["Fallen Oaks", "A storm-felled stand of oaks, trunks across trunks, a maze to climb through."],
+      ["Bluebell Wood", "Beech and bluebells; in spring the ground is a blue haze."],
+      ["The Green Chapel", "A ring of yews around a mossy stone, like a chapel without a roof."],
+      ["Hart's Spring", "A spring under a rock, trampled by deer, the water very cold."],
+      ["Lichen Hill", "A stony hilltop of stunted oaks bearded with lichen."],
+      ["Old Coppice", "Hazel and ash coppice, long uncut, grown into crooked thickets."],
+      ["Woodpecker Dell", "A dell of dead standing trees, drummed on all day."],
+      ["Blackwater", "Peaty pools under alders; the water is the colour of tea."],
+      ["Beech Hanger", "Beeches clinging to a steep slope, their roots like knuckles."],
+      ["Ashgrove", "Tall ash trees and open ground beneath, the easiest going in the wood."],
+      ["Jay's Thicket", "Hazel and holly, and jays screaming at anyone who comes."],
+      ["Toadstool Ring", "A wide ring of red toadstools in a beech glade. The locals walk round it."],
+      ["Hermit's Rock", "A grey crag with a cell cut into its foot, empty for a hundred years."],
+      ["Thornwood", "Old hawthorns grown into trees, twisted and grey."],
+      ["Rook Wood", "Tall elms full of rooks' nests, the ground white beneath."],
+      ["Wildcat Crag", "Broken rocks among the oaks, and the musky smell of a wildcat's lair."],
+      ["Mistle Wood", "Old apple and lime trees hung with mistletoe."],
+      ["The Weeping Oak", "An oak whose bark oozes red sap. Woodcutters will not touch it."],
+      ["Fox Covert", "Low scrub under the trees, full of fox runs."],
+      ["Long Shade", "A dim stretch of oak and holly where the canopy never breaks."],
+      ["Hob's Hollow", "A hollow where small shoes are sometimes left on a stone, and taken."],
+      ["Cold Spring", "A clear spring in a fern-hung cleft, icy all year."],
+      ["Raven Scar", "A scar of bare rock above the trees where ravens nest."],
+      ["Holloway Wood", "A sunken track worn deep between banks of roots."],
+      ["Barrow Wood", "Oaks growing over a row of grassy mounds."],
+      ["Mire Wood", "Birch and willow on boggy ground; the path is laid with rotten logs."],
+      ["Elf Oak", "A hollow oak big enough to stand in, its heart charred black."],
+    ],
+  },
+};
+
+// split each kind of ground into parts of 4 or 5 hexes, grown from the cells with the fewest free
+// neighbours, keeping them compact; a part left with fewer than 3 joins a neighbour
+let seed = 7;
+const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const valeOwner = new Map(); // cell -> part id
+const valeParts = []; // ids of the parts of the vale (not the road)
+const valeZone = new Map(); // part id -> zone
+for (const [zone, Z] of Object.entries(ZONES)) {
+  const free = new Set();
+  for (let y = 0; y < VH; y++) for (let x = 0; x < VW; x++) {
+    if (taken.has(K(x, y))) continue;
+    if ((forest(x, y) ? "forest" : brake(x, y) ? "brake" : "fields") === zone) free.add(K(x, y));
+  }
+  const freeN = (k) => neighbours("vale", ...XY(k)).filter(([a, b]) => free.has(K(a, b))).length;
+  const grown = [];
+  while (free.size) {
+    const first = [...free].sort((p, q) => freeN(p) - freeN(q))[0];
+    const target = rnd() < 0.5 ? 4 : 5;
+    const cells = [first];
+    free.delete(first);
+    while (cells.length < target) {
+      const front = new Set();
+      for (const k of cells) for (const [a, b] of neighbours("vale", ...XY(k))) if (free.has(K(a, b))) front.add(K(a, b));
+      if (!front.size) break;
+      const near = (k) => neighbours("vale", ...XY(k)).filter(([a, b]) => cells.includes(K(a, b))).length;
+      const next = [...front].map((k) => [k, near(k) * 10 - freeN(k) + rnd()]).sort((p, q) => q[1] - p[1])[0][0];
+      cells.push(next);
+      free.delete(next);
+    }
+    grown.push(cells);
+  }
+  for (const small of grown.filter((c) => c.length < 3)) {
+    const touching = grown.filter((c) => c !== small && c.length && c.some((k) => neighbours("vale", ...XY(k)).some(([a, b]) => small.includes(K(a, b)))));
+    if (!touching.length) continue;
+    touching.sort((p, q) => p.length - q.length)[0].push(...small.splice(0));
+  }
+  // name them in reading order; a part holding a place of note is named after it
+  const byOrder = grown.filter((c) => c.length).map((c) => c.map(XY).sort((p, q) => p[1] - q[1] || p[0] - q[0]))
+    .sort((p, q) => p[0][1] - q[0][1] || p[0][0] - q[0][0]);
+  const generic = [...Z.names];
+  for (const cells of byOrder) {
+    const has = (x, y) => cells.some(([cx, cy]) => cx === x && cy === y);
+    const sp = Z.special.find(([[x, y]]) => has(x, y));
+    const [name, description] = sp ? sp.slice(1) : generic.shift() ?? [];
+    if (!name) throw new Error(`not enough names for the ${zone}`);
+    const id = Z.prefix + name.toLowerCase().replace(/'/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    loc(id, name, "bf-vale", { description, ...(Z.conditions ? { conditions: Z.conditions } : {}) }, "vale");
+    region(id, "vale", cells);
+    if (zone === "brake") terrain(id, cells, "difficult");
+    terrain(id, cells.filter(([x, y]) => river(x, y)), "shallow-water");
+    for (const [x, y] of cells) valeOwner.set(K(x, y), id);
+    valeParts.push(id);
+    valeZone.set(id, zone);
+    // the random encounters off the road, in every part
+    const [tx, ty] = Z.tableAt;
+    inside(id, { id: has(tx, ty) ? Z.table : `${id}-encounters`, type: "encounter-table", name: Z.tableName, from: "bf-t-off-road" });
+  }
+}
+const partAt = (x, y) => valeOwner.get(K(x, y)) ?? (() => { throw new Error(`no part of the vale at ${x},${y}`); })();
+
+// the road, in sections of two hexes
+tpl({ id: "bf-t-on-road", type: "encounter-table", name: "On the road", die: "d8",
   when: "Once per 4 hours of travel on the road; an encounter on 1 on a d6, then roll here.",
   entries: [
     { range: "1-2", text: "A tinker's cart going to Brackenford, pots clanking. The tinker trades gossip for news." },
@@ -266,50 +439,189 @@ inside("bf-road", { id: "bf-road-table", type: "encounter-table", name: "On the 
     { range: 7, text: "A wolf pack crossing the road at dusk.", mob: "bf-t-wolves" },
     { range: 8, text: "A messenger on a lathered horse, riding for the manor, who will not stop." },
   ] });
+const ROAD_SECTIONS = [
+  ["The Vale Road, west eaves", "The road comes out from under the oaks, rutted and puddled, with grass down the middle."],
+  ["The Vale Road, west brake", "The road cuts through bracken taller than a rider; the verges are trampled where something crossed."],
+  ["The Vale Road, west pastures", "Open pasture on both sides, stone walls running off from the road, sheep watching you go."],
+  ["The Vale Road, at the ford", "A rutted cart road of packed earth, wide enough for one wagon, with grass down the middle. Every mile or so a moss-grown stone marks the distance to the ford. Ahead, the grey roofs of Brackenford."],
+  ["The Vale Road, below the village", "The road leaves Brackenford at the east end of the street and swings round the foot of the village, past its last hedges."],
+  ["The Vale Road, the rise", "The road climbs a little rise; from the top you see the river and the bridge ahead."],
+  ["The Vale Road, the causeway", "The road runs on a raised causeway of turf and stone over wet meadows."],
+  ["The Vale Road, the old bridge", "The road crosses the river on three worn stone arches."],
+  ["The Vale Road, beyond the river", "On the far bank the road runs between alders and a broken wall."],
+  ["The Vale Road, the long straight", "A long straight stretch of road between hedges, dusty in summer."],
+  ["The Vale Road, the milestone", "A grassy stretch of road with a stone post at the verge."],
+  ["The Vale Road, east eaves", "The road runs into the shade of the Greywood, toward the world beyond the vale."],
+];
+const roads = [];
+ROAD_SECTIONS.forEach(([name, description], i) => {
+  const id = `bf-road-${i + 1}`;
+  loc(id, name, "bf-vale", { description }, "vale");
+  region(id, "vale", ROAD.slice(2 * i, 2 * i + 2), { base: "_" });
+  inside(id, { id: i === 3 ? "bf-road-table" : `${id}-table`, type: "encounter-table", name: "On the road", from: "bf-t-on-road" });
+  roads.push(id);
+});
+// joined section by section; the west road ends at the village, the east road starts from it
+for (let i = 0; i + 1 < roads.length; i++) {
+  if (i === 3) continue;
+  xlink(`bf-p-road-${i + 1}-${i + 2}`, "The Vale Road", roads[i], ROAD[2 * i + 1], roads[i + 1], ROAD[2 * i + 2], { nature: "road" });
+}
 
-at("bf-fields", 6, 5, { id: "bf-wenna", type: "npc", name: "Old Wenna", role: "shepherd", catalog: srd("Commoner"), attitude: "friendly",
+// points of interest
+const at = (x, y, o) => { const sector = partAt(x, y); const r = inside(sector, o); mark(sector, o.id, [x, y]); return r; };
+inside("bf-road-8", { id: "bf-bridge", type: "fixture", name: "The old bridge",
+  description: "Three stone arches over the river, worn smooth. A carved head on the keystone has lost its face to the weather.",
+  interactions: "Fishing from the bridge for an hour catches supper on a DC 10 Wisdom (Survival) check." });
+inside("bf-road-11", { id: "bf-milestone", type: "fixture", name: "Milestone",
+  description: "A stone post: BRACKENFORD III on one face, a weathered sun on the other." });
+
+at(6, 5, { id: "bf-wenna", type: "npc", name: "Old Wenna", role: "shepherd", catalog: srd("Commoner"), attitude: "friendly",
   description: "A small, weathered woman in a sheepskin coat, with a crook taller than herself and three black-and-white dogs.",
   personality: "Talks to her dogs more than to people. Knows every hex of the vale and every rumour in it.",
   goals: "Keep her flock out of the brake, where things have been taking sheep." });
 inside("bf-wenna", { id: "bf-wenna-hut", type: "fixture", name: "Wenna's hut", description: "A turf-roofed hut with a fold of drystone walls. A pot of mutton stew is always on." });
-at("bf-fields", 14, 6, { id: "bf-mill", type: "fixture", name: "Fenwick's mill",
+at(14, 6, { id: "bf-mill", type: "fixture", name: "Fenwick's mill",
   description: "A timber watermill on the river, its wheel turning slowly. Flour dust hangs in the doorway.",
   interactions: "The miller sells flour and lets travellers sleep in the loft for a copper." });
-inside("bf-fields", { id: "bf-fenwick", type: "npc", name: "Tobias Fenwick", role: "miller", catalog: srd("Commoner"), attitude: "neutral", where: "at the mill",
+inside(partAt(14, 6), { id: "bf-fenwick", type: "npc", name: "Tobias Fenwick", role: "miller", catalog: srd("Commoner"), attitude: "neutral", where: "at the mill",
   personality: "Floury, suspicious, fair in his dealings.", goals: "Have the river cleared of the drowned tree jamming his race." });
-at("bf-fields", 8, 11, { id: "bf-watchtower", type: "fixture", name: "Ruined watchtower",
+at(8, 11, { id: "bf-watchtower", type: "fixture", name: "Ruined watchtower",
   description: "The stump of a round tower, two storeys left of four, ivy to the top. It overlooks the road for miles in both directions.",
   interactions: "A DC 12 Wisdom (Survival) check finds a recent campfire and boot prints on the upper floor." });
 inside("bf-watchtower", { id: "bf-lookouts", type: "mob", name: "Bandit lookouts", creatures: [cre("Bandit", 2)],
   behavior: "Watch the road and signal the band with a mirror. They run rather than fight.", presence: "by day" });
 inside("bf-lookouts", { id: "bf-lookout-purse", type: "loot", coins: { sp: 14, cp: 30 }, items: [{ name: "Signal mirror", value: "5 gp" }] });
-at("bf-fields", 18, 11, { id: "bf-stones", type: "fixture", name: "The Nine Maidens",
+at(18, 11, { id: "bf-stones", type: "fixture", name: "The Nine Maidens",
   description: "A ring of nine standing stones on a low rise, each leaning a little toward the centre.",
   interactions: "At dawn, the shadow of the tallest stone points toward the hills to the north-east." });
-inside("bf-fields", { id: "bf-off-road-fields", type: "encounter-table", name: "Off the road: the open vale", from: "bf-t-off-road" });
 
-at("bf-brake", 3, 6, { id: "bf-boar", type: "mob", name: "Old Tusker", from: "bf-t-boar",
+at(3, 6, { id: "bf-boar", type: "mob", name: "Old Tusker", from: "bf-t-boar",
   description: "A huge grey boar with a torn ear, known to every farmer in the vale." });
-at("bf-brake", 12, 12, { id: "bf-dead-traveller", type: "loot", name: "A dead traveller's pack", container: "a torn leather pack, half-hidden in the bracken",
+at(12, 12, { id: "bf-dead-traveller", type: "loot", name: "A dead traveller's pack", container: "a torn leather pack, half-hidden in the bracken",
   coins: { gp: 3, sp: 11 }, items: [{ name: "Waterskin" }, { name: "Rations", quantity: 3 }, { name: "Dagger", catalog: srd("Dagger") }],
   description: "Bones picked clean, in rags of a good grey cloak.", visibility: "hidden", discovery: chk("Wisdom (Perception)", 12) });
-inside("bf-brake", { id: "bf-off-road-brake", type: "encounter-table", name: "Off the road: the brake", from: "bf-t-off-road" });
 
-at("bf-forest", 22, 13, { id: "bf-wolf-den", type: "mob", name: "The Greywood pack", from: "bf-t-wolves",
+at(22, 13, { id: "bf-wolf-den", type: "mob", name: "The Greywood pack", from: "bf-t-wolves",
   description: "A den under the roots of a fallen oak, littered with bones." });
-at("bf-forest", 12, 15, { id: "bf-webbed-hollow", type: "mob", name: "Webbed hollow", from: "bf-t-spiders",
+at(12, 15, { id: "bf-webbed-hollow", type: "mob", name: "Webbed hollow", from: "bf-t-spiders",
   description: "Grey sheets of web between the holly trees; something wrapped hangs in the middle." });
 inside("bf-webbed-hollow", { id: "bf-web-cocoon", type: "loot", container: "a wrapped bundle in the web", items: [{ name: "Silvered shortsword", value: "110 gp", catalog: srd("Shortsword") }, { name: "Potion of Healing", catalog: srd("Potion of Healing") }] });
-at("bf-forest", 1, 5, { id: "bf-charcoal", type: "npc", name: "The charcoal burners", role: "woodcutters", catalog: srd("Commoner"), attitude: "neutral",
+at(1, 5, { id: "bf-charcoal", type: "npc", name: "The charcoal burners", role: "woodcutters", catalog: srd("Commoner"), attitude: "neutral",
   description: "A family of four around a smoking turf mound, black to the elbows.",
   goals: "Sell charcoal at the shop and be left alone. They have heard digging under the hills at night." });
-inside("bf-forest", { id: "bf-off-road-forest", type: "encounter-table", name: "Off the road: the Greywood", from: "bf-t-off-road" });
+
+// the parts are joined to their neighbours once everything else is on the map (linkVale, below)
+const VALE_JOIN = {
+  "fields|fields": ["opening", "Open pasture"],
+  "brake|fields": ["path", "Edge of the bracken"],
+  "brake|brake": ["path", "Sheep track"],
+  "brake|forest": ["path", "Under the trees"],
+  "fields|forest": ["path", "Under the trees"],
+  "forest|forest": ["path", "Deer path"],
+  "forest|road": ["path", "Into the Greywood"],
+  "brake|road": ["path", "Off the road"],
+  "fields|road": ["path", "Off the road"],
+};
+function linkVale() {
+  const nodes = [...valeParts, ...roads];
+  const zoneOf = (id) => valeZone.get(id) ?? "road";
+  const ownerOf = new Map();
+  for (const id of nodes) for (const k of regions.get(id).cells.keys()) ownerOf.set(k, id);
+  // union-find over the passages already drawn between parts
+  const up = new Map(nodes.map((n) => [n, n]));
+  const find = (n) => (up.get(n) === n ? n : find(up.get(n)));
+  const joined = new Set();
+  const pairKey = (a, b) => [a, b].sort().join("|");
+  // the village counts as one more place: the road goes through it, and Mill Lane comes out of it
+  up.set("village", "village");
+  const inVillage = (id) => { for (let o = all.get(id); o; o = all.get(o.parent)) if (o.id === "bf-village") return true; return false; };
+  const nodeOf = (id) => (up.has(id) ? id : inVillage(id) ? "village" : null);
+  for (const p of passages) {
+    const [a, b] = [nodeOf(p.a), nodeOf(p.b)];
+    if (a && b && a !== b) { up.set(find(a), find(b)); joined.add(pairKey(a, b)); }
+  }
+  // a section of the road has room only for the road itself (one passage per cell): the parts on
+  // either side are joined across it instead, wherever each side has a free cell next to it
+  // the river keeps every one of its cells drawn: nothing is put on them
+  const wet = (k) => river(...XY(k));
+  const SIDE = ["ne", "e", "se", "sw", "w", "nw"];
+  roads.forEach((rid, i) => {
+    const cells = [...regions.get(rid).cells.keys()].map(XY);
+    const sideCells = (north) => {
+      const out = [];
+      for (const [x, y] of cells) for (const [nx, ny] of neighbours("vale", x, y)) {
+        const o = ownerOf.get(K(nx, ny));
+        if (!o || roads.includes(o) || regions.get(o).glyphs.has(K(nx, ny)) || wet(K(nx, ny)) || (north ? ny >= y : ny <= y)) continue;
+        // the side of the far cell that faces the road
+        const d = neighbours("vale", nx, ny).findIndex(([a, b]) => a === x && b === y);
+        out.push({ id: o, k: K(nx, ny), dir: SIDE[d], zone: zoneOf(o) });
+      }
+      return out.sort((p, q) => (p.zone === "fields" ? 0 : 1) - (q.zone === "fields" ? 0 : 1) || (p.k < q.k ? -1 : 1));
+    };
+    const pairs = sideCells(true).flatMap((n) => sideCells(false).map((s) => [n, s]));
+    const [n, s] = pairs.find(([n, s]) => n.id !== s.id && !joined.has(pairKey(n.id, s.id))) ?? [];
+    if (!n) return;
+    const id = `bf-p-cross-road-${i + 1}`;
+    setGlyph(regions.get(n.id), n.k, id);
+    setGlyph(regions.get(s.id), s.k, id);
+    passage(id, "Across the road", n.id, s.id, { nature: "path", description: "The party crosses the Vale Road here rather than following it.",
+      side_a: { direction: n.dir, label: "across the road" }, side_b: { direction: s.dir, label: "across the road" } });
+    up.set(find(n.id), find(s.id));
+    joined.add(pairKey(n.id, s.id));
+  });
+  // every pair of touching parts, with the facing cells
+  const touching = new Map();
+  for (const [k, a] of ownerOf) for (const [x, y] of neighbours("vale", ...XY(k))) {
+    const b = ownerOf.get(K(x, y));
+    if (!b || b === a) continue;
+    const key = pairKey(a, b);
+    if (!touching.has(key)) touching.set(key, []);
+    if (a < b) touching.get(key).push([k, K(x, y)]);
+  }
+  // a free cell is worth less the fewer other unjoined neighbours it faces
+  const cost = (id, k, other) => {
+    const seen = new Set();
+    for (const [x, y] of neighbours("vale", ...XY(k))) { const o = ownerOf.get(K(x, y)); if (o && o !== id && o !== other && !joined.has(pairKey(id, o))) seen.add(o); }
+    return seen.size;
+  };
+  const tryJoin = (key) => {
+    const [a, b] = key.split("|");
+    const ra = regions.get(a), rb = regions.get(b);
+    const free = touching.get(key).filter(([ka, kb]) => !ra.glyphs.has(ka) && !rb.glyphs.has(kb) && !wet(ka) && !wet(kb));
+    if (!free.length) return false;
+    free.sort((p, q) => cost(a, p[0], b) + cost(b, p[1], a) - cost(a, q[0], b) - cost(b, q[1], a) || (p[0] < q[0] ? -1 : 1));
+    const [ka, kb] = free[0];
+    const [nature, name] = VALE_JOIN[[zoneOf(a), zoneOf(b)].sort().join("|")];
+    const tail = (id) => id.replace(/^bf-/, "").replace(/^(field|brake|greywood)-/, "");
+    const id = `bf-p-${tail(a)}-${tail(b)}`;
+    setGlyph(ra, ka, id);
+    setGlyph(rb, kb, id);
+    passage(id, name, a, b, { nature });
+    joined.add(key);
+    return true;
+  };
+  // first a tree that reaches every part, joining within one kind of ground first; then every
+  // other pair of neighbours that still has a free cell on each side
+  const keys = [...touching.keys()].sort((p, q) => {
+    const same = (k) => { const [a, b] = k.split("|"); return zoneOf(a) === zoneOf(b) ? 0 : 1; };
+    return same(p) - same(q) || (p < q ? -1 : 1);
+  });
+  for (const key of keys) {
+    const [a, b] = key.split("|");
+    if (find(a) !== find(b) && tryJoin(key)) up.set(find(a), find(b));
+  }
+  for (const key of keys) if (!joined.has(key)) tryJoin(key);
+  const roots = new Set([...nodes, "village"].map(find));
+  if (roots.size > 1) { const g = Object.groupBy([...nodes, "village"], find); throw new Error(`the vale falls apart: ${Object.values(g).sort((p, q) => p.length - q.length)[0].join(", ")}`); }
+}
 
 // =====================================================================================
 // Brackenford: one 5 ft grid for the village and every building in it
 // =====================================================================================
 system("village", false);
-loc("bf-village", "Brackenford", "bf-fields", {
+// on the map of the vale, the village is one hex (§7.4); its streets keep a grid of their own
+loc("bf-village", "Brackenford", "bf-vale", {
+  site: "village", origin: { x: VILLAGE_AT[0], y: VILLAGE_AT[1] }, entry: "bf-street",
   description: read("Thirty houses of grey stone and thatch along a single street, a green with a well, the squat tower of a chapel, and behind its walls the slate roofs of Bracken Hall."),
   notes: "About 150 people: farmers, shepherds, a smith, the miller up the river. The manor's guards keep the peace.",
   grid: { size: 5, unit: "ft" },
@@ -320,7 +632,7 @@ inside("bf-village", { id: "bf-market-day", type: "event", name: "Market day", t
 const street = loc("bf-street", "Main Street", "bf-village", {
   description: "A cobbled street, muddy at the edges, running east to west through the village. Houses lean over it on both sides.",
 }, "village");
-region("bf-street", "village", rect(0, 13, 43, 15), { base: "_" });
+region("bf-street", "village", rect(0, 13, 49, 15), { base: "_" });
 loc("bf-green", "The Green", "bf-village", {
   description: read("A square of cropped grass with a stone well in the middle and an old oak at the north end. Geese wander between the market posts."),
 }, "village");
@@ -359,26 +671,26 @@ inside("bf-house-pollard", { id: "bf-pollards", type: "npc", name: "Ned and Mary
 
 // ---------- the inn ----------
 loc("bf-inn", "The Ford & Lantern", "bf-village", {
-  access: "passages",
+  access: "passages", entry: "bf-inn-common",
+  // its two floors are stacked on the inn's own grid (§8.6)
+  levels: [{ key: "ground", name: "Ground floor" }, { key: "upper", name: "Upper floor" }],
   description: read("A long two-storey inn of stone and black timber, its sign a lantern hanging over painted water. Warm light and loud voices spill from the door."),
 }, "village/inn");
 region("bf-inn", "village", rect(2, 2, 13, 12));
-loc("bf-inn-ground", "Ground floor", "bf-inn", { access: "passages" }, "village/inn");
-loc("bf-inn-upper", "Upper floor", "bf-inn", { access: "passages" }, "village/inn");
 const INN = [2, 2];
-const innRoom = (id, name, parent, extra) => loc(id, name, parent, extra, "village/inn");
-innRoom("bf-inn-common", "Common room", "bf-inn-ground", { description: read("A low smoky hall with a great hearth, long tables scarred by knives, and a bar of dark oak along one wall. A dozen locals look up as you come in, then back to their ale.") });
-innRoom("bf-inn-kitchen", "Kitchen", "bf-inn-ground", { description: "Hot and steamy: a bread oven, a spit, copper pots, and Ma Petch shouting at a boy." });
-innRoom("bf-inn-pantry", "Pantry", "bf-inn-ground", { description: "Shelves of cheeses, a ham, sacks of flour and barrels of small beer." });
-innRoom("bf-inn-hall", "Back hall", "bf-inn-ground", { description: "A narrow hall with a wooden stair to the upper floor and a side door onto the green." });
-innRoom("bf-inn-snug", "The snug", "bf-inn-ground", { description: "A small panelled room with one table and a curtain for a door, for those who want to talk quietly." });
-innRoom("bf-inn-stable", "Stable", "bf-inn-ground", { description: "Four stalls, a hayloft, and the inn's old grey mare. Double doors open onto the street." });
-innRoom("bf-inn-landing", "Landing", "bf-inn-upper", { description: "The top of the stair, with a window over the green." });
-innRoom("bf-inn-corridor", "Upper corridor", "bf-inn-upper", { description: "A creaking corridor with a runner of faded carpet." });
-innRoom("bf-inn-bryn", "Bryn's room", "bf-inn-upper", { description: "The innkeeper's own room: a big bed, a strongbox, a portrait of a stern woman." });
-innRoom("bf-inn-room-1", "Guest room 1", "bf-inn-upper", { description: "Two narrow beds, a washstand, a window on the street." });
-innRoom("bf-inn-room-2", "Guest room 2", "bf-inn-upper", { description: "A good bed with a feather mattress, for those who pay for it." });
-innRoom("bf-inn-room-3", "Guest room 3", "bf-inn-upper", { description: "A small room over the stable, smelling of hay. Cheap." });
+const innRoom = (id, name, level, extra) => loc(id, name, "bf-inn", { level, ...extra }, "village/inn");
+innRoom("bf-inn-common", "Common room", "ground", { description: read("A low smoky hall with a great hearth, long tables scarred by knives, and a bar of dark oak along one wall. A dozen locals look up as you come in, then back to their ale.") });
+innRoom("bf-inn-kitchen", "Kitchen", "ground", { description: "Hot and steamy: a bread oven, a spit, copper pots, and Ma Petch shouting at a boy." });
+innRoom("bf-inn-pantry", "Pantry", "ground", { description: "Shelves of cheeses, a ham, sacks of flour and barrels of small beer." });
+innRoom("bf-inn-hall", "Back hall", "ground", { description: "A narrow hall with a wooden stair to the upper floor and a side door onto the green." });
+innRoom("bf-inn-snug", "The snug", "ground", { description: "A small panelled room with one table and a curtain for a door, for those who want to talk quietly." });
+innRoom("bf-inn-stable", "Stable", "ground", { description: "Four stalls, a hayloft, and the inn's old grey mare. Double doors open onto the street." });
+innRoom("bf-inn-landing", "Landing", "upper", { description: "The top of the stair, with a window over the green." });
+innRoom("bf-inn-corridor", "Upper corridor", "upper", { description: "A creaking corridor with a runner of faded carpet." });
+innRoom("bf-inn-bryn", "Bryn's room", "upper", { description: "The innkeeper's own room: a big bed, a strongbox, a portrait of a stern woman." });
+innRoom("bf-inn-room-1", "Guest room 1", "upper", { description: "Two narrow beds, a washstand, a window on the street." });
+innRoom("bf-inn-room-2", "Guest room 2", "upper", { description: "A good bed with a feather mattress, for those who pay for it." });
+innRoom("bf-inn-room-3", "Guest room 3", "upper", { description: "A small room over the stable, smelling of hay. Cheap." });
 rooms("village", INN, [
   ["bf-inn-kitchen", 0, 0, 4, 3], ["bf-inn-pantry", 5, 0, 7, 3], ["bf-inn-hall", 8, 0, 11, 3],
   ["bf-inn-common", 0, 4, 7, 10], ["bf-inn-snug", 8, 4, 11, 6], ["bf-inn-stable", 8, 7, 11, 10],
@@ -427,7 +739,7 @@ mark("bf-inn-stable", "bf-mare", [10, 9]);
 
 // ---------- the shop ----------
 loc("bf-shop", "Hobb's Sundries", "bf-village", {
-  access: "passages",
+  access: "passages", entry: "bf-shop-floor",
   description: read("A narrow shop with a bow window crammed with lanterns, rope and boots. A bell rings over the door."),
 }, "village/shop");
 region("bf-shop", "village", rect(30, 6, 36, 12));
@@ -459,7 +771,7 @@ mark("bf-shop-hobb", "bf-jackdaw", [6, 0]);
 
 // ---------- the church ----------
 loc("bf-church", "Chapel of the Dawn", "bf-village", {
-  access: "passages",
+  access: "passages", entry: "bf-church-nave",
   description: read("A squat chapel of pale stone with a square bell tower. Over the door, a carved sun rises from a carved sea."),
 }, "village/church");
 region("bf-church", "village", rect(3, 16, 12, 26));
@@ -499,7 +811,7 @@ mark("bf-churchyard", "bf-yew", [18, 18]);
 
 // ---------- the manor ----------
 loc("bf-manor", "Bracken Hall", "bf-village", {
-  access: "passages",
+  access: "passages", entry: "bf-manor-entrance",
   // its three floors are stacked on the manor's own grid (§8.6, from 0.8)
   levels: [{ key: "cellar", name: "Cellars" }, { key: "ground", name: "Ground floor" }, { key: "upper", name: "Upper floor" }],
   description: read("A grey manor house behind a wall and a pair of iron gates: two storeys of mullioned windows, tall chimneys, and a forecourt of raked gravel."),
@@ -582,15 +894,82 @@ mark("bf-manor-vault", "bf-vault-chests", [6, 3], [7, 3], [8, 3]);
 inside("bf-manor-wine", { id: "bf-casks", type: "fixture", name: "Three great casks", description: "One of them sounds hollow when knocked." });
 mark("bf-manor-wine", "bf-casks", [0, 12], [1, 12], [2, 12]);
 
-// the street, the green and the road meet at the west end of the village
-xlink("bf-p-village-road", "West end of Main Street", "bf-road", [7, 9], "bf-street", [0, 14], { nature: "road",
-  side_a: { direction: "in", label: "Brackenford, at the ford" }, side_b: { direction: "w" } });
+// ---------- yards, gardens and lanes: the rest of the village, filled to its walls ----------
+const space = (id, name, cells, extra) => { loc(id, name, "bf-village", extra, "village"); region(id, "village", cells); };
+space("bf-inn-yard", "The inn yard", [...rect(0, 0, 13, 1), ...rect(0, 2, 1, 12)], {
+  description: "A cobbled yard wrapped round the back and side of the Ford & Lantern: a woodpile, a pump, a dung heap steaming in the cold, and barrels waiting to be rolled in." });
+space("bf-duck-pond", "The duck pond", rect(14, 0, 20, 2), {
+  description: read("A muddy pond fringed with reeds, a willow leaning over it, and a dozen ducks who clearly own the place.") });
+terrain("bf-duck-pond", [[16, 0], [17, 0], [18, 0], [15, 1], [16, 1], [17, 1], [18, 1]], "shallow-water");
+space("bf-washing-green", "The washing green", rect(21, 0, 27, 2), {
+  description: "A strip of grass criss-crossed with washing lines, where the village's sheets flap like sails on a good day." });
+space("bf-kitchen-gardens", "The kitchen gardens", rect(28, 0, 38, 3), {
+  description: "Rows of cabbages, beans and leeks behind wattle fences, each family's plot marked with a painted stake. A scarecrow wears an old hat of the steward's." });
+space("bf-tallow-alley", "Tallow Alley", [...rect(28, 4, 38, 5), ...rect(28, 6, 29, 12), ...rect(37, 6, 38, 12)], {
+  description: read("A narrow alley round the back of Hobb's shop, smelling of tallow and cats, choked with empty crates and a rain barrel.") });
+space("bf-paddock", "The paddock", rect(42, 0, 49, 12), {
+  description: "A railed paddock east of Mill Lane where the village's ponies graze, and the horses waiting for the smith." });
+space("bf-sawpit", "The sawpit", rect(0, 16, 2, 26), {
+  description: "A long pit under a lean-to roof beside the chapel, where two men saw planks, one on top and one below in the sawdust." });
+space("bf-glebe", "The glebe", rect(0, 27, 12, 35), {
+  description: "The chapel's field: rough grass, three goats on tethers, and a hayrick behind a hurdle fence." });
+space("bf-bee-garden", "The bee garden", rect(13, 27, 19, 35), {
+  description: read("Behind the churchyard wall, a garden of lavender and thyme humming with bees. A row of straw hives stands on a stone bench.") });
+space("bf-midden-lane", "Midden Lane", rect(20, 16, 23, 35), {
+  description: read("A muddy back lane between the churchyard and the wall of the Hall, where the village throws what it does not want. Rats scatter at your step.") });
+space("bf-hall-garden", "The Hall's back garden", rect(24, 30, 37, 35), {
+  description: read("Gravel walks, box hedges and a sundial behind Bracken Hall, gone wild at the edges. Ivy covers the back wall of the house like a pelt.") });
+space("bf-hall-orchard", "The Hall orchard", rect(42, 16, 49, 25), {
+  description: "Old pear and apple trees in long grass beside the Hall, with a dovecote at the far end." });
+space("bf-kennel-yard", "The kennel yard", [...rect(42, 26, 49, 29), ...rect(38, 30, 49, 35)], {
+  description: "Kennels for the Hall's hounds round a muddy yard. The hounds bay at anyone they do not know." });
+
+link("bf-p-inn-yard-gate", "Yard gate", "bf-inn-yard", "bf-street", { nature: "gate", closure: "open" });
+link("bf-p-inn-back-door", "Back door", "bf-inn-kitchen", "bf-inn-yard", { nature: "door" }, { near: [2, 0] });
+link("bf-p-inn-yard-pond", "Yard wall", "bf-inn-yard", "bf-duck-pond", { nature: "path", side_a: { label: "a gap in the wall" } });
+link("bf-p-pond-washing", "Pond bank", "bf-duck-pond", "bf-washing-green", { nature: "opening" });
+link("bf-p-pond-green", "North end of the green", "bf-duck-pond", "bf-green", { nature: "opening" }, { width: 3 });
+link("bf-p-washing-green", "Hedge gap", "bf-washing-green", "bf-green", { nature: "path", side_a: { label: "a gap in the hedge" } });
+link("bf-p-washing-gardens", "Wicket gate", "bf-washing-green", "bf-kitchen-gardens", { nature: "gate" });
+link("bf-p-gardens-lane", "Garden gate", "bf-kitchen-gardens", "bf-lane", { nature: "gate" }, { near: [38, 2] });
+link("bf-p-gardens-alley", "Fence gate", "bf-kitchen-gardens", "bf-tallow-alley", { nature: "gate" });
+link("bf-p-alley-west", "West end of Tallow Alley", "bf-tallow-alley", "bf-street", { nature: "opening" }, { width: 2, near: [28, 12] });
+link("bf-p-alley-east", "East end of Tallow Alley", "bf-tallow-alley", "bf-street", { nature: "opening" }, { width: 2, near: [38, 12] });
+link("bf-p-shop-back", "Back door", "bf-shop-store", "bf-tallow-alley", { nature: "door", closure: "locked", lock: chk("Dexterity (Thieves' Tools)", 12) }, { near: [2, 0] });
+link("bf-p-paddock-lane", "Paddock gate", "bf-lane", "bf-paddock", { nature: "gate" }, { near: [41, 6] });
+link("bf-p-paddock-street", "Field gate", "bf-paddock", "bf-street", { nature: "gate" });
+link("bf-p-sawpit-street", "Sawpit", "bf-sawpit", "bf-street", { nature: "opening" }, { width: 3 });
+link("bf-p-sawpit-glebe", "Glebe", "bf-sawpit", "bf-glebe", { nature: "opening" }, { width: 3 });
+link("bf-p-glebe-stile", "Stile", "bf-glebe", "bf-bee-garden", { nature: "path", side_a: { label: "a stile" }, side_b: { label: "a stile" } });
+link("bf-p-bees-churchyard", "Churchyard gate", "bf-churchyard", "bf-bee-garden", { nature: "gate" });
+link("bf-p-bees-midden", "Garden door", "bf-bee-garden", "bf-midden-lane", { nature: "gate" });
+link("bf-p-midden-street", "Midden Lane", "bf-midden-lane", "bf-street", { nature: "opening" }, { width: 4 });
+link("bf-p-midden-hall-garden", "Garden gate", "bf-midden-lane", "bf-hall-garden", { nature: "gate", closure: "locked", lock: chk("Dexterity (Thieves' Tools)", 13), key: ["bf-steward-keys"],
+  description: "A green-painted door in the Hall's garden wall." });
+link("bf-p-hall-garden-kennels", "Kennel gate", "bf-hall-garden", "bf-kennel-yard", { nature: "gate" });
+link("bf-p-kennels-orchard", "Orchard gate", "bf-kennel-yard", "bf-hall-orchard", { nature: "gate" });
+link("bf-p-orchard-street", "Orchard wicket", "bf-hall-orchard", "bf-street", { nature: "gate" });
+// the way into the Hall that nobody watches
+link("bf-p-hall-ivy-door", "Ivy door", "bf-hall-garden", "bf-manor-back", { nature: "door",
+  description: "An old servants' door, long out of use, its outer face lost under a curtain of ivy. From inside it is a plain door with a rusty bolt.",
+  side_a: { visibility: "hidden", discovery: chk("Wisdom (Perception)", 14, "or Intelligence (Investigation) DC 12 when searching the ivy"), label: "under the ivy on the back wall of the Hall" },
+  side_b: { label: "at the end of the back passage, behind a stack of firewood" } });
+
+// the ways out of the village, from the hexes beside its own (§7.4): the road comes in at the west end
+// of the street and leaves at the east end; Mill Lane runs out into the pasture east of the village
+xlink("bf-p-village-road", "West end of Main Street", "bf-road-4", [7, 9], "bf-street", [0, 14], { nature: "road",
+  side_a: { direction: "e", label: "Brackenford, at the ford" }, side_b: { direction: "w" } });
+xlink("bf-p-village-road-east", "East end of Main Street", "bf-road-5", [9, 10], "bf-street", [49, 14], { nature: "road",
+  side_a: { direction: "nw", label: "Brackenford" }, side_b: { direction: "e" } });
+xlink("bf-p-mill-lane-exit", "Top of Mill Lane", partAt(9, 9), [9, 9], "bf-lane", [40, 0], { nature: "path",
+  description: "Mill Lane runs out of the village between hedges and becomes a sheep track over the pasture, toward the river and the mill.",
+  side_a: { direction: "w", label: "Mill Lane, into Brackenford" }, side_b: { direction: "n", label: "the sheep track toward the mill" } });
 
 // =====================================================================================
 // the caves: level 1 is natural (hexes of 10 ft), level 2 was cut by miners (5 ft squares)
 // =====================================================================================
-loc("bf-caves", "The Bracken Caves", "bf-fields", {
-  access: "passages",
+loc("bf-caves", "The Bracken Caves", "bf-vale", {
+  access: "passages", site: "cave", origin: { x: CAVES_AT[0], y: CAVES_AT[1] }, entry: "bf-cave-mouth",
   description: "A cave in the north-east hills, hidden by bracken, that goes further down than anyone in the village knows.",
 }, "caves");
 system("cave1", true);
@@ -629,7 +1008,7 @@ link("bf-p-c1-bats-spiders", "Dry crawl", "bf-cave-bats", "bf-cave-spiders", { n
 link("bf-p-c1-bats-pool", "Slope down", "bf-cave-bats", "bf-cave-pool", { nature: "opening" });
 link("bf-p-c1-pool-grotto", "Ledge", "bf-cave-pool", "bf-cave-grotto", { nature: "opening" });
 link("bf-p-c1-grotto-dig", "Low arch", "bf-cave-grotto", "bf-cave-dig", { nature: "opening" });
-xlink("bf-p-cave-mouth", "Cave mouth", "bf-brake", [20, 4], "bf-cave-mouth", [4, 1], { nature: "path",
+xlink("bf-p-cave-mouth", "Cave mouth", partAt(20, 4), [20, 4], "bf-cave-mouth", [4, 1], { nature: "path",
   side_a: { direction: "down", visibility: "hidden", discovery: chk("Wisdom (Survival)", 13, "or following the cart tracks from the road"), label: "a cleft hidden by bracken" },
   side_b: { direction: "up", label: "out into the daylight" } });
 terrain("bf-cave-pool", [[4, 6], [5, 6], [4, 7], [5, 7], [6, 7], [3, 7], [4, 8]], "shallow-water");
@@ -727,6 +1106,7 @@ mark("bf-w-study", "bf-orr-journal", [23, 16]);
 // =====================================================================================
 // write
 // =====================================================================================
+linkVale();
 emitShapes();
 // a place's file holds its contained objects; rooms go in their building's folder
 for (const { obj, dir } of locations.values()) put(dir, obj);
