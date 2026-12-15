@@ -1,18 +1,26 @@
 {
   "name": "openworld-spec",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "description": "The OpenWorld Format: specification, JSON Schemas and example worlds",
   "license": "CC-BY-4.0 AND MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/openworld-format/spec.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/openworld-format/spec.git"
+  },
   "homepage": "https://openworld.observer/spec",
-  "files": ["SPEC.md", "CHANGELOG.md", "schema", "examples/*.owf"],
+  "files": [
+    "SPEC.md",
+    "CHANGELOG.md",
+    "schema",
+    "examples/*.owf"
+  ],
   "scripts": {
     "check": "node scripts/schemas.mjs && openworld-validator examples/brackenford --out examples/brackenford.owf && openworld-validator examples/morgansfort --out examples/morgansfort.owf",
     "example": "node scripts/examples/brackenford.mjs examples/brackenford && openworld-validator examples/brackenford --out examples/brackenford.owf"
   },
   "devDependencies": {
-    "openworld-validator": "^0.2.0",
+    "openworld-validator": "^0.4.0",
     "yaml": "^2.9.1"
   }
 }

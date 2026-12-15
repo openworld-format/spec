@@ -1,6 +1,6 @@
 # OpenWorld Format — specification
 
-Version 0.9 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
+Version 0.10 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
 
 ## Contents
 
@@ -192,7 +192,7 @@ Both are set on the world or on a location and inherited (§7.3).
 ```json
 {
   "format": "openworld",
-  "version": "0.9",
+  "version": "0.10",
   "world": {
     "title": "The Misty Vale",
     "system": "dnd5e",
@@ -312,6 +312,8 @@ A location is any place that can be visited.
 | `level` | string | The `key` of the parent's level this location is on (§8.6). Since 0.8. |
 | `entry` | id | The location within this one where a party arriving without a passage is put (§7.2). Since 0.9. |
 | `site` | site (§7.4) | What kind of place it is, for an icon on maps. Since 0.9. |
+| `bounded` | boolean, default `true` | Whether leaving it takes a passage (§7.5). Inherited (§7.3). Since 0.10. |
+| `ground` | ground (§7.6) | What its ground is: forest, hills, marsh… for drawing it on maps. Since 0.10. |
 | `grid` | grid (§4.8) | Cell size. Inherited (§7.3). |
 | `orientation` | orientation (§4.8) | Which way is up in the drawings. Inherited (§7.3). |
 
@@ -332,7 +334,7 @@ A location with no child locations is a room; `access` makes no difference to it
 
 ### 7.3 Inherited attributes
 
-`grid` and `orientation` are inherited. The value for a location is its own, else its nearest ancestor's, else the world's (`world.grid`, `world.orientation`), else none for `grid` and `{ up: n }` for `orientation`. The whole object is inherited, not its keys one by one.
+`grid`, `orientation` and (from 0.10) `bounded` are inherited. The value for a location is its own, else its nearest ancestor's, else the world's (`world.grid`, `world.orientation`), else none for `grid`, `{ up: n }` for `orientation` and `true` for `bounded`. The whole object is inherited, not its keys one by one.
 
 ### 7.4 Sites
 
@@ -343,6 +345,40 @@ A location with no child locations is a room; `access` makes no difference to it
 When a location with a `site` is drawn on its parent's plan, consumers SHOULD draw the icon over its cells, and the passages that join it to its neighbours on its edges, not over it. `site` changes nothing else: what the place holds and how it is entered are as without it.
 
 **A site on one cell.** A location with a `site` MAY have an `origin` and no `shape`: it then stands on the one cell at `origin` of its parent's grid, of that grid's kind, like a shape of one cell. This is how a village sits on one hex of the map of its region while its streets keep a grid of their own: such a location is exempt from the same-grid rule (§15.2, rule 10), since it has no shape on its own grid. It counts as that one cell for overlap, and its neighbours' passages to it or into it are drawn on the shared edge (§8.7, §8.9).
+
+### 7.5 Bounded and unbounded
+
+`bounded` (from 0.10) says how the party leaves a location placed on its parent's grid (§8.6).
+
+- **Bounded** (`true`, the default): a room, a building, a walled garden. Its outline is a wall, and the party leaves it only by a passage (§9).
+- **Unbounded** (`false`): open ground, such as the fields of a hexcrawl, a village street or a paddock. The party may cross from it into any **neighbour**: an unbounded location placed on the same grid and level that shares at least one edge with it (§13.2). No passage is needed, and the edge between them is a **boundary**, not a wall (§8.3).
+
+Both sides must be unbounded: from the street into the paddock is free, but from the street into the inn still takes its door, because the inn is bounded. Terrain still applies on open ground: an `impassable` cell (§8.8) cannot be entered, wherever its location's boundaries are.
+
+`bounded` is inherited (§7.3): written once on the map of a region, it covers every place on it. A place on that map that is closed, such as a walled village, says `bounded: true`, and its own places inherit that in turn. A site on one cell (§7.4) counts as that cell. A location with no `origin` has no neighbours, whatever its `bounded`.
+
+A passage MAY still join two unbounded neighbours, to say something about where they meet: a bridge, a gate in a hedge, a ford with a check. It adds to the free crossing and does not replace it.
+
+### 7.6 Ground
+
+`ground` (from 0.10) says what a location's ground is, so that maps can colour it: the forest, the hills and the marsh of a hexcrawl. It is one of:
+
+| Ground | Meaning | Suggested colour |
+| --- | --- | --- |
+| `grassland` | Pasture, meadow, a green, open grass | light green |
+| `farmland` | Fields, crops, orchards, gardens | yellow-green |
+| `heath` | Bracken, heather, moor | brown-green |
+| `scrub` | Brush, thickets, low trees | olive |
+| `forest` | Woodland | dark green |
+| `hills` | Rolling high ground | tan |
+| `mountains` | Steep, rocky high ground | grey-brown |
+| `marsh` | Bog, fen, swamp | grey-green |
+| `desert` | Sand, dry waste | sand |
+| `snow` | Snowfields, ice | white |
+| `water` | A lake, a pond, the sea | blue |
+| `paved` | A street, a yard, a square | grey |
+
+`ground` is not inherited, and changes nothing but the drawing. How hard the ground is to cross is said by `terrain` (§8.8) or `conditions` (§7.1).
 
 ## 8. Floor plans: shape, scale, orientation
 
@@ -400,6 +436,8 @@ In YAML, a shape is a literal block scalar (`|`). A block whose first line start
 A shape holds only the location's own cells. A **wall** runs along every edge between a cell that is part of the location and a cell that is not (a space, a `#`, or beyond the drawing). Two rooms side by side touch directly: the wall between them has no thickness on the grid. Curves and diagonal walls are drawn as steps.
 
 The **outer edges** of a cell are its edges whose neighbour is not part of the location.
+
+**Boundaries** (from 0.10). An outer edge shared with a neighbour (§7.5), both of them unbounded, is a boundary, not a wall: the party may cross it anywhere. Consumers SHOULD draw every boundary alike, as a thin line much lighter than a wall, so that the map reads as one stretch of open ground divided into named parts.
 
 ### 8.4 Square and hex grids
 
@@ -497,6 +535,7 @@ The **direction of a side** can then be derived, and the side's `direction` MAY 
 | `difficult` | Rubble, undergrowth, mud, a steep slope: moving through it is slowed | hatched |
 | `shallow-water` | Water the characters can wade through | light blue |
 | `deep-water` | Water they have to swim, or cross by boat | deep blue |
+| `impassable` | Ground no one crosses: a cliff, a rock face, a thicket no blade gets through. Since 0.10. | dark, cross-hatched |
 
 ```yaml
 id: flooded-crypt
@@ -524,6 +563,8 @@ legend:
 - An **opening** is drawn as nothing at all: no wall and no mark on that edge. The two places read as one open space.
 - A **door** (§9.4) is drawn as a door, **closed** or **opened**. It starts as its `closure` says (§9.1); the DM MAY open or close it during play (Appendix A).
 - Any other passage in a wall (a tunnel mouth, a window, a portal) keeps a gap in the wall with a mark of its nature.
+
+On a boundary (§8.3), an opening draws nothing more than the boundary itself, and any other passage keeps its mark on the boundary line: crossing there is free anyway, and the passage only says what is there.
 
 A passage with a hidden side (§9.2) is drawn **shaded** on the DM's plan until it has been found from either end, or revealed; it is then drawn as its nature says. A plan shown to the players SHOULD NOT draw it at all until then.
 
@@ -783,6 +824,8 @@ The **exits** of location `L` are the passages with `L` as one end. For each, fr
 
 A passage with `flow` set one way is still an exit at both ends; consumers SHOULD show it at the end it cannot be taken from as not crossable from there (the hole in the ceiling).
 
+**Neighbours** (from 0.10). The **neighbours** of an unbounded location `L` with an `origin` are the unbounded locations placed under the same parent, on the same level, with a cell that shares an edge with one of `L`'s cells (§7.5). A site on one cell counts as that cell. Each neighbour is a way out of `L` with no passage: consumers that list exits SHOULD list the neighbours with them, in the direction of the edges they share, and MAY leave out a passage that only joins two neighbours as an `opening`.
+
 ### 13.3 Exits through descendants
 
 The **exits through descendants** of `L` are the passages with exactly one end within `L` (and not `L` itself) and the other end outside it: the inn's front door is an exit of the inn even though its end is the common room.
@@ -793,6 +836,8 @@ The **exits through descendants** of `L` are the passages with exactly one end w
 ### 13.4 Places reachable without passages
 
 From an `open` location, each of its child locations is reachable directly (§7.2), and consumers MAY offer to go back up to an `open` parent from any of its children. A `passages` location is never stood in: a consumer asked to show one MAY show it as an overview of its children and its entrances, and one asked to move the party into it SHOULD put the party in its entry room (§7.2), not in the location itself.
+
+From an unbounded location, each neighbour (§13.2) is reachable directly, with no passage; moving there puts the party in the neighbour itself, or in its entry room when it holds places of its own (§7.2).
 
 Moving to a location `Y` that is not within the same `passages` location as where the party is, and that a passage joins to it from there, SHOULD take that passage, and put the party at its end within `Y`; when several passages do, consumers SHOULD ask which.
 
@@ -901,7 +946,7 @@ These rules need the whole world. A document that breaks one is not conforming.
 12. In a hex shape, shifted and plain rows alternate and are marked accordingly. A placed hex shape puts its shifted rows on odd rows of its parent's grid. The shapes placed under one parent, and the parent's own shape, use one kind of grid.
 13. No object has the type `quest` or `node`, and no clue has `node` or `leads_to` (from 0.7).
 14. Levels (from 0.8, §8.6): `levels` keys are unique; a location has `levels` when two of its placed children are joined by a passage going `up` or `down`; when it has `levels`, each of its placed children has a `level` that is one of its keys, and no child of a location without `levels` has a `level`; a passage going `up` does not lead to a lower level, and one going `down` not to a higher one.
-15. A location that no passage reaches (at it or within it) when its parent has `access: passages` (from 0.8; a warning before, §15.3).
+15. A location that no passage reaches (at it or within it) when its parent has `access: passages` (from 0.8; a warning before, §15.3). From 0.10, a location is also reached when it is a neighbour of one that is (§13.2), and so on from neighbour to neighbour.
 16. `entry` names a location that is a descendant of this one and not a template (from 0.9).
 
 ### 15.3 Warnings
@@ -928,7 +973,7 @@ All MIT, on npm:
 
 ### 16.1 Versions
 
-`version` is `<major>.<minor>`. This document is version **0.9**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
+`version` is `<major>.<minor>`. This document is version **0.10**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 - A **minor** version only adds: new optional attributes, new values for open-ended strings, new object types, new warnings. A document valid in `x.y` is valid in `x.(y+1)`. Before 1.0 this is not guaranteed: a `0.y` version MAY change or remove anything, and says so in the changelog.
 - A **major** version MAY change or remove anything.
@@ -1014,7 +1059,7 @@ A placed shape uses the same formulas with `(x + origin.x, y + origin.y)`. On a 
 ```yaml
 # world.yaml
 format: openworld
-version: "0.9"
+version: "0.10"
 world:
   title: The Misty Vale
   system: dnd5e
@@ -1123,13 +1168,16 @@ A full example world, *Brackenford*, written for this format, is in [`examples/b
 | Term | Meaning |
 | --- | --- |
 | **Ancestor** | Any object up the `parent` chain |
+| **Boundary** | The edge between two unbounded neighbours: crossed anywhere, drawn as a thin line (§8.3) |
 | **Contained object** | A mob, loot, clue, npc, trap, fixture, event, encounter table, service or document |
 | **Document** | Something handed to the players, which they keep; the clues it holds are learned by reading it (§10.10) |
 | **Door** | A passage drawn on a cell with an outer edge, other than stairs and the like going up or down (§8.7) |
 | **Entry room** | Where a party going to a `passages` location without a passage is put: its `entry`, or the room chosen as §7.2 says |
 | **Exit** | A passage seen from one of its ends (§13.2) |
+| **Ground** | What a location's ground is (`forest`, `hills`…), for colouring maps (§7.6) |
 | **Instance** | An object made from a template with `from` (§11) |
 | **Level** | The rooms placed with `origin` under one parent, or those of them on one of the parent's `levels` (§8.6) |
+| **Neighbour** | An unbounded location sharing an edge with another on one grid and level (§13.2) |
 | **Outer edge** | A side of a cell whose neighbour is not part of the location (§8.3) |
 | **Play state** | What happens at the table; kept by applications (Appendix A) |
 | **Root** | The one location without a parent |
@@ -1137,3 +1185,4 @@ A full example world, *Brackenford*, written for this format, is in [`examples/b
 | **Side** | A passage as seen from one end (§9.2) |
 | **Site** | What kind of place a location is (`village`, `cave`…), for an icon on maps (§7.4) |
 | **Template** | An object made to be reused, with `template: true` (§11) |
+| **Unbounded** | A location with `bounded: false`, left freely into its neighbours (§7.5) |

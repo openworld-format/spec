@@ -176,7 +176,7 @@ function emitShapes() {
 // =====================================================================================
 files.push(["world.yaml", {
   format: "openworld",
-  version: "0.9",
+  version: "0.10",
   world: {
     title: "Brackenford",
     system: "dnd5e-2024",
@@ -229,6 +229,7 @@ loc("bf-vale", "The Bracken Vale", null, {
   ].join("\n"),
   notes: "Hexes are half a mile across. On foot, the party crosses 2 hexes an hour on the road or in the open vale, 1 hex an hour through the bracken brake or the Greywood. Travel on the road is quick and fairly safe by day: roll on *On the road* once per 4 hours of travel; off the road, on the table of the part the party is in.",
   grid: { size: 0.5, unit: "mi" },
+  bounded: false,
 }, "vale");
 const VW = 24, VH = 16;
 system("vale", true);
@@ -371,6 +372,7 @@ const ZONES = {
 // neighbours, keeping them compact; a part left with fewer than 3 joins a neighbour
 let seed = 7;
 const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const GROUND = { fields: "grassland", brake: "heath", forest: "forest" }; // how each kind of ground is drawn (§7.6)
 const valeOwner = new Map(); // cell -> part id
 const valeParts = []; // ids of the parts of the vale (not the road)
 const valeZone = new Map(); // part id -> zone
@@ -413,7 +415,7 @@ for (const [zone, Z] of Object.entries(ZONES)) {
     const [name, description] = sp ? sp.slice(1) : generic.shift() ?? [];
     if (!name) throw new Error(`not enough names for the ${zone}`);
     const id = Z.prefix + name.toLowerCase().replace(/'/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    loc(id, name, "bf-vale", { description, ...(Z.conditions ? { conditions: Z.conditions } : {}) }, "vale");
+    loc(id, name, "bf-vale", { description, ground: GROUND[zone], ...(Z.conditions ? { conditions: Z.conditions } : {}) }, "vale");
     region(id, "vale", cells);
     if (zone === "brake") terrain(id, cells, "difficult");
     terrain(id, cells.filter(([x, y]) => river(x, y)), "shallow-water");
@@ -456,16 +458,14 @@ const ROAD_SECTIONS = [
 const roads = [];
 ROAD_SECTIONS.forEach(([name, description], i) => {
   const id = `bf-road-${i + 1}`;
-  loc(id, name, "bf-vale", { description }, "vale");
+  const [rx, ry] = ROAD[2 * i];
+  loc(id, name, "bf-vale", { description, ground: GROUND[forest(rx, ry) ? "forest" : brake(rx, ry) ? "brake" : "fields"] }, "vale");
   region(id, "vale", ROAD.slice(2 * i, 2 * i + 2), { base: "_" });
   inside(id, { id: i === 3 ? "bf-road-table" : `${id}-table`, type: "encounter-table", name: "On the road", from: "bf-t-on-road" });
   roads.push(id);
 });
-// joined section by section; the west road ends at the village, the east road starts from it
-for (let i = 0; i + 1 < roads.length; i++) {
-  if (i === 3) continue;
-  xlink(`bf-p-road-${i + 1}-${i + 2}`, "The Vale Road", roads[i], ROAD[2 * i + 1], roads[i + 1], ROAD[2 * i + 2], { nature: "road" });
-}
+// the sections are neighbours on open ground (§7.5): the road runs on through them with no passage,
+// except at the village, which it goes through
 
 // points of interest
 const at = (x, y, o) => { const sector = partAt(x, y); const r = inside(sector, o); mark(sector, o.id, [x, y]); return r; };
@@ -510,109 +510,29 @@ at(1, 5, { id: "bf-charcoal", type: "npc", name: "The charcoal burners", role: "
   description: "A family of four around a smoking turf mound, black to the elbows.",
   goals: "Sell charcoal at the shop and be left alone. They have heard digging under the hills at night." });
 
-// the parts are joined to their neighbours once everything else is on the map (linkVale, below)
-const VALE_JOIN = {
-  "fields|fields": ["opening", "Open pasture"],
-  "brake|fields": ["path", "Edge of the bracken"],
-  "brake|brake": ["path", "Sheep track"],
-  "brake|forest": ["path", "Under the trees"],
-  "fields|forest": ["path", "Under the trees"],
-  "forest|forest": ["path", "Deer path"],
-  "forest|road": ["path", "Into the Greywood"],
-  "brake|road": ["path", "Off the road"],
-  "fields|road": ["path", "Off the road"],
+// Open ground (§7.5, from 0.10): the vale and the village's yards, lanes and greens are unbounded,
+// so the party walks from one to the next anywhere along the edge they share. A passage between two
+// such neighbours that only stood for that (an opening, a gap, a plain gate) says nothing more, and
+// is taken off the map once everything is placed (openGround, below).
+const isBounded = (id) => { for (let o = all.get(id); o; o = all.get(o.parent)) if (o.bounded !== undefined) return o.bounded; return true; };
+const touches = (a, b) => {
+  const ra = regions.get(a), rb = regions.get(b);
+  if (!ra || !rb || ra.sys !== rb.sys) return false;
+  for (const k of ra.cells.keys()) for (const [x, y] of neighbours(ra.sys, ...XY(k))) if (rb.cells.has(K(x, y))) return true;
+  return false;
 };
-function linkVale() {
-  const nodes = [...valeParts, ...roads];
-  const zoneOf = (id) => valeZone.get(id) ?? "road";
-  const ownerOf = new Map();
-  for (const id of nodes) for (const k of regions.get(id).cells.keys()) ownerOf.set(k, id);
-  // union-find over the passages already drawn between parts
-  const up = new Map(nodes.map((n) => [n, n]));
-  const find = (n) => (up.get(n) === n ? n : find(up.get(n)));
-  const joined = new Set();
-  const pairKey = (a, b) => [a, b].sort().join("|");
-  // the village counts as one more place: the road goes through it, and Mill Lane comes out of it
-  up.set("village", "village");
-  const inVillage = (id) => { for (let o = all.get(id); o; o = all.get(o.parent)) if (o.id === "bf-village") return true; return false; };
-  const nodeOf = (id) => (up.has(id) ? id : inVillage(id) ? "village" : null);
-  for (const p of passages) {
-    const [a, b] = [nodeOf(p.a), nodeOf(p.b)];
-    if (a && b && a !== b) { up.set(find(a), find(b)); joined.add(pairKey(a, b)); }
+function openGround() {
+  for (const p of [...passages]) {
+    if (isBounded(p.a) || isBounded(p.b) || !touches(p.a, p.b)) continue;
+    if (!["opening", "path", "gate", "road"].includes(p.nature) || p.lock || p.description || p.side_a?.visibility || p.side_b?.visibility) continue;
+    passages.splice(passages.indexOf(p), 1);
+    all.delete(p.id);
+    for (const id of [p.a, p.b]) {
+      const r = regions.get(id);
+      for (const [k, v] of [...r.glyphs]) if (v === p.id) r.glyphs.delete(k);
+      for (const [g, v] of Object.entries(r.legend)) if (v === p.id) delete r.legend[g];
+    }
   }
-  // a section of the road has room only for the road itself (one passage per cell): the parts on
-  // either side are joined across it instead, wherever each side has a free cell next to it
-  // the river keeps every one of its cells drawn: nothing is put on them
-  const wet = (k) => river(...XY(k));
-  const SIDE = ["ne", "e", "se", "sw", "w", "nw"];
-  roads.forEach((rid, i) => {
-    const cells = [...regions.get(rid).cells.keys()].map(XY);
-    const sideCells = (north) => {
-      const out = [];
-      for (const [x, y] of cells) for (const [nx, ny] of neighbours("vale", x, y)) {
-        const o = ownerOf.get(K(nx, ny));
-        if (!o || roads.includes(o) || regions.get(o).glyphs.has(K(nx, ny)) || wet(K(nx, ny)) || (north ? ny >= y : ny <= y)) continue;
-        // the side of the far cell that faces the road
-        const d = neighbours("vale", nx, ny).findIndex(([a, b]) => a === x && b === y);
-        out.push({ id: o, k: K(nx, ny), dir: SIDE[d], zone: zoneOf(o) });
-      }
-      return out.sort((p, q) => (p.zone === "fields" ? 0 : 1) - (q.zone === "fields" ? 0 : 1) || (p.k < q.k ? -1 : 1));
-    };
-    const pairs = sideCells(true).flatMap((n) => sideCells(false).map((s) => [n, s]));
-    const [n, s] = pairs.find(([n, s]) => n.id !== s.id && !joined.has(pairKey(n.id, s.id))) ?? [];
-    if (!n) return;
-    const id = `bf-p-cross-road-${i + 1}`;
-    setGlyph(regions.get(n.id), n.k, id);
-    setGlyph(regions.get(s.id), s.k, id);
-    passage(id, "Across the road", n.id, s.id, { nature: "path", description: "The party crosses the Vale Road here rather than following it.",
-      side_a: { direction: n.dir, label: "across the road" }, side_b: { direction: s.dir, label: "across the road" } });
-    up.set(find(n.id), find(s.id));
-    joined.add(pairKey(n.id, s.id));
-  });
-  // every pair of touching parts, with the facing cells
-  const touching = new Map();
-  for (const [k, a] of ownerOf) for (const [x, y] of neighbours("vale", ...XY(k))) {
-    const b = ownerOf.get(K(x, y));
-    if (!b || b === a) continue;
-    const key = pairKey(a, b);
-    if (!touching.has(key)) touching.set(key, []);
-    if (a < b) touching.get(key).push([k, K(x, y)]);
-  }
-  // a free cell is worth less the fewer other unjoined neighbours it faces
-  const cost = (id, k, other) => {
-    const seen = new Set();
-    for (const [x, y] of neighbours("vale", ...XY(k))) { const o = ownerOf.get(K(x, y)); if (o && o !== id && o !== other && !joined.has(pairKey(id, o))) seen.add(o); }
-    return seen.size;
-  };
-  const tryJoin = (key) => {
-    const [a, b] = key.split("|");
-    const ra = regions.get(a), rb = regions.get(b);
-    const free = touching.get(key).filter(([ka, kb]) => !ra.glyphs.has(ka) && !rb.glyphs.has(kb) && !wet(ka) && !wet(kb));
-    if (!free.length) return false;
-    free.sort((p, q) => cost(a, p[0], b) + cost(b, p[1], a) - cost(a, q[0], b) - cost(b, q[1], a) || (p[0] < q[0] ? -1 : 1));
-    const [ka, kb] = free[0];
-    const [nature, name] = VALE_JOIN[[zoneOf(a), zoneOf(b)].sort().join("|")];
-    const tail = (id) => id.replace(/^bf-/, "").replace(/^(field|brake|greywood)-/, "");
-    const id = `bf-p-${tail(a)}-${tail(b)}`;
-    setGlyph(ra, ka, id);
-    setGlyph(rb, kb, id);
-    passage(id, name, a, b, { nature });
-    joined.add(key);
-    return true;
-  };
-  // first a tree that reaches every part, joining within one kind of ground first; then every
-  // other pair of neighbours that still has a free cell on each side
-  const keys = [...touching.keys()].sort((p, q) => {
-    const same = (k) => { const [a, b] = k.split("|"); return zoneOf(a) === zoneOf(b) ? 0 : 1; };
-    return same(p) - same(q) || (p < q ? -1 : 1);
-  });
-  for (const key of keys) {
-    const [a, b] = key.split("|");
-    if (find(a) !== find(b) && tryJoin(key)) up.set(find(a), find(b));
-  }
-  for (const key of keys) if (!joined.has(key)) tryJoin(key);
-  const roots = new Set([...nodes, "village"].map(find));
-  if (roots.size > 1) { const g = Object.groupBy([...nodes, "village"], find); throw new Error(`the vale falls apart: ${Object.values(g).sort((p, q) => p.length - q.length)[0].join(", ")}`); }
 }
 
 // =====================================================================================
@@ -621,7 +541,7 @@ function linkVale() {
 system("village", false);
 // on the map of the vale, the village is one hex (§7.4); its streets keep a grid of their own
 loc("bf-village", "Brackenford", "bf-vale", {
-  site: "village", origin: { x: VILLAGE_AT[0], y: VILLAGE_AT[1] }, entry: "bf-street",
+  site: "village", origin: { x: VILLAGE_AT[0], y: VILLAGE_AT[1] }, entry: "bf-street", bounded: true,
   description: read("Thirty houses of grey stone and thatch along a single street, a green with a well, the squat tower of a chapel, and behind its walls the slate roofs of Bracken Hall."),
   notes: "About 150 people: farmers, shepherds, a smith, the miller up the river. The manor's guards keep the peace.",
   grid: { size: 5, unit: "ft" },
@@ -629,15 +549,18 @@ loc("bf-village", "Brackenford", "bf-vale", {
 inside("bf-village", { id: "bf-market-day", type: "event", name: "Market day", trigger: "Every seventh day, from dawn to noon", repeat: "each",
   effect: "Stalls on the green: farmers, the tinker, a pie seller. Prices at Hobb's drop by a tenth, and every rumour in the vale is for sale." });
 
-const street = loc("bf-street", "Main Street", "bf-village", {
+// the street, the lanes and the open yards and greens are open ground (§7.5); houses, walled and
+// fenced gardens and the churchyard stay bounded, entered by their doors and gates
+const OPEN = { bounded: false };
+const street = loc("bf-street", "Main Street", "bf-village", { ...OPEN, ground: "paved",
   description: "A cobbled street, muddy at the edges, running east to west through the village. Houses lean over it on both sides.",
 }, "village");
 region("bf-street", "village", rect(0, 13, 49, 15), { base: "_" });
-loc("bf-green", "The Green", "bf-village", {
+loc("bf-green", "The Green", "bf-village", { ...OPEN, ground: "grassland",
   description: read("A square of cropped grass with a stone well in the middle and an old oak at the north end. Geese wander between the market posts."),
 }, "village");
 region("bf-green", "village", rect(14, 3, 27, 12));
-loc("bf-lane", "Mill Lane", "bf-village", {
+loc("bf-lane", "Mill Lane", "bf-village", { ...OPEN, ground: "paved",
   description: "A narrow lane going north between cottages toward the river path and the mill.",
 }, "village");
 region("bf-lane", "village", rect(39, 0, 41, 12), { base: "_" });
@@ -781,7 +704,7 @@ loc("bf-church-apse", "Sanctuary", "bf-church", { description: "A raised apse wi
 loc("bf-church-vestry", "Vestry", "bf-church", { description: "Robes on pegs, a chest of candles, a shelf of hymn books." }, "village/church");
 loc("bf-church-tower", "Bell tower", "bf-church", { description: "A ladder climbs into darkness and the slow creak of the bell rope." }, "village/church");
 rooms("village", CH, [["bf-church-nave", 0, 0, 9, 7], ["bf-church-vestry", 0, 8, 1, 10], ["bf-church-apse", 2, 8, 7, 10], ["bf-church-tower", 8, 8, 9, 10]]);
-loc("bf-churchyard", "Churchyard", "bf-village", { description: "Leaning headstones in long grass, a yew tree, and a lych-gate onto the street." }, "village");
+loc("bf-churchyard", "Churchyard", "bf-village", { ground: "grassland", description: "Leaning headstones in long grass, a yew tree, and a lych-gate onto the street." }, "village");
 region("bf-churchyard", "village", rect(13, 16, 19, 26));
 link("bf-p-church-doors", "Great doors", "bf-street", "bf-church-nave", { nature: "door", closure: "open" }, { width: 2 });
 link("bf-p-church-arch", "Archway", "bf-church-nave", "bf-church-apse", { nature: "opening" }, { width: 4 });
@@ -896,32 +819,32 @@ mark("bf-manor-wine", "bf-casks", [0, 12], [1, 12], [2, 12]);
 
 // ---------- yards, gardens and lanes: the rest of the village, filled to its walls ----------
 const space = (id, name, cells, extra) => { loc(id, name, "bf-village", extra, "village"); region(id, "village", cells); };
-space("bf-inn-yard", "The inn yard", [...rect(0, 0, 13, 1), ...rect(0, 2, 1, 12)], {
+space("bf-inn-yard", "The inn yard", [...rect(0, 0, 13, 1), ...rect(0, 2, 1, 12)], { ground: "paved",
   description: "A cobbled yard wrapped round the back and side of the Ford & Lantern: a woodpile, a pump, a dung heap steaming in the cold, and barrels waiting to be rolled in." });
-space("bf-duck-pond", "The duck pond", rect(14, 0, 20, 2), {
+space("bf-duck-pond", "The duck pond", rect(14, 0, 20, 2), { ...OPEN, ground: "grassland",
   description: read("A muddy pond fringed with reeds, a willow leaning over it, and a dozen ducks who clearly own the place.") });
 terrain("bf-duck-pond", [[16, 0], [17, 0], [18, 0], [15, 1], [16, 1], [17, 1], [18, 1]], "shallow-water");
-space("bf-washing-green", "The washing green", rect(21, 0, 27, 2), {
+space("bf-washing-green", "The washing green", rect(21, 0, 27, 2), { ...OPEN, ground: "grassland",
   description: "A strip of grass criss-crossed with washing lines, where the village's sheets flap like sails on a good day." });
-space("bf-kitchen-gardens", "The kitchen gardens", rect(28, 0, 38, 3), {
+space("bf-kitchen-gardens", "The kitchen gardens", rect(28, 0, 38, 3), { ground: "farmland",
   description: "Rows of cabbages, beans and leeks behind wattle fences, each family's plot marked with a painted stake. A scarecrow wears an old hat of the steward's." });
-space("bf-tallow-alley", "Tallow Alley", [...rect(28, 4, 38, 5), ...rect(28, 6, 29, 12), ...rect(37, 6, 38, 12)], {
+space("bf-tallow-alley", "Tallow Alley", [...rect(28, 4, 38, 5), ...rect(28, 6, 29, 12), ...rect(37, 6, 38, 12)], { ...OPEN, ground: "paved",
   description: read("A narrow alley round the back of Hobb's shop, smelling of tallow and cats, choked with empty crates and a rain barrel.") });
-space("bf-paddock", "The paddock", rect(42, 0, 49, 12), {
+space("bf-paddock", "The paddock", rect(42, 0, 49, 12), { ...OPEN, ground: "grassland",
   description: "A railed paddock east of Mill Lane where the village's ponies graze, and the horses waiting for the smith." });
-space("bf-sawpit", "The sawpit", rect(0, 16, 2, 26), {
+space("bf-sawpit", "The sawpit", rect(0, 16, 2, 26), { ...OPEN,
   description: "A long pit under a lean-to roof beside the chapel, where two men saw planks, one on top and one below in the sawdust." });
-space("bf-glebe", "The glebe", rect(0, 27, 12, 35), {
+space("bf-glebe", "The glebe", rect(0, 27, 12, 35), { ground: "grassland",
   description: "The chapel's field: rough grass, three goats on tethers, and a hayrick behind a hurdle fence." });
-space("bf-bee-garden", "The bee garden", rect(13, 27, 19, 35), {
+space("bf-bee-garden", "The bee garden", rect(13, 27, 19, 35), { ground: "farmland",
   description: read("Behind the churchyard wall, a garden of lavender and thyme humming with bees. A row of straw hives stands on a stone bench.") });
-space("bf-midden-lane", "Midden Lane", rect(20, 16, 23, 35), {
+space("bf-midden-lane", "Midden Lane", rect(20, 16, 23, 35), { ...OPEN, ground: "paved",
   description: read("A muddy back lane between the churchyard and the wall of the Hall, where the village throws what it does not want. Rats scatter at your step.") });
-space("bf-hall-garden", "The Hall's back garden", rect(24, 30, 37, 35), {
+space("bf-hall-garden", "The Hall's back garden", rect(24, 30, 37, 35), { ground: "grassland",
   description: read("Gravel walks, box hedges and a sundial behind Bracken Hall, gone wild at the edges. Ivy covers the back wall of the house like a pelt.") });
-space("bf-hall-orchard", "The Hall orchard", rect(42, 16, 49, 25), {
+space("bf-hall-orchard", "The Hall orchard", rect(42, 16, 49, 25), { ...OPEN, ground: "farmland",
   description: "Old pear and apple trees in long grass beside the Hall, with a dovecote at the far end." });
-space("bf-kennel-yard", "The kennel yard", [...rect(42, 26, 49, 29), ...rect(38, 30, 49, 35)], {
+space("bf-kennel-yard", "The kennel yard", [...rect(42, 26, 49, 29), ...rect(38, 30, 49, 35)], { ...OPEN,
   description: "Kennels for the Hall's hounds round a muddy yard. The hounds bay at anyone they do not know." });
 
 link("bf-p-inn-yard-gate", "Yard gate", "bf-inn-yard", "bf-street", { nature: "gate", closure: "open" });
@@ -969,7 +892,7 @@ xlink("bf-p-mill-lane-exit", "Top of Mill Lane", partAt(9, 9), [9, 9], "bf-lane"
 // the caves: level 1 is natural (hexes of 10 ft), level 2 was cut by miners (5 ft squares)
 // =====================================================================================
 loc("bf-caves", "The Bracken Caves", "bf-vale", {
-  access: "passages", site: "cave", origin: { x: CAVES_AT[0], y: CAVES_AT[1] }, entry: "bf-cave-mouth",
+  access: "passages", site: "cave", origin: { x: CAVES_AT[0], y: CAVES_AT[1] }, entry: "bf-cave-mouth", bounded: true,
   description: "A cave in the north-east hills, hidden by bracken, that goes further down than anyone in the village knows.",
 }, "caves");
 system("cave1", true);
@@ -1106,7 +1029,7 @@ mark("bf-w-study", "bf-orr-journal", [23, 16]);
 // =====================================================================================
 // write
 // =====================================================================================
-linkVale();
+openGround();
 emitShapes();
 // a place's file holds its contained objects; rooms go in their building's folder
 for (const { obj, dir } of locations.values()) put(dir, obj);

@@ -2,6 +2,20 @@
 
 Changes to the format, version by version: the specification ([`SPEC.md`](SPEC.md)), its schemas and its validation rules. A minor version only adds; a file valid in one minor version is valid in the next (SPEC.md §16.1). Changes to the site and the viewer are not listed here.
 
+## 0.10 — 2026-12-15
+
+### Added
+
+- **`bounded`** on a location (§7.5), default `true`, inherited (§7.3). An unbounded location (`bounded: false`) is open ground: the fields of a hexcrawl, a village street, a paddock. The party may cross from it into any **neighbour**, an unbounded location placed on the same grid and level that shares an edge with it, with no passage. A bounded location is left only by a passage, as before.
+- **Boundaries** (§8.3): the edge between two unbounded neighbours is not a wall. Consumers should draw every boundary alike, as a thin line. An opening on a boundary draws nothing more (§8.9).
+- **Neighbours** (§13.2, §13.4): consumers list them with the exits and move the party into them directly.
+- **`ground`** on a location (§7.6): `grassland`, `farmland`, `heath`, `scrub`, `forest`, `hills`, `mountains`, `marsh`, `desert`, `snow`, `water` or `paved`, for colouring maps. It changes nothing but the drawing.
+- **`impassable`** terrain (§8.8): a cliff, a rock face, a thicket no one gets through.
+
+### Changed
+
+- §15.2, rule 15: a location is also reached when it is a neighbour of one that is.
+
 ## 0.9 — 2026-12-11
 
 ### Added
