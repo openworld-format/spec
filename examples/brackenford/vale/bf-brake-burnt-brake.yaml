@@ -5,8 +5,6 @@ name: Burnt Brake
 parent: bf-vale
 description: "A patch burnt last summer: black stalks and new green shoots."
 ground: heath
-conditions:
-  - difficult terrain
 contents:
   - id: bf-brake-burnt-brake-encounters
     type: encounter-table
@@ -14,10 +12,8 @@ contents:
     from: bf-t-off-road
 shape: |
   >::
-  ::
-  >:
 terrain:
   ":": difficult
 origin:
-  x: 20
-  y: 9
+  x: 0
+  y: 19

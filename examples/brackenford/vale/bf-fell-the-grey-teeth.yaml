@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: bf-fell-the-grey-teeth
+type: location
+name: The Grey Teeth
+parent: bf-vale
+description: Sheer pinnacles of grey rock. No path goes up them. The party cannot go in.
+ground: mountains
+shape: |2
+   ^
+  >^
+terrain:
+  ^: impassable
+origin:
+  x: 26
+  y: 4
