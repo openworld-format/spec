@@ -2,6 +2,17 @@
 
 Changes to the format, version by version: the specification ([`SPEC.md`](SPEC.md)), its schemas and its validation rules. A minor version only adds; a file valid in one minor version is valid in the next (SPEC.md §16.1). Changes to the site and the viewer are not listed here.
 
+## 0.13 — 2026-12-16
+
+### Added
+
+- **`length`** on a passage (§9.1): how long it is, in free text ("1½ miles", "an hour bent double").
+- **Ends that are apart** (§8.9): a passage whose two ends are drawn on one plan but not side by side is drawn as three dots between them, with its length beside the middle one.
+
+### Changed
+
+- A site's icon and name are drawn at the **centre of its footprint** (§7.4), where the cells meet, and on the covered cell nearest to it only when the centre is outside the footprint.
+
 ## 0.12 — 2026-12-16
 
 ### Added

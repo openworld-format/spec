@@ -177,7 +177,7 @@ function emitShapes() {
 // =====================================================================================
 files.push(["world.yaml", {
   format: "openworld",
-  version: "0.12",
+  version: "0.13",
   world: {
     title: "Brackenford",
     system: "dnd5e-2024",
@@ -1218,7 +1218,7 @@ link("bf-p-w-old", "Low crawl", "bf-w-east-drift", "bf-w-old", { nature: "tunnel
   description: "A crawl knocked through from the drift into the old tunnels: the miners broke into them by chance, and boarded the hole up again. The boards have been pulled away.",
   side_a: { label: "behind loose boards" } });
 link("bf-p-w-shrine", "Shrine door", "bf-w-old", "bf-w-shrine", { nature: "door", closure: "open" });
-xlink("bf-p-w-long-drift", "The long drift", "bf-w-east-drift", [29, 26], "bf-w-shaft-foot", [29, 34], { nature: "tunnel",
+xlink("bf-p-w-long-drift", "The long drift", "bf-w-east-drift", [29, 26], "bf-w-shaft-foot", [29, 34], { nature: "tunnel", length: "1½ miles",
   description: "The drift runs on south under the hills for the best part of a mile and a half, straight and low, propped with old black timber: an hour's walk, bent double, with water to the ankles in the dips.",
   side_a: { direction: "s", label: "the long drift, south" }, side_b: { direction: "n", label: "the long drift, north to the workings" } });
 terrain("bf-w-chutes", rect(31, 8, 37, 13), "difficult");

@@ -1,6 +1,6 @@
 # OpenWorld Format — specification
 
-Version 0.12 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
+Version 0.13 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
 
 ## Contents
 
@@ -192,7 +192,7 @@ Both are set on the world or on a location and inherited (§7.3).
 ```json
 {
   "format": "openworld",
-  "version": "0.12",
+  "version": "0.13",
   "world": {
     "title": "The Misty Vale",
     "system": "dnd5e",
@@ -363,7 +363,7 @@ footprint: |2
 
 - A footprint MUST hold only `.`, spaces and the `>` marks, and its covered cells MUST be in one piece, each joined to the next by an edge.
 - It counts as the site's cells, as a shape would: for overlap (§8.6), neighbours (§13.2) and the passages to it (§8.7). What is inside the site keeps its own grid, as for a site on one cell.
-- Consumers SHOULD draw the icon and the name on the covered cell nearest to the footprint's centre, so that they stay inside an L or a crescent.
+- Consumers SHOULD draw the icon and the name at the footprint's centre, the middle of its covered cells: where the three hexes of a small town meet (from 0.13). When that point is not on a covered cell, as in an L or a crescent, they SHOULD draw them on the covered cell nearest to it.
 
 ### 7.5 Bounded and unbounded
 
@@ -657,6 +657,8 @@ legend:
 
 On a boundary (§8.3), an opening draws nothing more than the boundary itself, and any other passage keeps its mark on the boundary line: crossing there is free anyway, and the passage only says what is there.
 
+**Ends that are apart** (from 0.13). When both ends of a passage are drawn on one plan and are not side by side (a tunnel that runs a mile under the hills from one gallery to another), consumers SHOULD draw an **ellipsis** between them: three dots spaced evenly on the straight line between its two ends, with its `length` (§9.1), if it has one, beside the middle dot. The dots say only that the two ends are joined, not where the passage goes: it may wind or turn back.
+
 A passage with a hidden side (§9.2) is drawn **shaded** on the DM's plan until it has been found from either end, or revealed; it is then drawn as its nature says. A plan shown to the players SHOULD NOT draw it at all until then.
 
 ## 9. Passages
@@ -674,6 +676,7 @@ A passage connects two locations, `a` and `b`, at any level of the hierarchy, an
 | `lock` | check | How to open it when locked |
 | `key` | list of ids | What opens the lock, usually the loot holding the key |
 | `side_a`, `side_b` | side | How it is seen and used from each end |
+| `length` | string | How long it is, in the world's words: `"1½ miles"`, `"an hour bent double"`. Free text. Since 0.13. |
 
 The passage's `description` says what it is ("a narrow, damp tunnel"). A side's `description` says how it goes from that end. Traps, guards or clues on a passage are contained objects whose `parent` is the passage.
 
@@ -1070,7 +1073,7 @@ All MIT, on npm:
 
 ### 16.1 Versions
 
-`version` is `<major>.<minor>`. This document is version **0.12**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
+`version` is `<major>.<minor>`. This document is version **0.13**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 - A **minor** version only adds: new optional attributes, new values for open-ended strings, new object types, new warnings. A document valid in `x.y` is valid in `x.(y+1)`. Before 1.0 this is not guaranteed: a `0.y` version MAY change or remove anything, and says so in the changelog.
 - A **major** version MAY change or remove anything.
@@ -1156,7 +1159,7 @@ A placed shape uses the same formulas with `(x + origin.x, y + origin.y)`. On a 
 ```yaml
 # world.yaml
 format: openworld
-version: "0.12"
+version: "0.13"
 world:
   title: The Misty Vale
   system: dnd5e
