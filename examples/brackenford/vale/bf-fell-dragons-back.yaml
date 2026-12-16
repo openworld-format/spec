@@ -3,13 +3,11 @@ id: bf-fell-dragons-back
 type: location
 name: Dragon's Back
 parent: bf-vale
-description: A knife-edge ridge of shattered rock that no one crosses. The party cannot go in.
-ground: mountains
+description: A knife-edge ridge of shattered rock that no one crosses.
+ground: peaks
 shape: |2
-     ^^
-  >^^^^^
-terrain:
-  ^: impassable
+     ..
+  >.....
 origin:
   x: 23
   y: 18

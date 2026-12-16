@@ -3,13 +3,11 @@ id: bf-greywood-nightshade-thicket
 type: location
 name: Nightshade Thicket
 parent: bf-vale
-description: Yew and holly as dark as a cellar, where no bird sings. The party cannot go in.
-ground: forest
+description: Yew and holly as dark as a cellar, where no bird sings.
+ground: deep-wood
 shape: |
-  >^
-  ^^
-terrain:
-  ^: impassable
+  >.
+  ..
 origin:
   x: 4
   y: 7

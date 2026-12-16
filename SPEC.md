@@ -1,6 +1,6 @@
 # OpenWorld Format — specification
 
-Version 0.10 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
+Version 0.11 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
 
 ## Contents
 
@@ -192,7 +192,7 @@ Both are set on the world or on a location and inherited (§7.3).
 ```json
 {
   "format": "openworld",
-  "version": "0.10",
+  "version": "0.11",
   "world": {
     "title": "The Misty Vale",
     "system": "dnd5e",
@@ -223,6 +223,7 @@ No other key is allowed.
 | `description` | Markdown | What the world is. |
 | `grid` | grid (§4.8) | Default cell size for every floor plan. |
 | `orientation` | orientation (§4.8) | Default orientation for every floor plan. |
+| `kinds` | map of name → kind of ground | The world's own kinds of ground, and changes to the built-in ones (§7.6). Since 0.11. |
 
 ## 6. Objects and containment
 
@@ -303,17 +304,17 @@ A location is any place that can be visited.
 | Attribute | Value | Meaning |
 | --- | --- | --- |
 | `access` | `open` (default), `passages` | How its children are reached (§7.2) |
-| `conditions` | list of strings | Darkness, fog, magical silence, difficult terrain… Free text. |
+| `conditions` | list of strings | Darkness, fog, magical silence, bitter cold… Free text. How hard the ground is to cross is its `ground` and `terrain`, not a condition. |
 | `shape` | string | Text floor plan (§8) |
 | `legend` | map of one character → id | What the non-built-in characters of `shape` stand for (§8.2) |
-| `terrain` | map of one character → terrain kind | Cells of `shape` that are difficult terrain or water (§8.8). Since 0.4. |
+| `terrain` | map of one character → kind of ground | Cells of `shape` of another kind than the location's ground: rubble, water, a cliff (§8.8). Since 0.4. |
 | `origin` | `{ x, y }`, integers ≥ 0 | Where `shape` sits on the parent's grid (§8.6) |
 | `levels` | list of `{ key, name }` | The levels its placed children are on, from the bottom up (§8.6). Since 0.8. |
 | `level` | string | The `key` of the parent's level this location is on (§8.6). Since 0.8. |
 | `entry` | id | The location within this one where a party arriving without a passage is put (§7.2). Since 0.9. |
 | `site` | site (§7.4) | What kind of place it is, for an icon on maps. Since 0.9. |
 | `bounded` | boolean, default `true` | Whether leaving it takes a passage (§7.5). Inherited (§7.3). Since 0.10. |
-| `ground` | ground (§7.6) | What its ground is: forest, hills, marsh… for drawing it on maps. Since 0.10. |
+| `ground` | kind of ground (§7.6) | What its ground is: forest, hills, marsh… How it is drawn and, from 0.11, how the party moves on it. Since 0.10. |
 | `grid` | grid (§4.8) | Cell size. Inherited (§7.3). |
 | `orientation` | orientation (§4.8) | Which way is up in the drawings. Inherited (§7.3). |
 
@@ -353,32 +354,80 @@ When a location with a `site` is drawn on its parent's plan, consumers SHOULD dr
 - **Bounded** (`true`, the default): a room, a building, a walled garden. Its outline is a wall, and the party leaves it only by a passage (§9).
 - **Unbounded** (`false`): open ground, such as the fields of a hexcrawl, a village street or a paddock. The party may cross from it into any **neighbour**: an unbounded location placed on the same grid and level that shares at least one edge with it (§13.2). No passage is needed, and the edge between them is a **boundary**, not a wall (§8.3).
 
-Both sides must be unbounded: from the street into the paddock is free, but from the street into the inn still takes its door, because the inn is bounded. Terrain still applies on open ground: an `impassable` cell (§8.8) cannot be entered, wherever its location's boundaries are.
+Both sides must be unbounded: from the street into the paddock is free, but from the street into the inn still takes its door, because the inn is bounded. Terrain still applies on open ground: a cell or a location of a kind that moves `impassable` (§7.6) cannot be entered, wherever its boundaries are.
 
 `bounded` is inherited (§7.3): written once on the map of a region, it covers every place on it. A place on that map that is closed, such as a walled village, says `bounded: true`, and its own places inherit that in turn. A site on one cell (§7.4) counts as that cell. A location with no `origin` has no neighbours, whatever its `bounded`.
 
 A passage MAY still join two unbounded neighbours, to say something about where they meet: a bridge, a gate in a hedge, a ford with a check. It adds to the free crossing and does not replace it.
 
-### 7.6 Ground
+### 7.6 Kinds of ground
 
-`ground` (from 0.10) says what a location's ground is, so that maps can colour it: the forest, the hills and the marsh of a hexcrawl. It is one of:
+`ground` (from 0.10) says what a location's ground is, and `terrain` (§8.8) what single cells of its plan are. Both name a **kind of ground**. Each kind **moves** in one of five ways, fixed by this specification, which is all a consumer needs to know to move a party over it:
 
-| Ground | Meaning | Suggested colour |
+| Moves | Meaning | Suggested drawing |
 | --- | --- | --- |
-| `grassland` | Pasture, meadow, a green, open grass | light green |
-| `farmland` | Fields, crops, orchards, gardens | yellow-green |
-| `heath` | Bracken, heather, moor | brown-green |
-| `scrub` | Brush, thickets, low trees | olive |
-| `forest` | Woodland | dark green |
-| `hills` | Rolling high ground | tan |
-| `mountains` | Steep, rocky high ground | grey-brown |
-| `marsh` | Bog, fen, swamp | grey-green |
-| `desert` | Sand, dry waste | sand |
-| `snow` | Snowfields, ice | white |
-| `water` | A lake, a pond, the sea | blue |
-| `paved` | A street, a yard, a square | grey |
+| `open` | Normal movement | the kind's colour |
+| `difficult` | Moving through it is slowed | hatched |
+| `wade` | Water the characters wade through | light blue |
+| `swim` | Water they have to swim, or cross by boat | deep blue |
+| `impassable` | No one enters it | dark, cross-hatched |
 
-`ground` is not inherited, and changes nothing but the drawing. How hard the ground is to cross is said by `terrain` (§8.8) or `conditions` (§7.1).
+How much slower, and with which checks, are the game system's rules.
+
+**Built-in kinds.** These are defined in every world:
+
+| Kind | Moves | Meaning | Suggested colour |
+| --- | --- | --- | --- |
+| `grassland` | `open` | Pasture, meadow, a green, open grass | light green |
+| `farmland` | `open` | Fields, crops, orchards, gardens | yellow-green |
+| `heath` | `difficult` | Bracken, heather, moor | brown-green |
+| `scrub` | `difficult` | Brush, thickets, low trees | olive |
+| `forest` | `difficult` | Woodland | dark green |
+| `hills` | `open` | Rolling high ground | tan |
+| `mountains` | `difficult` | Steep, rocky high ground | grey-brown |
+| `marsh` | `difficult` | Bog, fen, swamp | grey-green |
+| `desert` | `open` | Sand, dry waste | sand |
+| `snow` | `difficult` | Snowfields, ice | white |
+| `water` | `swim` | A lake, a pond, the sea | blue |
+| `paved` | `open` | A street, a yard, a square | grey |
+| `difficult` | `difficult` | Rubble, undergrowth, mud, a steep slope | none: drawn hatched over its location's ground |
+| `shallow-water` | `wade` | Water the characters can wade through | light blue |
+| `deep-water` | `swim` | Water they have to swim, or cross by boat | deep blue |
+| `impassable` | `impassable` | A cliff, a rock face, a thicket no blade gets through | none: dark, cross-hatched |
+
+**Kinds of the world** (from 0.11). `world.kinds` (§5.2) declares more kinds, or changes built-in ones, so that a world has the ground it needs: an ice shelf, a lava field, a coral reef.
+
+```yaml
+world:
+  title: The White Waste
+  kinds:
+    ice-shelf:
+      name: Ice shelf
+      moves: difficult
+      color: "#dfeef5"
+      notes: Slippery. A creature that dashes on it makes a DC 10 Dexterity (Acrobatics) check or falls prone.
+    iceberg: { name: Iceberg, moves: impassable, color: "#b8dcea" }
+    thin-ice: { name: Thin ice, moves: open, color: "#cfe6f0", notes: Breaks under more than 200 lb. }
+    forest: { moves: impassable }
+```
+
+Each key is the kind's name as `ground` and `terrain` use it: lowercase letters, digits and single hyphens. Its value:
+
+| Key | Value | Meaning |
+| --- | --- | --- |
+| `name` | string | How it is shown. Default: the key, for a new kind. |
+| `moves` | `open`, `difficult`, `wade`, `swim` or `impassable` | REQUIRED for a new kind. For a built-in kind, default: its own. |
+| `color` | string `#rrggbb` | How maps colour it. Default: the built-in kind's suggested colour, else none (drawn by `moves` alone). |
+| `description` | Markdown | What it is. |
+| `notes` | Markdown | For the DM only: its rules in the game system. |
+
+Declaring a built-in kind changes it in this world only, key by key: above, every forest of the White Waste is impenetrable. Kinds are declared once, for the whole world; a location does not declare its own. A world built of several documents, such as a campaign whose regions are separate files, has the kinds of each document in that document.
+
+**Ground.** `ground` on a location is the kind of its whole area. From 0.11 it also says how the party moves there: a location whose ground is `forest` is difficult ground throughout, and one whose ground moves `impassable` cannot be entered. In 0.10, `ground` changed only the drawing. `ground` is not inherited.
+
+**Terrain.** A cell given a kind by `terrain` (§8.8) moves as that kind, whatever its location's ground: a ford of `shallow-water` through a forest, a cliff of `impassable` on the hills.
+
+Consumers SHOULD show a kind's `name` and `description`, and its `notes` to the DM, with a location of that kind or a cell of it.
 
 ## 8. Floor plans: shape, scale, orientation
 
@@ -528,14 +577,7 @@ The **direction of a side** can then be derived, and the side's `direction` MAY 
 
 ### 8.8 Terrain
 
-`terrain` maps a single character, with the same restrictions as a `legend` key (§8.2), to a **terrain kind**. Roads have their own built-in character, `_` (§8.2): on a hex map they show where the road runs, and consumers SHOULD draw them so. A cell holding that character is floor, part of the location, and of that kind:
-
-| Kind | Meaning | Suggested drawing |
-| --- | --- | --- |
-| `difficult` | Rubble, undergrowth, mud, a steep slope: moving through it is slowed | hatched |
-| `shallow-water` | Water the characters can wade through | light blue |
-| `deep-water` | Water they have to swim, or cross by boat | deep blue |
-| `impassable` | Ground no one crosses: a cliff, a rock face, a thicket no blade gets through. Since 0.10. | dark, cross-hatched |
+`terrain` maps a single character, with the same restrictions as a `legend` key (§8.2), to a **kind of ground** (§7.6): a built-in one, or from 0.11 one of the world's own. Roads have their own built-in character, `_` (§8.2): on a hex map they show where the road runs, and consumers SHOULD draw them so. A cell holding that character is floor, part of the location, and of that kind. Before 0.11, `terrain` takes only `difficult`, `shallow-water`, `deep-water` and (from 0.10) `impassable`.
 
 ```yaml
 id: flooded-crypt
@@ -554,7 +596,7 @@ legend:
 ```
 
 - A cell holds one character: a passage, an object or a terrain. Something standing in water is placed with `where` or in its description.
-- The rules of each kind (movement cost, swimming checks) are the game system's. A kind that covers the whole location MAY instead be written in `conditions` (§7.1).
+- How each kind moves is said by §7.6; its rules (movement cost, swimming checks) are the game system's. A kind that covers the whole location is its `ground` (§7.6).
 
 ### 8.9 Drawing passages
 
@@ -837,7 +879,7 @@ The **exits through descendants** of `L` are the passages with exactly one end w
 
 From an `open` location, each of its child locations is reachable directly (§7.2), and consumers MAY offer to go back up to an `open` parent from any of its children. A `passages` location is never stood in: a consumer asked to show one MAY show it as an overview of its children and its entrances, and one asked to move the party into it SHOULD put the party in its entry room (§7.2), not in the location itself.
 
-From an unbounded location, each neighbour (§13.2) is reachable directly, with no passage; moving there puts the party in the neighbour itself, or in its entry room when it holds places of its own (§7.2).
+From an unbounded location, each neighbour (§13.2) whose ground does not move `impassable` (§7.6) is reachable directly, with no passage; moving there puts the party in the neighbour itself, or in its entry room when it holds places of its own (§7.2).
 
 Moving to a location `Y` that is not within the same `passages` location as where the party is, and that a passage joins to it from there, SHOULD take that passage, and put the party at its end within `Y`; when several passages do, consumers SHOULD ask which.
 
@@ -948,6 +990,7 @@ These rules need the whole world. A document that breaks one is not conforming.
 14. Levels (from 0.8, §8.6): `levels` keys are unique; a location has `levels` when two of its placed children are joined by a passage going `up` or `down`; when it has `levels`, each of its placed children has a `level` that is one of its keys, and no child of a location without `levels` has a `level`; a passage going `up` does not lead to a lower level, and one going `down` not to a higher one.
 15. A location that no passage reaches (at it or within it) when its parent has `access: passages` (from 0.8; a warning before, §15.3). From 0.10, a location is also reached when it is a neighbour of one that is (§13.2), and so on from neighbour to neighbour.
 16. `entry` names a location that is a descendant of this one and not a template (from 0.9).
+17. Every `ground` and `terrain` value is a built-in kind or a key of `world.kinds`, and every kind the world declares that is not built-in has `moves` (from 0.11, §7.6).
 
 ### 15.3 Warnings
 
@@ -973,7 +1016,7 @@ All MIT, on npm:
 
 ### 16.1 Versions
 
-`version` is `<major>.<minor>`. This document is version **0.10**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
+`version` is `<major>.<minor>`. This document is version **0.11**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 - A **minor** version only adds: new optional attributes, new values for open-ended strings, new object types, new warnings. A document valid in `x.y` is valid in `x.(y+1)`. Before 1.0 this is not guaranteed: a `0.y` version MAY change or remove anything, and says so in the changelog.
 - A **major** version MAY change or remove anything.
@@ -1059,7 +1102,7 @@ A placed shape uses the same formulas with `(x + origin.x, y + origin.y)`. On a 
 ```yaml
 # world.yaml
 format: openworld
-version: "0.10"
+version: "0.11"
 world:
   title: The Misty Vale
   system: dnd5e
@@ -1174,7 +1217,9 @@ A full example world, *Brackenford*, written for this format, is in [`examples/b
 | **Door** | A passage drawn on a cell with an outer edge, other than stairs and the like going up or down (§8.7) |
 | **Entry room** | Where a party going to a `passages` location without a passage is put: its `entry`, or the room chosen as §7.2 says |
 | **Exit** | A passage seen from one of its ends (§13.2) |
-| **Ground** | What a location's ground is (`forest`, `hills`…), for colouring maps (§7.6) |
+| **Ground** | The kind of ground of a location's whole area (`forest`, `hills`…): how it is drawn and how the party moves there (§7.6) |
+| **Kind of ground** | A name for ground, built in (`forest`, `deep-water`…) or declared by the world, with how it moves, its colour and notes for the DM (§7.6) |
+| **Moves** | How a kind of ground is crossed: `open`, `difficult`, `wade`, `swim` or `impassable` (§7.6) |
 | **Instance** | An object made from a template with `from` (§11) |
 | **Level** | The rooms placed with `origin` under one parent, or those of them on one of the parent's `levels` (§8.6) |
 | **Neighbour** | An unbounded location sharing an edge with another on one grid and level (§13.2) |

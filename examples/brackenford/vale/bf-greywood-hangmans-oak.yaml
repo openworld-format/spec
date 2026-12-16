@@ -15,9 +15,8 @@ contents:
 shape: |
   > =
    =
-  >=:
+  >=.
 terrain:
-  ":": difficult
   =: deep-water
 origin:
   x: 14

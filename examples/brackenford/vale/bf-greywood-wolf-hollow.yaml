@@ -18,15 +18,13 @@ contents:
     from: bf-t-wolves
     description: A den under the roots of a fallen oak, littered with bones.
 shape: |
-  > :
-   :
-  >:::
-  :A::
-  >::::
+  > .
+   .
+  >...
+  .A..
+  >....
 legend:
   A: bf-wolf-den
-terrain:
-  ":": difficult
 origin:
   x: 21
   y: 13

@@ -11,9 +11,7 @@ contents:
     name: "Off the road: the brake"
     from: bf-t-off-road
 shape: |
-  >::
-terrain:
-  ":": difficult
+  >..
 origin:
   x: 0
   y: 19

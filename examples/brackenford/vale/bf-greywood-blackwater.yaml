@@ -13,13 +13,12 @@ contents:
     name: "Off the road: the Greywood"
     from: bf-t-off-road
 shape: |2
-   =::
-  >=:::
-   :::
-  >=::
+   =..
+  >=...
+   ...
+  >=..
    =
 terrain:
-  ":": difficult
   =: deep-water
 origin:
   x: 16

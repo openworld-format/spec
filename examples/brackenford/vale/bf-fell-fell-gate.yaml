@@ -11,10 +11,8 @@ contents:
     name: "Off the road: the hills"
     from: bf-t-off-road
 shape: |2
-   :::
-  >::
-terrain:
-  ":": difficult
+   ...
+  >..
 origin:
   x: 7
   y: 18

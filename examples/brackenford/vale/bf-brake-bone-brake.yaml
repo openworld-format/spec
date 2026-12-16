@@ -29,13 +29,11 @@ contents:
       skill: Wisdom (Perception)
       dc: 12
 shape: |
-  >::
-   A:
-  > :
+  >..
+   A.
+  > .
 legend:
   A: bf-dead-traveller
-terrain:
-  ":": difficult
 origin:
   x: 9
   y: 11

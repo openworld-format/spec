@@ -2,6 +2,20 @@
 
 Changes to the format, version by version: the specification ([`SPEC.md`](SPEC.md)), its schemas and its validation rules. A minor version only adds; a file valid in one minor version is valid in the next (SPEC.md §16.1). Changes to the site and the viewer are not listed here.
 
+## 0.11 — 2026-12-16
+
+### Added
+
+- **Kinds of ground** (§7.6): `ground` and `terrain` now share one list of kinds. Each kind **moves** in one of five ways fixed by the spec: `open`, `difficult`, `wade`, `swim` or `impassable`. The 12 grounds of 0.10 and the 4 terrain kinds are its built-in kinds, each with how it moves.
+- **`world.kinds`** (§5.2, §7.6): a world declares kinds of its own, with a `name`, how it `moves`, a `color`, a `description` and `notes` for the DM: an ice shelf, a lava field, a coral reef. It may also change a built-in kind, for that world only.
+- §15.2, rule 17: every `ground` and `terrain` value is a built-in kind or one the world declares, and a new kind says how it `moves`.
+
+### Changed
+
+- **`ground` says how the party moves**, not only how the area is drawn: a location whose ground is `forest` is difficult ground throughout, and one whose ground moves `impassable` cannot be entered (§7.5, §13.4).
+- **`terrain`** takes any kind of ground (§8.8), not only `difficult`, `shallow-water`, `deep-water` and `impassable`.
+- A kind of ground covering a whole location is its `ground`, no longer written in `conditions` (§7.1, §8.8). `conditions` stays free text: darkness, fog, bitter cold.
+
 ## 0.10 — 2026-12-15
 
 ### Added

@@ -177,7 +177,7 @@ function emitShapes() {
 // =====================================================================================
 files.push(["world.yaml", {
   format: "openworld",
-  version: "0.10",
+  version: "0.11",
   world: {
     title: "Brackenford",
     system: "dnd5e-2024",
@@ -189,6 +189,15 @@ files.push(["world.yaml", {
       "Written for the OpenWorld Format and released under the Creative Commons Attribution 4.0 International License (CC BY 4.0). Creature and item names refer to the System Reference Document 5.2 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under CC BY 4.0.",
     ].join("\n"),
     orientation: { up: "n" },
+    // the vale's own kinds of ground (§7.6): the heart of the Greywood and the peaks of the fells
+    kinds: {
+      "deep-wood": { name: "Deep wood", moves: "impassable", color: "#1f3d26",
+        description: "Old forest grown too close for anyone to pass: trunks, thorn and fallen timber knotted together.",
+        notes: "No one goes in, on foot or mounted. Cutting a way through takes a day per hex and a crew with axes; whatever lives inside does not like it." },
+      peaks: { name: "Peaks", moves: "impassable", color: "#6e655e",
+        description: "Sheer rock and knife-edge ridges above the fells.",
+        notes: "No path goes up. A climber with ropes and pitons might try, at the DM's ruling, but no one in the vale ever has." },
+    },
   },
 }]);
 
@@ -443,13 +452,11 @@ for (const p of ordered) {
   const [name, description] = sp ? sp.slice(1) : generic[zone].shift() ?? [];
   if (!name) throw new Error(`not enough names for ${zone}`);
   const id = Z.prefix + name.toLowerCase().replace(/'/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const walkable = !p.impassable;
-  loc(id, name, "bf-vale", {
-    description: walkable ? description : `${description} The party cannot go in.`,
-    ground: p.ground, ...(Z.conditions ? { conditions: Z.conditions } : {}),
-  }, "vale");
+  // the ground says how the party moves there (§7.6): forest, heath, marsh and the fells are
+  // difficult, the deep wood and the peaks impassable; only the river differs, cell by cell
+  const ground = p.impassable ? (p.ground === "forest" ? "deep-wood" : "peaks") : p.ground;
+  loc(id, name, "bf-vale", { description, ground, ...(Z.conditions ? { conditions: Z.conditions } : {}) }, "vale");
   region(id, "vale", p.cells);
-  for (const kind of ["difficult", "impassable"]) terrain(id, p.cells.filter(([x, y]) => V.cells.get(K(x, y)).terrain === kind && !isRiver.has(K(x, y))), kind);
   terrain(id, p.cells.filter(([x, y]) => isRiver.has(K(x, y))), "deep-water");
   for (const [x, y] of p.cells) valeOwner.set(K(x, y), id);
   // the random encounters off the road, in every part the party can walk into

@@ -1,12 +1,28 @@
 {
   "format": "openworld",
-  "version": "0.10",
+  "version": "0.11",
   "world": {
     "title": "Brackenford",
     "system": "dnd5e-2024",
     "description": "A village at the ford of a small river, the vale of bracken and pasture around it, the Greywood beyond, and a cave in the hills that someone has been digging out.\n\nAn original example world for the OpenWorld Format: a village with an inn, a shop, a church and a manor, each with its plans; a hexcrawl with a road, a river, undergrowth and forest, and random encounters on and off the road; and a cave in two levels, the first natural, the second cut by human hands. It has no story yet: the places, people and creatures are ready for one.\n\nWritten for the OpenWorld Format and released under the Creative Commons Attribution 4.0 International License (CC BY 4.0). Creature and item names refer to the System Reference Document 5.2 by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd, licensed under CC BY 4.0.",
     "orientation": {
       "up": "n"
+    },
+    "kinds": {
+      "deep-wood": {
+        "name": "Deep wood",
+        "moves": "impassable",
+        "color": "#1f3d26",
+        "description": "Old forest grown too close for anyone to pass: trunks, thorn and fallen timber knotted together.",
+        "notes": "No one goes in, on foot or mounted. Cutting a way through takes a day per hex and a crew with axes; whatever lives inside does not like it."
+      },
+      "peaks": {
+        "name": "Peaks",
+        "moves": "impassable",
+        "color": "#6e655e",
+        "description": "Sheer rock and knife-edge ridges above the fells.",
+        "notes": "No path goes up. A climber with ropes and pitons might try, at the DM's ruling, but no one in the vale ever has."
+      }
     }
   },
   "objects": [
@@ -1518,10 +1534,7 @@
       "parent": "bf-vale",
       "description": "A sunny slope of dead bracken where adders bask.",
       "ground": "heath",
-      "shape": ":\n>:\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": ".\n>.\n",
       "origin": {
         "x": 16,
         "y": 6
@@ -1541,10 +1554,7 @@
       "parent": "bf-vale",
       "description": "Young birches crowding up through the bracken, white as bone.",
       "ground": "heath",
-      "shape": "> ::\n :::\n>::\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": "> ..\n ...\n>..\n",
       "origin": {
         "x": 3,
         "y": 3
@@ -1564,12 +1574,9 @@
       "parent": "bf-vale",
       "description": "Bracken grown over a hollow where crows gather and something smells of old death.",
       "ground": "heath",
-      "shape": ">::\n A:\n> :\n",
+      "shape": ">..\n A.\n> .\n",
       "legend": {
         "A": "bf-dead-traveller"
-      },
-      "terrain": {
-        ":": "difficult"
       },
       "origin": {
         "x": 9,
@@ -1620,10 +1627,7 @@
       "parent": "bf-vale",
       "description": "Unbroken bracken in every direction, rustling like surf.",
       "ground": "heath",
-      "shape": "  ::\n>:::\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": "  ..\n>...\n",
       "origin": {
         "x": 16,
         "y": 18
@@ -1643,10 +1647,7 @@
       "parent": "bf-vale",
       "description": "Bramble over everything, hooking at cloaks; blackberries in season.",
       "ground": "heath",
-      "shape": ">    :\n: :::\n>::::\n :\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": ">    .\n. ...\n>....\n .\n",
       "origin": {
         "x": 6,
         "y": 1
@@ -1666,10 +1667,7 @@
       "parent": "bf-vale",
       "description": "A patch burnt last summer: black stalks and new green shoots.",
       "ground": "heath",
-      "shape": ">::\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": ">..\n",
       "origin": {
         "x": 0,
         "y": 19
@@ -1689,10 +1687,7 @@
       "parent": "bf-vale",
       "description": "A dip where the bracken grows taller than a rider.",
       "ground": "heath",
-      "shape": ">::::\n  :::\n>  ::\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": ">....\n  ...\n>  ..\n",
       "origin": {
         "x": 16,
         "y": 9
@@ -1712,10 +1707,7 @@
       "parent": "bf-vale",
       "description": "Foxgloves taller than a child on a bank of loose stone.",
       "ground": "heath",
-      "shape": ":::\n> :\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": "...\n> .\n",
       "origin": {
         "x": 23,
         "y": 14
@@ -1735,10 +1727,7 @@
       "parent": "bf-vale",
       "description": "A knoll of gorse, yellow and coconut-scented, hard going in places.",
       "ground": "heath",
-      "shape": " :\n>::\n :::\n>  ::\n   :\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": " .\n>..\n ...\n>  ..\n   .\n",
       "origin": {
         "x": 24,
         "y": 6
@@ -1758,10 +1747,7 @@
       "parent": "bf-vale",
       "description": "The sunken trace of an old lane, overgrown and roofed with briar.",
       "ground": "heath",
-      "shape": " :\n>::\n ::\n> :\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": " .\n>..\n ..\n> .\n",
       "origin": {
         "x": 9,
         "y": 14
@@ -1781,10 +1767,7 @@
       "parent": "bf-vale",
       "description": "Open heath among the bracken; at dusk, the churr of nightjars.",
       "ground": "heath",
-      "shape": ">:\n :\n> :\n  ::\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": ">.\n .\n> .\n  ..\n",
       "origin": {
         "x": 20,
         "y": 9
@@ -1804,10 +1787,7 @@
       "parent": "bf-vale",
       "description": "Rowans with red berries among the ferns, a charm against witches.",
       "ground": "heath",
-      "shape": ">:\n :\n>:\n::\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": ">.\n .\n>.\n..\n",
       "origin": {
         "x": 11,
         "y": 11
@@ -1827,10 +1807,7 @@
       "parent": "bf-vale",
       "description": "Bracken, bramble and honeysuckle knotted chest-high.",
       "ground": "heath",
-      "shape": ">:\n :\n> ::\n   ::\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": ">.\n .\n> ..\n   ..\n",
       "origin": {
         "x": 1,
         "y": 7
@@ -1850,12 +1827,9 @@
       "parent": "bf-vale",
       "description": "Churned mud and flattened bracken around a wallow. The bark of the birches is scored at the height of a man's hip.",
       "ground": "heath",
-      "shape": ">:\n:A\n> :\n ::\n> ::\n  :\n",
+      "shape": ">.\n.A\n> .\n ..\n> ..\n  .\n",
       "legend": {
         "A": "bf-boar"
-      },
-      "terrain": {
-        ":": "difficult"
       },
       "origin": {
         "x": 7,
@@ -1882,12 +1856,9 @@
       "type": "location",
       "name": "Dragon's Back",
       "parent": "bf-vale",
-      "description": "A knife-edge ridge of shattered rock that no one crosses. The party cannot go in.",
-      "ground": "mountains",
-      "shape": "   ^^\n>^^^^^\n",
-      "terrain": {
-        "^": "impassable"
-      },
+      "description": "A knife-edge ridge of shattered rock that no one crosses.",
+      "ground": "peaks",
+      "shape": "   ..\n>.....\n",
       "origin": {
         "x": 23,
         "y": 18
@@ -1900,10 +1871,7 @@
       "parent": "bf-vale",
       "description": "A cliff-girt slope where an eagle has nested for as long as anyone remembers.",
       "ground": "mountains",
-      "shape": ">    :::\n  :::\n>::\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": ">    ...\n  ...\n>..\n",
       "origin": {
         "x": 21,
         "y": 17
@@ -1923,10 +1891,7 @@
       "parent": "bf-vale",
       "description": "A high pass of bare rock and cold wind, the only easy way over the tops.",
       "ground": "mountains",
-      "shape": " :::\n>::\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": " ...\n>..\n",
       "origin": {
         "x": 7,
         "y": 18
@@ -1946,10 +1911,7 @@
       "parent": "bf-vale",
       "description": "A steep shoulder of the fells, shaped like the end of a house.",
       "ground": "mountains",
-      "shape": ">::\n:\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": ">..\n.\n",
       "origin": {
         "x": 26,
         "y": 3
@@ -1969,10 +1931,7 @@
       "parent": "bf-vale",
       "description": "A crag of black rock above the scree, white with the droppings of ravens.",
       "ground": "mountains",
-      "shape": "::::\n>\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": "....\n>\n",
       "origin": {
         "x": 20,
         "y": 0
@@ -1992,10 +1951,7 @@
       "parent": "bf-vale",
       "description": "High, cold, bare ground where the snow lies into May.",
       "ground": "mountains",
-      "shape": "::\n>\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": "..\n>\n",
       "origin": {
         "x": 12,
         "y": 18
@@ -2013,12 +1969,9 @@
       "type": "location",
       "name": "The Black Wall",
       "parent": "bf-vale",
-      "description": "A cliff hundreds of feet high, wet and black, streaked with falling water. The party cannot go in.",
-      "ground": "mountains",
-      "shape": "  ^\n>^^^^^^\n",
-      "terrain": {
-        "^": "impassable"
-      },
+      "description": "A cliff hundreds of feet high, wet and black, streaked with falling water.",
+      "ground": "peaks",
+      "shape": "  .\n>......\n",
       "origin": {
         "x": 9,
         "y": 18
@@ -2029,12 +1982,9 @@
       "type": "location",
       "name": "The Cauldron",
       "parent": "bf-vale",
-      "description": "A ring of cliffs around a dark tarn, with no way down to the water. The party cannot go in.",
-      "ground": "mountains",
-      "shape": ">^^\n",
-      "terrain": {
-        "^": "impassable"
-      },
+      "description": "A ring of cliffs around a dark tarn, with no way down to the water.",
+      "ground": "peaks",
+      "shape": ">..\n",
       "origin": {
         "x": 19,
         "y": 19
@@ -2045,12 +1995,9 @@
       "type": "location",
       "name": "The Grey Teeth",
       "parent": "bf-vale",
-      "description": "Sheer pinnacles of grey rock. No path goes up them. The party cannot go in.",
-      "ground": "mountains",
-      "shape": " ^\n>^\n",
-      "terrain": {
-        "^": "impassable"
-      },
+      "description": "Sheer pinnacles of grey rock. No path goes up them.",
+      "ground": "peaks",
+      "shape": " .\n>.\n",
       "origin": {
         "x": 26,
         "y": 4
@@ -2063,9 +2010,8 @@
       "parent": "bf-vale",
       "description": "Loose scree that slides underfoot; every step up is half a step back.",
       "ground": "mountains",
-      "shape": "::=::\n> =:::\n =:::\n",
+      "shape": "..=..\n> =...\n =...\n",
       "terrain": {
-        ":": "difficult",
         "=": "deep-water"
       },
       "origin": {
@@ -2087,10 +2033,7 @@
       "parent": "bf-vale",
       "description": "Ledges of rock like giant steps, climbed with hands as well as feet.",
       "ground": "mountains",
-      "shape": " :::\n>::\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": " ...\n>..\n",
       "origin": {
         "x": 0,
         "y": 4
@@ -2690,9 +2633,8 @@
       "conditions": [
         "lightly obscured"
       ],
-      "shape": ">:=\n:==\n> =\n",
+      "shape": ">.=\n.==\n> =\n",
       "terrain": {
-        ":": "difficult",
         "=": "deep-water"
       },
       "origin": {
@@ -2717,10 +2659,7 @@
       "conditions": [
         "lightly obscured"
       ],
-      "shape": ">::\n ::\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": ">..\n ..\n",
       "origin": {
         "x": 6,
         "y": 7
@@ -2743,10 +2682,7 @@
       "conditions": [
         "lightly obscured"
       ],
-      "shape": " :\n>::\n :::\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": " .\n>..\n ...\n",
       "origin": {
         "x": 19,
         "y": 16
@@ -2764,12 +2700,9 @@
       "type": "location",
       "name": "Blackthorn Wall",
       "parent": "bf-vale",
-      "description": "Blackthorn and bramble grown into a wall of thorns twice a man's height. The party cannot go in.",
-      "ground": "forest",
-      "shape": ">  ^^\n   ^^\n>  ^^^\n  ^^^\n>^^ ^\n",
-      "terrain": {
-        "^": "impassable"
-      },
+      "description": "Blackthorn and bramble grown into a wall of thorns twice a man's height.",
+      "ground": "deep-wood",
+      "shape": ">  ..\n   ..\n>  ...\n  ...\n>.. .\n",
       "origin": {
         "x": 10,
         "y": 1
@@ -2785,9 +2718,8 @@
       "conditions": [
         "lightly obscured"
       ],
-      "shape": " =::\n>=:::\n :::\n>=::\n =\n",
+      "shape": " =..\n>=...\n ...\n>=..\n =\n",
       "terrain": {
-        ":": "difficult",
         "=": "deep-water"
       },
       "origin": {
@@ -2812,10 +2744,7 @@
       "conditions": [
         "lightly obscured"
       ],
-      "shape": ">::\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": ">..\n",
       "origin": {
         "x": 4,
         "y": 9
@@ -2838,12 +2767,9 @@
       "conditions": [
         "lightly obscured"
       ],
-      "shape": "  :\n>:A\n :\n",
+      "shape": "  .\n>.A\n .\n",
       "legend": {
         "A": "bf-charcoal"
-      },
-      "terrain": {
-        ":": "difficult"
       },
       "origin": {
         "x": 2,
@@ -2878,10 +2804,7 @@
       "conditions": [
         "lightly obscured"
       ],
-      "shape": ">::\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": ">..\n",
       "origin": {
         "x": 5,
         "y": 5
@@ -2904,10 +2827,7 @@
       "conditions": [
         "lightly obscured"
       ],
-      "shape": "> :\n :\n>::\n:::\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": "> .\n .\n>..\n...\n",
       "origin": {
         "x": 10,
         "y": 7
@@ -2930,9 +2850,8 @@
       "conditions": [
         "lightly obscured"
       ],
-      "shape": "> =\n =\n>=:\n",
+      "shape": "> =\n =\n>=.\n",
       "terrain": {
-        ":": "difficult",
         "=": "deep-water"
       },
       "origin": {
@@ -2983,12 +2902,9 @@
       "conditions": [
         "lightly obscured"
       ],
-      "shape": "> ::\n  ::\n>:::\n :A:\n>:::\n",
+      "shape": "> ..\n  ..\n>...\n .A.\n>...\n",
       "legend": {
         "A": "bf-webbed-hollow"
-      },
-      "terrain": {
-        ":": "difficult"
       },
       "origin": {
         "x": 11,
@@ -3063,10 +2979,7 @@
       "conditions": [
         "lightly obscured"
       ],
-      "shape": ">::\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": ">..\n",
       "origin": {
         "x": 2,
         "y": 19
@@ -3089,10 +3002,7 @@
       "conditions": [
         "lightly obscured"
       ],
-      "shape": " ::\n>:::\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": " ..\n>...\n",
       "origin": {
         "x": 15,
         "y": 10
@@ -3115,10 +3025,7 @@
       "conditions": [
         "lightly obscured"
       ],
-      "shape": "   :\n>   :\n   ::\n>  ::\n::::\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": "   .\n>   .\n   ..\n>  ..\n....\n",
       "origin": {
         "x": 8,
         "y": 0
@@ -3136,12 +3043,9 @@
       "type": "location",
       "name": "Nightshade Thicket",
       "parent": "bf-vale",
-      "description": "Yew and holly as dark as a cellar, where no bird sings. The party cannot go in.",
-      "ground": "forest",
-      "shape": ">^\n^^\n",
-      "terrain": {
-        "^": "impassable"
-      },
+      "description": "Yew and holly as dark as a cellar, where no bird sings.",
+      "ground": "deep-wood",
+      "shape": ">.\n..\n",
       "origin": {
         "x": 4,
         "y": 7
@@ -3157,9 +3061,8 @@
       "conditions": [
         "lightly obscured"
       ],
-      "shape": ">::=\n ::=:::\n>  =:::\n   ==\n",
+      "shape": ">..=\n ..=...\n>  =...\n   ==\n",
       "terrain": {
-        ":": "difficult",
         "=": "deep-water"
       },
       "origin": {
@@ -3184,10 +3087,7 @@
       "conditions": [
         "lightly obscured"
       ],
-      "shape": ":\n>:\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": ".\n>.\n",
       "origin": {
         "x": 25,
         "y": 0
@@ -3210,10 +3110,7 @@
       "conditions": [
         "lightly obscured"
       ],
-      "shape": " ::\n>:\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": " ..\n>.\n",
       "origin": {
         "x": 25,
         "y": 2
@@ -3231,12 +3128,9 @@
       "type": "location",
       "name": "The Deepwood",
       "parent": "bf-vale",
-      "description": "Oak and holly so old and so close that no one gets through; the daylight stops at the edge. The party cannot go in.",
-      "ground": "forest",
-      "shape": "^^\n>^^\n",
-      "terrain": {
-        "^": "impassable"
-      },
+      "description": "Oak and holly so old and so close that no one gets through; the daylight stops at the edge.",
+      "ground": "deep-wood",
+      "shape": "..\n>..\n",
       "origin": {
         "x": 26,
         "y": 0
@@ -3252,10 +3146,7 @@
       "conditions": [
         "lightly obscured"
       ],
-      "shape": ">:\n :\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": ">.\n .\n",
       "origin": {
         "x": 8,
         "y": 9
@@ -3278,10 +3169,7 @@
       "conditions": [
         "lightly obscured"
       ],
-      "shape": ":::\n>  ::\n   :\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": "...\n>  ..\n   .\n",
       "origin": {
         "x": 12,
         "y": 0
@@ -3299,12 +3187,9 @@
       "type": "location",
       "name": "The Tanglewood",
       "parent": "bf-vale",
-      "description": "Fallen trees on fallen trees, roofed with ivy, rotten and treacherous. The party cannot go in.",
-      "ground": "forest",
-      "shape": "^^\n>\n",
-      "terrain": {
-        "^": "impassable"
-      },
+      "description": "Fallen trees on fallen trees, roofed with ivy, rotten and treacherous.",
+      "ground": "deep-wood",
+      "shape": "..\n>\n",
       "origin": {
         "x": 8,
         "y": 6
@@ -3315,12 +3200,9 @@
       "type": "location",
       "name": "The Wildwood",
       "parent": "bf-vale",
-      "description": "Trees no axe has touched, roots knotted over boulders. The woodcutters' marks stop at its edge. The party cannot go in.",
-      "ground": "forest",
-      "shape": ">^^\n ^^\n> ^\n",
-      "terrain": {
-        "^": "impassable"
-      },
+      "description": "Trees no axe has touched, roots knotted over boulders. The woodcutters' marks stop at its edge.",
+      "ground": "deep-wood",
+      "shape": ">..\n ..\n> .\n",
       "origin": {
         "x": 19,
         "y": 13
@@ -3336,12 +3218,9 @@
       "conditions": [
         "lightly obscured"
       ],
-      "shape": "> :\n :\n>:::\n:A::\n>::::\n",
+      "shape": "> .\n .\n>...\n.A..\n>....\n",
       "legend": {
         "A": "bf-wolf-den"
-      },
-      "terrain": {
-        ":": "difficult"
       },
       "origin": {
         "x": 21,
@@ -3373,10 +3252,7 @@
       "conditions": [
         "lightly obscured"
       ],
-      "shape": ">  :\n :::\n>:  :\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": ">  .\n ...\n>.  .\n",
       "origin": {
         "x": 18,
         "y": 11
@@ -3399,10 +3275,7 @@
       "conditions": [
         "lightly obscured"
       ],
-      "shape": ">:::\n ::\n> :\n",
-      "terrain": {
-        ":": "difficult"
-      },
+      "shape": ">...\n ..\n> .\n",
       "origin": {
         "x": 8,
         "y": 7
@@ -3706,9 +3579,8 @@
       "parent": "bf-vale",
       "description": "Sedge and black water at the river's edge; the ground quakes underfoot.",
       "ground": "marsh",
-      "shape": ">::\n :=\n",
+      "shape": ">..\n .=\n",
       "terrain": {
-        ":": "difficult",
         "=": "deep-water"
       },
       "origin": {

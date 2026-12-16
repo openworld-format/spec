@@ -3,13 +3,11 @@ id: bf-greywood-the-deepwood
 type: location
 name: The Deepwood
 parent: bf-vale
-description: Oak and holly so old and so close that no one gets through; the daylight stops at the edge. The party cannot go in.
-ground: forest
+description: Oak and holly so old and so close that no one gets through; the daylight stops at the edge.
+ground: deep-wood
 shape: |
-  ^^
-  >^^
-terrain:
-  ^: impassable
+  ..
+  >..
 origin:
   x: 26
   y: 0

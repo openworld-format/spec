@@ -16,16 +16,14 @@ contents:
     from: bf-t-boar
     description: A huge grey boar with a torn ear, known to every farmer in the vale.
 shape: |
-  >:
-  :A
-  > :
-   ::
-  > ::
-    :
+  >.
+  .A
+  > .
+   ..
+  > ..
+    .
 legend:
   A: bf-boar
-terrain:
-  ":": difficult
 origin:
   x: 7
   y: 9

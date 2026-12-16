@@ -11,10 +11,9 @@ contents:
     name: "Off the road: the marsh"
     from: bf-t-off-road
 shape: |
-  >::
-   :=
+  >..
+   .=
 terrain:
-  ":": difficult
   =: deep-water
 origin:
   x: 14

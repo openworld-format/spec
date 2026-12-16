@@ -3,16 +3,14 @@ id: bf-greywood-blackthorn-wall
 type: location
 name: Blackthorn Wall
 parent: bf-vale
-description: Blackthorn and bramble grown into a wall of thorns twice a man's height. The party cannot go in.
-ground: forest
+description: Blackthorn and bramble grown into a wall of thorns twice a man's height.
+ground: deep-wood
 shape: |
-  >  ^^
-     ^^
-  >  ^^^
-    ^^^
-  >^^ ^
-terrain:
-  ^: impassable
+  >  ..
+     ..
+  >  ...
+    ...
+  >.. .
 origin:
   x: 10
   y: 1

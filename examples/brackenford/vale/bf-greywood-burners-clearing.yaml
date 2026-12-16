@@ -21,13 +21,11 @@ contents:
     description: A family of four around a smoking turf mound, black to the elbows.
     goals: Sell charcoal at the shop and be left alone. They have heard digging under the hills at night.
 shape: |2
-    :
-  >:A
-   :
+    .
+  >.A
+   .
 legend:
   A: bf-charcoal
-terrain:
-  ":": difficult
 origin:
   x: 2
   y: 6

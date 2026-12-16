@@ -13,9 +13,7 @@ contents:
     name: "Off the road: the Greywood"
     from: bf-t-off-road
 shape: |
-  >::
-terrain:
-  ":": difficult
+  >..
 origin:
   x: 4
   y: 9

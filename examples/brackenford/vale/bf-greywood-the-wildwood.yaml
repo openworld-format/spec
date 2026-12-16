@@ -3,14 +3,12 @@ id: bf-greywood-the-wildwood
 type: location
 name: The Wildwood
 parent: bf-vale
-description: Trees no axe has touched, roots knotted over boulders. The woodcutters' marks stop at its edge. The party cannot go in.
-ground: forest
+description: Trees no axe has touched, roots knotted over boulders. The woodcutters' marks stop at its edge.
+ground: deep-wood
 shape: |
-  >^^
-   ^^
-  > ^
-terrain:
-  ^: impassable
+  >..
+   ..
+  > .
 origin:
   x: 19
   y: 13
