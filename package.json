@@ -16,7 +16,7 @@
     "examples/*.owf"
   ],
   "scripts": {
-    "check": "node scripts/schemas.mjs && openworld-validator examples/brackenford --out examples/brackenford.owf && openworld-validator examples/morgansfort --out examples/morgansfort.owf",
+    "check": "node scripts/versions.mjs && node scripts/schemas.mjs && openworld-validator examples/brackenford --out examples/brackenford.owf && openworld-validator examples/morgansfort --out examples/morgansfort.owf",
     "example": "node scripts/examples/brackenford.mjs examples/brackenford && openworld-validator examples/brackenford --out examples/brackenford.owf"
   },
   "devDependencies": {
