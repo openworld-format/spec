@@ -1,6 +1,6 @@
 # OpenWorld Format — specification
 
-Version 0.11 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
+Version 0.12 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
 
 ## Contents
 
@@ -192,7 +192,7 @@ Both are set on the world or on a location and inherited (§7.3).
 ```json
 {
   "format": "openworld",
-  "version": "0.11",
+  "version": "0.12",
   "world": {
     "title": "The Misty Vale",
     "system": "dnd5e",
@@ -314,11 +314,13 @@ A location is any place that can be visited.
 | `entry` | id | The location within this one where a party arriving without a passage is put (§7.2). Since 0.9. |
 | `site` | site (§7.4) | What kind of place it is, for an icon on maps. Since 0.9. |
 | `bounded` | boolean, default `true` | Whether leaving it takes a passage (§7.5). Inherited (§7.3). Since 0.10. |
-| `ground` | kind of ground (§7.6) | What its ground is: forest, hills, marsh… How it is drawn and, from 0.11, how the party moves on it. Since 0.10. |
+| `ground` | kind of ground (§7.6) | What its ground is: forest, hills, marsh… How it is drawn and, from 0.11, how the party moves on it. A part of a group without one has its group's (§7.7). Since 0.10. |
+| `group` | boolean, default `false` | Its places are parts of it, laid on its parent's map, and it is never stood in (§7.7). Since 0.12. |
+| `footprint` | string | The cells a site covers on its parent's map, from `origin`, drawn as a shape (§7.4). Since 0.12. |
 | `grid` | grid (§4.8) | Cell size. Inherited (§7.3). |
 | `orientation` | orientation (§4.8) | Which way is up in the drawings. Inherited (§7.3). |
 
-`legend` MUST NOT appear without `shape`, `origin` without `shape` or (from 0.9) `site` (§7.4), and `level` without `origin`.
+`legend` MUST NOT appear without `shape`, `origin` without `shape` or (from 0.9) `site` (§7.4), `level` without `origin`, and `footprint` without `site` and `origin`, or with `shape`. A group (§7.7) has no `shape` and no `origin`.
 
 ### 7.2 Access
 
@@ -346,6 +348,22 @@ A location with no child locations is a room; `access` makes no difference to it
 When a location with a `site` is drawn on its parent's plan, consumers SHOULD draw the icon over its cells, and the passages that join it to its neighbours on its edges, not over it. `site` changes nothing else: what the place holds and how it is entered are as without it.
 
 **A site on one cell.** A location with a `site` MAY have an `origin` and no `shape`: it then stands on the one cell at `origin` of its parent's grid, of that grid's kind, like a shape of one cell. This is how a village sits on one hex of the map of its region while its streets keep a grid of their own: such a location is exempt from the same-grid rule (§15.2, rule 10), since it has no shape on its own grid. It counts as that one cell for overlap, and its neighbours' passages to it or into it are drawn on the shared edge (§8.7, §8.9).
+
+**A site on several cells** (from 0.12). A town covers more than one hex of its region; a capital may cover thirty. Its `footprint` says which: the cells it covers on its parent's map, written as a shape (§8.1, §8.4) whose cell `(0, 0)` is at `origin`, with `.` for a covered cell and a space for one that is not. On a hex map its rows are marked as a placed shape's are, so that its shifted rows fall on odd rows of the map (§8.6).
+
+```yaml
+id: brackenford
+type: location
+site: village
+origin: { x: 13, y: 8 }
+footprint: |2
+   .
+  >..
+```
+
+- A footprint MUST hold only `.`, spaces and the `>` marks, and its covered cells MUST be in one piece, each joined to the next by an edge.
+- It counts as the site's cells, as a shape would: for overlap (§8.6), neighbours (§13.2) and the passages to it (§8.7). What is inside the site keeps its own grid, as for a site on one cell.
+- Consumers SHOULD draw the icon and the name on the covered cell nearest to the footprint's centre, so that they stay inside an L or a crescent.
 
 ### 7.5 Bounded and unbounded
 
@@ -428,6 +446,35 @@ Declaring a built-in kind changes it in this world only, key by key: above, ever
 **Terrain.** A cell given a kind by `terrain` (§8.8) moves as that kind, whatever its location's ground: a ford of `shallow-water` through a forest, a cliff of `impassable` on the hills.
 
 Consumers SHOULD show a kind's `name` and `description`, and its `notes` to the DM, with a location of that kind or a cell of it.
+
+### 7.7 Groups and their parts
+
+People name a forest, not every patch of it; a town names a market square, not every row of stalls. A **group** (from 0.12), a location with `group: true`, is such a named whole, made of **parts** drawn on the map of its parent: the Greywood on the map of the vale, made of parts of a few hexes each.
+
+```yaml
+id: greywood
+type: location
+name: The Greywood
+parent: vale
+group: true
+ground: forest
+---
+id: greywood-3
+type: location
+parent: greywood
+shape: |
+  ...
+  >..
+origin: { x: 12, y: 9 }
+```
+
+- A group has no `shape` and no `origin` of its own: it covers the cells of its parts. Its child locations with an `origin` are placed on its parent's grid, as if they were its siblings (§8.6), and so on through a group within a group: they are on its **map**.
+- Its parts need no `name`. A part without one is shown by its group's name (§13.9). A part MAY have a name of its own, for a place of note in it (Wolf Hollow, in the Greywood), and a `ground` of its own (a marsh in the forest); without one, its ground is its group's.
+- A group is never stood in, like a `passages` location (§7.2): the party is always in one of its parts. Its `access` changes nothing. Moving the party to the group itself puts it in a part (§13.4).
+- Its parts are neighbours of whatever they share an edge with on the map, in the group or not (§13.2). `bounded` and the other inherited attributes come down through the group as through any location (§7.3).
+- Anything else in the group, such as an encounter table or a description of the whole, is in the group, not in each part.
+
+**Drawing** (informative). Consumers SHOULD draw a group's name once over each stretch of its parts that have no name of their own, and the edges between two parts of one group fainter than other boundaries, or not at all: the map reads as one Greywood, with its named places in it. A group is outlined by the edges of its parts with the rest of the map.
 
 ## 8. Floor plans: shape, scale, orientation
 
@@ -529,7 +576,7 @@ With `up: n`, the `up-right` side of a hex is `ne`, its `right` side `e`. With `
 
 ### 8.6 Placing shapes: origin and levels
 
-`origin: { x, y }` places cell `(0, 0)` of a location's shape on its **parent's grid**: cell `(x', y')` of the child is cell `(origin.x + x', origin.y + y')` of the parent's grid.
+`origin: { x, y }` places cell `(0, 0)` of a location's shape on its **parent's grid**: cell `(x', y')` of the child is cell `(origin.x + x', origin.y + y')` of the parent's grid. When the parent is a group (§7.7, from 0.12), it is the grid of the group's own map, its nearest ancestor that is not a group: in this section and in §13, "parent" and "siblings" then mean that map and the other locations placed on it.
 
 - The parent's grid is the parent's own shape grid, placed at `(0, 0)`, if it has one; otherwise an unbounded grid of the same scale.
 - A location with `origin` MUST have a parent, and the same inherited `grid` and `orientation` as that parent.
@@ -572,6 +619,8 @@ The **direction of a side** can then be derived, and the side's `direction` MAY 
 3. If `E` has more than one side and the other end `L2` of `P` is placed on the same grid as `L` (both have `origin`, the same `parent`, the same `level` if any, and `L2` has a shape with `P` in its legend), keep only the sides of `E` across which some cell of `C` faces a cell of `L2` that holds `P`'s character in `L2`'s legend. Neighbours are computed with `L`'s own row parity (Appendix B) and translated through both origins.
 4. If exactly one side is left, the side's direction is that side turned into a compass direction (§8.5).
 5. Otherwise nothing is derived: `ambiguous` if some cell of `C` has an outer edge (a corner, the end of a corridor), `floor` if none does (a trapdoor in the middle of the room).
+
+**A written direction picks the side** (from 0.12). When nothing is derived (`ambiguous` or `floor`) and the side has a compass `direction` that is one of the sides of its cells turned into a compass direction (§8.5), the passage is in that side of its cells, whether or not it is an outer edge: a cave mouth in the south-west side of a hex of mountain, where the hill and the slope below it are one place. A passage going `up` or `down` stays in the floor or ceiling (above).
 
 **Geometry of a passage.** When both ends' cells sit on one assembled level and face each other across an edge, the passage is in that wall and has no length. Otherwise consumers MAY draw it between its cells; the route of a longer passage stays in its description. A hallway whose shape matters is a location with its own shape, not a passage.
 
@@ -866,7 +915,7 @@ The **exits** of location `L` are the passages with `L` as one end. For each, fr
 
 A passage with `flow` set one way is still an exit at both ends; consumers SHOULD show it at the end it cannot be taken from as not crossable from there (the hole in the ceiling).
 
-**Neighbours** (from 0.10). The **neighbours** of an unbounded location `L` with an `origin` are the unbounded locations placed under the same parent, on the same level, with a cell that shares an edge with one of `L`'s cells (§7.5). A site on one cell counts as that cell. Each neighbour is a way out of `L` with no passage: consumers that list exits SHOULD list the neighbours with them, in the direction of the edges they share, and MAY leave out a passage that only joins two neighbours as an `opening`.
+**Neighbours** (from 0.10). The **neighbours** of an unbounded location `L` with an `origin` are the unbounded locations placed under the same parent, on the same level, with a cell that shares an edge with one of `L`'s cells (§7.5). A site on one cell counts as that cell, and from 0.12 a site with a `footprint` as the cells it covers. From 0.12, the parts of groups are placed on their group's map (§7.7): the neighbours of a part, or of a place beside one, are found among everything placed on that map, in a group or not. Each neighbour is a way out of `L` with no passage: consumers that list exits SHOULD list the neighbours with them, in the direction of the edges they share, and MAY leave out a passage that only joins two neighbours as an `opening`.
 
 ### 13.3 Exits through descendants
 
@@ -880,6 +929,8 @@ The **exits through descendants** of `L` are the passages with exactly one end w
 From an `open` location, each of its child locations is reachable directly (§7.2), and consumers MAY offer to go back up to an `open` parent from any of its children. A `passages` location is never stood in: a consumer asked to show one MAY show it as an overview of its children and its entrances, and one asked to move the party into it SHOULD put the party in its entry room (§7.2), not in the location itself.
 
 From an unbounded location, each neighbour (§13.2) whose ground does not move `impassable` (§7.6) is reachable directly, with no passage; moving there puts the party in the neighbour itself, or in its entry room when it holds places of its own (§7.2).
+
+A consumer asked to move the party to a group (§7.7, from 0.12) SHOULD put it in a part of the group that is a neighbour of where the party is; failing one, in the part nearest to it on the map; failing that (the party is on no map), in the group's `entry`, or its first part.
 
 Moving to a location `Y` that is not within the same `passages` location as where the party is, and that a passage joins to it from there, SHOULD take that passage, and put the party at its end within `Y`; when several passages do, consumers SHOULD ask which.
 
@@ -908,6 +959,7 @@ When an object has no `name`, consumers SHOULD show a stand-in rather than its i
 - a passage: its nature and its two ends' names ("door Common room ↔ Cellar");
 - a clue: the start of its `content`;
 - a document: its `form`, or the start of its `text`;
+- a part of a group (from 0.12, §7.7): its group's name. Where it has to be told apart from the other parts, as in a list of neighbours or search results, consumers SHOULD add where it lies in the group ("The Greywood · north-east");
 - any other object: its type, in the consumer's language.
 
 ## 14. Serialization
@@ -980,10 +1032,10 @@ These rules need the whole world. A document that breaks one is not conforming.
 4. Parents follow §6.3, and no `parent` chain loops.
 5. Passage ends are locations, and `a` ≠ `b`. A passage has no parent. `revealed_by`, when not `other-side`, is an event.
 6. `from` points to a template of the same type. Templates have no `parent` and no `from`.
-7. Every character in a `shape` is `.`, `#`, `_` (from 0.5), a space, or a key of `legend` or `terrain`; `>` appears only as the first character of a row; no tab. Every `legend` and `terrain` key is one character other than `.`, `#`, `>`, space and (from 0.5) `_`, is drawn in `shape`, and is not a key of both. No two `legend` keys map to the same id. `legend` and `terrain` appear only with `shape`, and `origin` only with `shape` or `site` (§7.4).
+7. Every character in a `shape` is `.`, `#`, `_` (from 0.5), a space, or a key of `legend` or `terrain`; `>` appears only as the first character of a row; no tab. Every `legend` and `terrain` key is one character other than `.`, `#`, `>`, space and (from 0.5) `_`, is drawn in `shape`, and is not a key of both. No two `legend` keys map to the same id. `legend` and `terrain` appear only with `shape`, and `origin` only with `shape` or `site` (§7.4). From 0.12, a `footprint` only with `site` and `origin` and without `shape`, holding only `.`, spaces and `>` marks, its cells in one piece and its shifted rows on odd rows of the map (§7.4).
 8. Every `legend` id is a passage with this location as one end, or a non-location object whose `parent` chain reaches this location.
 9. A side has a `direction` when §9.3 requires one. A compass `direction` that can also be derived from a shape equals it.
-10. A location with `origin` has a parent and, unless it is a site on one cell (§7.4), the same `grid` and `orientation` as that parent. Placed siblings on one level do not overlap (§8.6).
+10. A location with `origin` has a parent and, unless it is a site with no shape (§7.4), the same `grid` and `orientation` as that parent. Placed siblings on one level do not overlap (§8.6). From 0.12, through groups, "parent" is the map and "siblings" everything placed on it (§7.7).
 11. An `encounter-table` in `roll` mode has a `die`, and a `range` on every entry.
 12. In a hex shape, shifted and plain rows alternate and are marked accordingly. A placed hex shape puts its shifted rows on odd rows of its parent's grid. The shapes placed under one parent, and the parent's own shape, use one kind of grid.
 13. No object has the type `quest` or `node`, and no clue has `node` or `leads_to` (from 0.7).
@@ -991,6 +1043,7 @@ These rules need the whole world. A document that breaks one is not conforming.
 15. A location that no passage reaches (at it or within it) when its parent has `access: passages` (from 0.8; a warning before, §15.3). From 0.10, a location is also reached when it is a neighbour of one that is (§13.2), and so on from neighbour to neighbour.
 16. `entry` names a location that is a descendant of this one and not a template (from 0.9).
 17. Every `ground` and `terrain` value is a built-in kind or a key of `world.kinds`, and every kind the world declares that is not built-in has `moves` (from 0.11, §7.6).
+18. A group (from 0.12, §7.7) has a parent, no `shape`, no `origin` and no `site`, and at least one part; a part is a location with an `origin`.
 
 ### 15.3 Warnings
 
@@ -1003,6 +1056,7 @@ A document with warnings is conforming. Linters SHOULD report them; editors SHOU
 5. *(Removed in 0.7.)*
 6. *(Removed in 0.7.)*
 7. A passage of nature `opening` with a `closure` other than `open`, a `lock` or a `key` (§9.4).
+8. A location with no `name` that is not a part of a named group (from 0.12, §7.7): it can only be shown as "Location".
 
 ### 15.4 Reference tools
 
@@ -1016,7 +1070,7 @@ All MIT, on npm:
 
 ### 16.1 Versions
 
-`version` is `<major>.<minor>`. This document is version **0.11**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
+`version` is `<major>.<minor>`. This document is version **0.12**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 - A **minor** version only adds: new optional attributes, new values for open-ended strings, new object types, new warnings. A document valid in `x.y` is valid in `x.(y+1)`. Before 1.0 this is not guaranteed: a `0.y` version MAY change or remove anything, and says so in the changelog.
 - A **major** version MAY change or remove anything.
@@ -1102,7 +1156,7 @@ A placed shape uses the same formulas with `(x + origin.x, y + origin.y)`. On a 
 ```yaml
 # world.yaml
 format: openworld
-version: "0.11"
+version: "0.12"
 world:
   title: The Misty Vale
   system: dnd5e
@@ -1217,13 +1271,17 @@ A full example world, *Brackenford*, written for this format, is in [`examples/b
 | **Door** | A passage drawn on a cell with an outer edge, other than stairs and the like going up or down (§8.7) |
 | **Entry room** | Where a party going to a `passages` location without a passage is put: its `entry`, or the room chosen as §7.2 says |
 | **Exit** | A passage seen from one of its ends (§13.2) |
+| **Footprint** | The cells a site covers on its parent's map, when it covers more than one (§7.4) |
 | **Ground** | The kind of ground of a location's whole area (`forest`, `hills`…): how it is drawn and how the party moves there (§7.6) |
 | **Kind of ground** | A name for ground, built in (`forest`, `deep-water`…) or declared by the world, with how it moves, its colour and notes for the DM (§7.6) |
 | **Moves** | How a kind of ground is crossed: `open`, `difficult`, `wade`, `swim` or `impassable` (§7.6) |
+| **Group** | A location made of parts drawn on its parent's map, never stood in; its unnamed parts are shown by its name (§7.7) |
 | **Instance** | An object made from a template with `from` (§11) |
 | **Level** | The rooms placed with `origin` under one parent, or those of them on one of the parent's `levels` (§8.6) |
 | **Neighbour** | An unbounded location sharing an edge with another on one grid and level (§13.2) |
+| **Map** | The grid a location with an `origin` is placed on: its parent's, or through groups that of the nearest ancestor that is not a group (§8.6) |
 | **Outer edge** | A side of a cell whose neighbour is not part of the location (§8.3) |
+| **Part** | A location placed in a group; it needs no name (§7.7) |
 | **Play state** | What happens at the table; kept by applications (Appendix A) |
 | **Root** | The one location without a parent |
 | **Shape** | A location's text floor plan (§8) |

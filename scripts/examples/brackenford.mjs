@@ -177,7 +177,7 @@ function emitShapes() {
 // =====================================================================================
 files.push(["world.yaml", {
   format: "openworld",
-  version: "0.11",
+  version: "0.12",
   world: {
     title: "Brackenford",
     system: "dnd5e-2024",
@@ -224,9 +224,11 @@ tpl({ id: "bf-t-off-road", type: "encounter-table", name: "Off the road", die: "
 // =====================================================================================
 // the vale: a hexcrawl of half-mile hexes
 // =====================================================================================
-// Everything on the map is a part of a few hexes, placed on the vale's grid: sections of the road,
-// and named parts of the open vale, the brake, the Greywood, the hills and the fells. The village and
-// the caves stand on one hex each (§7.4).
+// The map is a score of named regions (§7.7, from 0.12): the Greywood, the Bracken Brake, the
+// Eastern Pastures… Each is a group of parts of a few hexes placed on the vale's grid, unnamed but for
+// the places of note in them; the Vale Road is one too, in sections. The village covers three hexes
+// (§7.4); the caves are under the fells, not on the map, and are entered from it by their mouth and
+// by an old shaft.
 loc("bf-vale", "The Bracken Vale", null, {
   description: [
     "A green vale ringed by hills and old forest: pasture and bracken along a winding road, a quick river running down from the northern fells, too deep to wade except at the ford of Brackenford, and the Greywood closing in on every side.",
@@ -439,34 +441,135 @@ const ZONES = {
 const ZONE_OF = (p) => p.impassable ? (p.ground === "forest" ? "deepwood" : "peaks")
   : { grassland: "fields", farmland: "farm", heath: "brake", forest: "forest", hills: "hills", mountains: "fells", marsh: "marsh" }[p.ground];
 
-// the parts of the vale, named in reading order; a part holding a place of note is named after it
-const valeOwner = new Map(); // cell -> part id
-const firstTable = new Set();
-const ordered = V.parts.map((p) => ({ ...p, cells: p.cells.map(XY).sort((a, b) => a[1] - b[1] || a[0] - b[0]) }))
-  .sort((p, q) => p.cells[0][1] - q.cells[0][1] || p.cells[0][0] - q.cells[0][0]);
-const generic = Object.fromEntries(Object.entries(ZONES).map(([z, Z]) => [z, [...Z.names]]));
-for (const p of ordered) {
-  const zone = ZONE_OF(p), Z = ZONES[zone];
-  const has = (x, y) => p.cells.some(([cx, cy]) => cx === x && cy === y);
-  const sp = Z.special.find(([[x, y]]) => has(x, y));
-  const [name, description] = sp ? sp.slice(1) : generic[zone].shift() ?? [];
-  if (!name) throw new Error(`not enough names for ${zone}`);
-  const id = Z.prefix + name.toLowerCase().replace(/'/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  // the ground says how the party moves there (§7.6): forest, heath, marsh and the fells are
-  // difficult, the deep wood and the peaks impassable; only the river differs, cell by cell
-  const ground = p.impassable ? (p.ground === "forest" ? "deep-wood" : "peaks") : p.ground;
-  loc(id, name, "bf-vale", { description, ground, ...(Z.conditions ? { conditions: Z.conditions } : {}) }, "vale");
-  region(id, "vale", p.cells);
-  terrain(id, p.cells.filter(([x, y]) => isRiver.has(K(x, y))), "deep-water");
-  for (const [x, y] of p.cells) valeOwner.set(K(x, y), id);
-  // the random encounters off the road, in every part the party can walk into
-  if (Z.tableName) {
-    const tid = firstTable.has(zone) ? `${id}-encounters` : `bf-off-road-${zone}`;
-    firstTable.add(zone);
-    inside(id, { id: tid, type: "encounter-table", name: Z.tableName, from: "bf-t-off-road" });
+// ---------- the generator's map, adjusted by hand ----------
+// the village covers its hex and the two below it (§7.4, from 0.12); the hex over the caves is fell
+// like the ones beside it, since the caves are under it
+if (VILLAGE_AT[1] % 2) throw new Error("the village's footprint is written for an even row");
+const FOOTPRINT = [VILLAGE_AT, [VILLAGE_AT[0] - 1, VILLAGE_AT[1] + 1], [VILLAGE_AT[0], VILLAGE_AT[1] + 1]];
+const onFoot = new Set(FOOTPRINT.map(([x, y]) => K(x, y)));
+const hexNb = (k) => neighbours("vale", ...XY(k)).map(([x, y]) => K(x, y));
+let vparts = V.parts.map((p) => ({ ...p, cells: p.cells.filter((k) => !onFoot.has(k)) }));
+const fellBy = vparts.find((p) => p.ground === "mountains" && !p.impassable && p.cells.some((k) => hexNb(k).includes(V.caves)));
+if (!fellBy) throw new Error("no fell beside the caves");
+fellBy.cells.push(V.caves);
+V.cells.get(V.caves).ground = "mountains";
+const ownerMap = () => { const m = new Map(); vparts.forEach((p, i) => p.cells.forEach((k) => m.set(k, i))); return m; };
+// a part left with one hex joins a neighbour, of the same ground if it can
+for (const p of vparts) {
+  if (p.cells.length !== 1) continue;
+  const o = ownerMap(), [k] = p.cells;
+  const ns = hexNb(k).map((n) => o.get(n)).filter((i) => i !== undefined && vparts[i] !== p && vparts[i].cells.length);
+  const i = ns.find((j) => vparts[j].ground === p.ground && !!vparts[j].impassable === !!p.impassable) ?? ns.find((j) => !vparts[j].impassable) ?? ns[0];
+  if (i === undefined) continue;
+  vparts[i].cells.push(k);
+  V.cells.get(k).ground = vparts[i].ground;
+  p.cells = [];
+}
+vparts = vparts.filter((p) => p.cells.length);
+
+// ---------- regions: the parts of one kind of country that touch, under one name ----------
+const REGION_OF = (p) => ({ deepwood: "forest", peaks: "fells", farm: "fields" })[ZONE_OF(p)] || ZONE_OF(p);
+const pOwner = ownerMap();
+const rz = vparts.map(REGION_OF);
+const up_ = vparts.map((_, i) => i);
+const root_ = (i) => (up_[i] === i ? i : (up_[i] = root_(up_[i])));
+vparts.forEach((p, i) => p.cells.forEach((k) => hexNb(k).forEach((n) => { const j = pOwner.get(n); if (j !== undefined && rz[j] === rz[i]) up_[root_(i)] = root_(j); })));
+const clusters = new Map();
+vparts.forEach((_, i) => { const r = root_(i); if (!clusters.has(r)) clusters.set(r, []); clusters.get(r).push(i); });
+// a lone scrap of fewer than 7 hexes (a copse in the pasture, a bit of marsh in the wood) is part of
+// the region it shares the most edges with, keeping its own ground
+const hexCount = (ps) => ps.reduce((a, i) => a + vparts[i].cells.length, 0);
+for (let changed = true; changed;) {
+  changed = false;
+  for (const [r, ps] of clusters) {
+    if (ps.length > 1 || hexCount(ps) >= 7) continue;
+    const edges = new Map();
+    for (const i of ps) for (const k of vparts[i].cells) for (const n of hexNb(k)) {
+      const j = pOwner.get(n);
+      if (j === undefined) continue;
+      const rr = [...clusters].find(([, q]) => q.includes(j))[0];
+      if (rr !== r) edges.set(rr, (edges.get(rr) || 0) + 1);
+    }
+    const [best] = [...edges].sort((a, b) => b[1] - a[1] || hexCount(clusters.get(b[0])) - hexCount(clusters.get(a[0])));
+    if (!best) continue;
+    clusters.get(best[0]).push(...ps);
+    clusters.delete(r);
+    changed = true;
+    break;
   }
 }
-for (const z of Object.keys(ZONES)) if (generic[z].length === ZONES[z].names.length && !ZONES[z].special.length && ordered.some((p) => ZONE_OF(p) === z)) throw new Error(z);
+// each region by the first of its hexes in reading order: [name, description]
+const REGIONS = {
+  "0,0": ["High Pastures", "Sheep-walk at the top of the vale, behind the western hills, where the flocks are brought up in summer and the larks never stop."],
+  "0,1": ["Windy Knowe", "Bare round hills in the north-west of the vale, where the wind never stops and the grass lies flat."],
+  "8,0": ["The Harrow Hills", "Grassy hills along the north of the vale, between the brake and the fells, crossed by sheep paths going everywhere."],
+  "10,1": ["Fernside", "Bracken and young birch on the slopes north-west of the mill, where the hill pasture gives up."],
+  "11,0": ["The Northwood", "Old forest on the slopes above the mill, darker than the Greywood. In its heart the trees grow too close for anyone to pass, and the miller's boys dare each other to touch the edge."],
+  "15,0": ["The North Fells", "Scree, crags and bare tops along the north of the vale, where the river is born in a dozen falling streams. Something has been digging under them."],
+  "24,0": ["The Cairn Hills", "Sheep-walks and cairns below the north-east fells. Cart tracks come up through them from the road, though no farm lies this way."],
+  "25,0": ["Hagwood", "A knot of old wood in the vale's north-east corner, grown shut in its middle."],
+  "1,4": ["Watch Fell", "A high fell at the west end of the vale, with Tower Hill on its shoulder above the road."],
+  "4,6": ["Collier's Wood", "A strip of oak along the road in the west, coppiced by the charcoal burners for as long as anyone remembers."],
+  "16,3": ["The Eastern Pastures", "Open pasture beyond the river, rolling up toward the hills: stone walls half-swallowed by turf, sheep everywhere, and the river glinting between alders."],
+  "26,3": ["Raven Crags", "Black crags at the vale's north-east corner, where ravens nest and the fell drops sheer to the east."],
+  "25,6": ["Gorse End", "A slope of gorse and bracken at the vale's eastern edge, yellow and loud with bees in spring."],
+  "0,7": ["Westerleigh", "Pasture and old ploughland along the western edge of the vale, where the road comes in."],
+  "8,6": ["The Greywood", "Old oak and holly, grey with lichen, crowding the south and east of the vale. The light comes down green and the ground is soft with a hundred years of leaves. In its heart the trees grow too close for anyone to pass."],
+  "16,9": ["Brackenridge", "A ridge of bracken east of the river, between the pastures and the Greywood; the road skirts its northern edge."],
+  "7,9": ["The Bracken Brake", "Bracken taller than a man, tangled with bramble and young birch, where the pasture gives up and the Greywood has not yet begun. The vale is named for it."],
+  "6,11": ["The Sheepwalks", "Wide sheep pasture in the south-west of the vale, cropped short around Old Wenna's fold."],
+  "23,11": ["Eastmead", "Meadows at the vale's eastern end, where the road turns south between hedges."],
+  "0,15": ["Coldharbour Hills", "Low hills in the south-west corner, with copses and bracken in their folds."],
+  "25,17": ["The Black Fells", "The south-east rim of the vale: fell and scree under black peaks no one climbs."],
+  "8,18": ["The South Fells", "Bare fells along the southern rim of the vale, and above them peaks no one climbs."],
+};
+const TABLE_NAME = { fields: "Off the road: the open vale", brake: "Off the road: the brake", forest: "Off the road: the woods", hills: "Off the road: the hills", fells: "Off the road: the hills", marsh: "Off the road: the marsh" };
+const slug = (name) => name.toLowerCase().replace(/'/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const groundName = (p) => (p.impassable ? (p.ground === "forest" ? "deep-wood" : "peaks") : p.ground);
+const valeOwner = new Map(); // cell -> part id
+const generic = Object.fromEntries(Object.entries(ZONES).map(([z, Z]) => [z, [...Z.names]]));
+const usedRegions = new Set();
+const sorted = (cells) => cells.map(XY).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+for (const ps of [...clusters.values()].sort((a, b) => { const [p, q] = [sorted(a.flatMap((i) => vparts[i].cells))[0], sorted(b.flatMap((i) => vparts[i].cells))[0]]; return p[1] - q[1] || p[0] - q[0]; })) {
+  const all_ = sorted(ps.flatMap((i) => vparts[i].cells));
+  const key = K(...all_[0]);
+  if (!REGIONS[key]) throw new Error(`no region named for the one starting at ${key}`);
+  usedRegions.add(key);
+  const [rname, rdesc] = REGIONS[key];
+  const rid = `bf-${slug(rname).replace(/^the-/, "")}`;
+  // its ground: the one most of its hexes have
+  const count = {};
+  for (const i of ps) count[groundName(vparts[i])] = (count[groundName(vparts[i])] || 0) + vparts[i].cells.length;
+  const rground = Object.entries(count).sort((a, b) => b[1] - a[1])[0][0];
+  const main = REGION_OF(vparts[ps.find((i) => groundName(vparts[i]) === rground)]);
+  const tableName = rname === "The Greywood" ? "Off the road: the Greywood" : TABLE_NAME[main];
+  const lone = ps.length === 1;
+  if (!lone) loc(rid, rname, "bf-vale", { group: true, ground: rground, description: rdesc }, `vale/${rid.slice(3)}`);
+  let n = 0;
+  for (const i of ps.sort((a, b) => { const [p, q] = [sorted(vparts[a].cells)[0], sorted(vparts[b].cells)[0]]; return p[1] - q[1] || p[0] - q[0]; })) {
+    const part = vparts[i], cells = sorted(part.cells), zone = ZONE_OF(part), Z = ZONES[zone];
+    const has = (x, y) => cells.some(([cx, cy]) => cx === x && cy === y);
+    const sp = Z.special.find(([[x, y]]) => has(x, y)) || Object.values(ZONES).flatMap((z) => z.special).find(([[x, y]]) => has(x, y));
+    // a place of note keeps its name; so do the deep wood, the peaks and the marshes, which differ
+    // from the land round them; the rest of a region's parts go by its name (§13.9)
+    const named = lone ? [rname, rdesc] : sp ? sp.slice(1) : ["deepwood", "peaks", "marsh"].includes(zone) ? generic[zone].shift() : null;
+    if (named && !named[0]) throw new Error(`not enough names for ${zone}`);
+    const id = lone ? rid : named ? `bf-${slug(named[0]).replace(/^the-/, "")}` : `${rid}-${++n}`;
+    const ground = groundName(part);
+    loc(id, named?.[0], lone ? "bf-vale" : rid, {
+      ...(named ? { description: named[1] } : {}),
+      ...(lone || ground !== rground ? { ground } : {}),
+      ...(Z.conditions ? { conditions: Z.conditions } : {}),
+    }, `vale/${rid.slice(3)}`);
+    if (!named) delete all.get(id).name;
+    region(id, "vale", cells);
+    terrain(id, cells.filter(([x, y]) => isRiver.has(K(x, y))), "deep-water");
+    for (const [x, y] of cells) valeOwner.set(K(x, y), id);
+  }
+  // the random encounters off the road, once for the whole region
+  if (tableName) inside(rid, { id: `${rid}-encounters`, type: "encounter-table", name: tableName, from: "bf-t-off-road" });
+}
+for (const k of Object.keys(REGIONS)) if (!usedRegions.has(k)) throw new Error(`region ${k} (${REGIONS[k][0]}) is not on the map`);
 const partAt = (x, y) => valeOwner.get(K(x, y)) ?? (() => { throw new Error(`no part of the vale at ${x},${y}`); })();
 
 // the road, in sections of 2 to 4 hexes
@@ -497,18 +600,24 @@ const ROAD_SECTIONS = [
   ["The Vale Road, east end", "The road runs out of the vale to the east, toward the world beyond."],
 ];
 if (ROAD_SECTIONS.length !== V.sections.length) throw new Error(`${V.sections.length} road sections, ${ROAD_SECTIONS.length} names`);
+// the road is one place, a group of sections (§7.7): only the ford has a name of its own
+loc("bf-road", "The Vale Road", "bf-vale", { group: true,
+  description: "The road through the vale, from the west to the east: rutted and puddled, grass down the middle, winding round the high ground. It crosses the river only at the ford of Brackenford.",
+  notes: "On foot, 2 hexes an hour whatever the ground beside it. Roll on *On the road* once per 4 hours of travel." }, "vale/road");
+inside("bf-road", { id: "bf-road-table", type: "encounter-table", name: "On the road", from: "bf-t-on-road" });
 const roads = [];
 const majority = (ks) => { const n = {}; for (const k of ks) { const g = V.cells.get(k).ground; n[g] = (n[g] || 0) + 1; } return Object.entries(n).sort((a, b) => b[1] - a[1])[0][0]; };
 const roadAt = (x, y) => roads[V.sections.findIndex((s) => s.includes(K(x, y)))];
 ROAD_SECTIONS.forEach(([name, description], i) => {
   const id = `bf-road-${i + 1}`;
   const cells = V.sections[i];
-  loc(id, name, "bf-vale", { description, ground: majority(cells.filter((k) => !isRiver.has(k))) }, "vale");
+  const ford = cells.includes(K(...FORD));
+  loc(id, ford ? "The Ford" : undefined, "bf-road", { description, ground: majority(cells.filter((k) => !isRiver.has(k))) }, "vale/road");
+  if (!ford) delete all.get(id).name;
   region(id, "vale", cells.map(XY), { base: "_" });
   roads.push(id);
 });
 const fordRoad = roadAt(...FORD);
-roads.forEach((id) => inside(id, { id: id === fordRoad ? "bf-road-table" : `${id}-table`, type: "encounter-table", name: "On the road", from: "bf-t-on-road" }));
 // the sections are neighbours on open ground (§7.5): the road runs on through them with no passage,
 // except at the village, which it goes through
 
@@ -538,7 +647,7 @@ inside("bf-watchtower", { id: "bf-lookouts", type: "mob", name: "Bandit lookouts
 inside("bf-lookouts", { id: "bf-lookout-purse", type: "loot", coins: { sp: 14, cp: 30 }, items: [{ name: "Signal mirror", value: "5 gp" }] });
 at(21, 5, { id: "bf-stones", type: "fixture", name: "The Nine Maidens",
   description: "A ring of nine standing stones on a low rise, each leaning a little toward the centre.",
-  interactions: "At dawn, the shadow of the tallest stone points north, toward the fells and the caves." });
+  interactions: "At dawn, the shadow of the tallest stone points north, across the ruined winding house to the fells and the caves." });
 
 at(8, 10, { id: "bf-boar", type: "mob", name: "Old Tusker", from: "bf-t-boar",
   description: "A huge grey boar with a torn ear, known to every farmer in the vale." });
@@ -584,9 +693,20 @@ function openGround() {
 // Brackenford: one 5 ft grid for the village and every building in it
 // =====================================================================================
 system("village", false);
-// on the map of the vale, the village is one hex (§7.4); its streets keep a grid of their own
+// on the map of the vale, the village covers three hexes, its footprint (§7.4, from 0.12); its
+// streets keep a grid of their own
+const footprintOf = (cells) => {
+  const x0 = Math.min(...cells.map(([x]) => x)), y0 = Math.min(...cells.map(([, y]) => y)), y1 = Math.max(...cells.map(([, y]) => y));
+  const rows = [];
+  for (let y = y0; y <= y1; y++) {
+    const xs = cells.filter(([, cy]) => cy === y).map(([x]) => x - x0);
+    const row = Array.from({ length: Math.max(-1, ...xs) + 1 }, (_, x) => (xs.includes(x) ? "." : " ")).join("");
+    rows.push(`${y % 2 ? ">" : ""}${row}`);
+  }
+  return { origin: { x: x0, y: y0 }, footprint: rows.join("\n") + "\n" };
+};
 loc("bf-village", "Brackenford", "bf-vale", {
-  site: "village", origin: { x: VILLAGE_AT[0], y: VILLAGE_AT[1] }, entry: "bf-street", bounded: true,
+  site: "village", ...footprintOf(FOOTPRINT), entry: "bf-street", bounded: true,
   description: read("Thirty houses of grey stone and thatch along a single street, a green with a well, the squat tower of a chapel, and behind its walls the slate roofs of Bracken Hall."),
   notes: "About 150 people: farmers, shepherds, a smith, the miller up the river. The manor's guards keep the peace.",
   grid: { size: 5, unit: "ft" },
@@ -939,8 +1059,10 @@ xlink("bf-p-mill-lane-exit", "Top of Mill Lane", partAt(...NORTH), NORTH, "bf-la
 // =====================================================================================
 // the caves: level 1 is natural (hexes of 10 ft), level 2 was cut by miners (5 ft squares)
 // =====================================================================================
+// the caves are under the North Fells, not on the map of the vale: they are entered from it, by
+// their mouth in the side of a hex of fell, and by an old shaft further south
 loc("bf-caves", "The Bracken Caves", "bf-vale", {
-  access: "passages", site: "cave", origin: { x: CAVES_AT[0], y: CAVES_AT[1] }, entry: "bf-cave-mouth", bounded: true,
+  access: "passages", site: "cave", entry: "bf-cave-mouth", bounded: true,
   description: "A cave under the north-east fells, hidden by bracken, that goes further down than anyone in the village knows.",
 }, "caves");
 system("cave1", true);
@@ -979,9 +1101,12 @@ link("bf-p-c1-bats-spiders", "Dry crawl", "bf-cave-bats", "bf-cave-spiders", { n
 link("bf-p-c1-bats-pool", "Slope down", "bf-cave-bats", "bf-cave-pool", { nature: "opening" });
 link("bf-p-c1-pool-grotto", "Ledge", "bf-cave-pool", "bf-cave-grotto", { nature: "opening" });
 link("bf-p-c1-grotto-dig", "Low arch", "bf-cave-grotto", "bf-cave-dig", { nature: "opening" });
-const CAVE_DOOR = [CAVES_AT[0], CAVES_AT[1] + 1]; // the hex below the caves
+// the mouth is in the side of the fell, on the edge between its hex and the slope below it (§8.7,
+// from 0.12): the hex below is on an even row, so the fell is up and to the right of it
+if (CAVES_AT[1] % 2 !== 1) throw new Error("the cave mouth is written for a hex of fell on an odd row");
+const CAVE_DOOR = [CAVES_AT[0], CAVES_AT[1] + 1];
 xlink("bf-p-cave-mouth", "Cave mouth", partAt(...CAVE_DOOR), CAVE_DOOR, "bf-cave-mouth", [4, 1], { nature: "path",
-  side_a: { direction: "down", visibility: "hidden", discovery: chk("Wisdom (Survival)", 13, "or following the cart tracks from the road"), label: "a cleft hidden by bracken" },
+  side_a: { direction: "ne", visibility: "hidden", discovery: chk("Wisdom (Survival)", 13, "or following the cart tracks from the road"), label: "a cleft in the side of the fell, hidden by bracken" },
   side_b: { direction: "up", label: "out into the daylight" } });
 terrain("bf-cave-pool", [[4, 6], [5, 6], [4, 7], [5, 7], [6, 7], [3, 7], [4, 8]], "shallow-water");
 terrain("bf-cave-pool", [[4, 7], [5, 7]], "deep-water");
@@ -1074,6 +1199,67 @@ mark("bf-w-study", "bf-orr-coffer", [27, 16]);
 inside("bf-w-study", { id: "bf-orr-journal", type: "document", name: "Orr's journal", form: "journal",
   text: "The hill is hollow, as the old maps said. Below the silver, the stone sings. Six diggers spent this month; the steward wants more gold, the smith more iron. Patience: three more yards." });
 mark("bf-w-study", "bf-orr-journal", [23, 16]);
+
+// ---------- the deep workings: further south under the hills, and the old shaft ----------
+c2("bf-w-east-drift", "East drift", { description: "A drift cut east and then south from the long gallery, lower and rougher than the rest, its timbers black with age: the miners found it here, and only cleared it." });
+c2("bf-w-chutes", "Ore chutes", { description: "A chamber under a row of square holes in the roof: chutes from older workings above, choked with fallen ore. Rubble lies knee-deep." });
+c2("bf-w-stope", "Flooded stope", { description: read("The drift opens on a great cavity where a vein was taken out, floor and all. Black water fills it; a ledge runs round the edge, and something pale floats in the middle.") });
+c2("bf-w-old", "The old workings", { description: read("These tunnels are not the miners'. They are narrow, rounded, cut with tools that left no marks, and they wind as if whoever made them followed something in the stone.") });
+c2("bf-w-shrine", "Miners' shrine", { description: "A side chamber where the miners set up a shrine: a niche cut in the rock, candle stubs, offerings, and names scratched on the walls." });
+c2("bf-w-shaft-foot", "Shaft foot", { description: read("A square chamber at the foot of a shaft. Far above, a square of daylight; around you, the wreck of a winch, coils of rotten rope and a cage smashed flat.") });
+rooms("cave2", [0, 0], [
+  ["bf-w-east-drift", 28, 4, 30, 26], ["bf-w-chutes", 31, 8, 37, 13], ["bf-w-stope", 31, 17, 40, 27],
+  ["bf-w-old", 14, 24, 27, 30], ["bf-w-shrine", 8, 24, 13, 29], ["bf-w-shaft-foot", 26, 34, 33, 39],
+]);
+link("bf-p-w-east-drift", "East drift", "bf-w-gallery", "bf-w-east-drift", { nature: "opening" }, { width: 3 });
+link("bf-p-w-chutes", "Chute chamber", "bf-w-east-drift", "bf-w-chutes", { nature: "opening" }, { width: 2 });
+link("bf-p-w-stope", "Stope edge", "bf-w-east-drift", "bf-w-stope", { nature: "opening" }, { width: 2, near: [30, 20] });
+link("bf-p-w-old", "Low crawl", "bf-w-east-drift", "bf-w-old", { nature: "tunnel",
+  description: "A crawl knocked through from the drift into the old tunnels: the miners broke into them by chance, and boarded the hole up again. The boards have been pulled away.",
+  side_a: { label: "behind loose boards" } });
+link("bf-p-w-shrine", "Shrine door", "bf-w-old", "bf-w-shrine", { nature: "door", closure: "open" });
+xlink("bf-p-w-long-drift", "The long drift", "bf-w-east-drift", [29, 26], "bf-w-shaft-foot", [29, 34], { nature: "tunnel",
+  description: "The drift runs on south under the hills for the best part of a mile and a half, straight and low, propped with old black timber: an hour's walk, bent double, with water to the ankles in the dips.",
+  side_a: { direction: "s", label: "the long drift, south" }, side_b: { direction: "n", label: "the long drift, north to the workings" } });
+terrain("bf-w-chutes", rect(31, 8, 37, 13), "difficult");
+terrain("bf-w-stope", [...rect(33, 19, 38, 25)], "shallow-water");
+terrain("bf-w-stope", [...rect(34, 20, 37, 24)], "deep-water");
+inside("bf-w-chutes", { id: "bf-chute-rats", type: "mob", name: "Rats in the ore", creatures: [cre("Giant Rat", 6)], behavior: "Nest in the fallen ore; pour out of the chutes when the rubble is disturbed." });
+mark("bf-w-chutes", "bf-chute-rats", [35, 10]);
+inside("bf-w-chutes", { id: "bf-chute-trap", type: "trap", name: "Hanging ore", trigger: "noise or a blow under the chutes", detect: chk("Wisdom (Perception)", 13),
+  save: chk("Dexterity", 13), effect: "A chute empties: 3d6 bludgeoning damage to everyone under it, half on a success.", armed: true });
+mark("bf-w-chutes", "bf-chute-trap", [33, 9]);
+inside("bf-w-stope", { id: "bf-stope-drowned", type: "mob", name: "The drowned", creatures: [cre("Zombie", 2)], behavior: "Lie under the black water and rise when anyone wades in." });
+mark("bf-w-stope", "bf-stope-drowned", [35, 22]);
+inside("bf-w-stope", { id: "bf-stope-float", type: "loot", name: "The floating thing", container: "a dead miner's leather jerkin, buoyed up by the air in it",
+  coins: { sp: 12 }, items: [{ name: "Lead wage tokens stamped O", quantity: 2 }, { name: "Tinderbox" }] });
+mark("bf-w-stope", "bf-stope-float", [36, 22]);
+inside("bf-w-old", { id: "bf-old-ghouls", type: "mob", name: "Things in the old tunnels", creatures: [cre("Ghoul", 3)],
+  behavior: "Followed the miners' noise up from somewhere deeper. They hunt by smell, and come round behind." });
+mark("bf-w-old", "bf-old-ghouls", [22, 27]);
+inside("bf-w-old", { id: "bf-old-carving", type: "fixture", name: "Carved ring", description: "A ring of symbols cut into the tunnel wall, the same as the ones in the master's hall, worn almost smooth." });
+mark("bf-w-old", "bf-old-carving", [16, 25]);
+inside("bf-w-shrine", { id: "bf-shrine-niche", type: "fixture", name: "The shrine", description: "A niche with a crude stone figure of a woman holding a lamp, candle stubs and a bowl of copper coins.",
+  interactions: "Whoever leaves a coin and lights a candle has advantage on their next saving throw underground, until they next see daylight. Taking the coins brings nothing but bad luck." });
+mark("bf-w-shrine", "bf-shrine-niche", [8, 26]);
+inside("bf-w-shrine", { id: "bf-shrine-names", type: "document", name: "Names on the wall", form: "inscription",
+  text: "Names scratched on the wall, with marks beside them: thirty-one names, the last six crossed through. Jory Pollard is near the end, not crossed through." });
+mark("bf-w-shrine", "bf-shrine-names", [12, 24]);
+inside("bf-w-shaft-foot", { id: "bf-shaft-winch", type: "fixture", name: "Wrecked winch", description: "An iron winch, rusted solid, and a cage crushed flat by its own fall.",
+  interactions: "The iron rungs set in the shaft wall are still there: climbing the 120 feet takes a DC 12 Strength (Athletics) check halfway up, where three rungs are missing." });
+mark("bf-w-shaft-foot", "bf-shaft-winch", [30, 37]);
+
+// the old shaft: from a hex of the vale south of the caves, straight down to the deep workings, in
+// the middle of the hex like a trapdoor (§8.7)
+const SHAFT_AT = [21, 4];
+if (isRiver.has(K(...SHAFT_AT)) || V.road.includes(K(...SHAFT_AT))) throw new Error("the shaft is on the river or the road");
+xlink("bf-p-shaft", "Old shaft", partAt(...SHAFT_AT), SHAFT_AT, "bf-w-shaft-foot", [29, 36], { nature: "shaft",
+  description: "A square shaft lined with rotten timber, 120 feet deep, from the days when the hill was mined for silver. Iron rungs go down one side.",
+  side_a: { direction: "down", label: "an old shaft under a ruined winding house" },
+  side_b: { direction: "up", label: "up the shaft to the daylight" } });
+at(SHAFT_AT[0], SHAFT_AT[1], { id: "bf-winding-house", type: "fixture", name: "Ruined winding house",
+  description: "Four roofless stone walls around a shaft fenced with rotten rails, and spoil heaps grown over with grass. The shepherds keep their sheep away from it.",
+  interactions: "A DC 12 Wisdom (Survival) check finds fresh rope marks on the rails, and boot prints going in and none coming out." });
 
 // =====================================================================================
 // write

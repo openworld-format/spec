@@ -2,6 +2,16 @@
 
 Changes to the format, version by version: the specification ([`SPEC.md`](SPEC.md)), its schemas and its validation rules. A minor version only adds; a file valid in one minor version is valid in the next (SPEC.md §16.1). Changes to the site and the viewer are not listed here.
 
+## 0.12 — 2026-12-16
+
+### Added
+
+- **Groups** (§7.7): a location with `group: true` is a named whole, such as a forest or a market square, made of **parts** drawn on its parent's map. Parts need no name: a part without one is shown by its group's name, and its ground is its group's unless it has its own. A group is never stood in; moving to it puts the party in the part beside it (§13.4). Consumers draw the group's name once over its unnamed parts, and the edges between them fainter.
+- **Neighbours across groups** (§13.2): the parts of groups are placed on their group's map, so the open ground of a hexcrawl stays one stretch however it is grouped.
+- **`footprint`** on a site (§7.4): the cells a town or city covers on its region's map when it covers more than one, written as a shape from its `origin`.
+- **A written direction picks the side** of a passage that the shape leaves undecided (§8.7): a cave mouth in the side of a hex of mountain, drawn on that edge rather than in the middle.
+- §15.2, rule 18: a group has a parent, no shape, origin or site, and at least one part. §15.3, warning 8: a location with no name outside a named group.
+
 ## 0.11 — 2026-12-16
 
 ### Added
