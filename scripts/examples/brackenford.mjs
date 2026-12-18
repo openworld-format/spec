@@ -1066,9 +1066,10 @@ loc("bf-caves", "The Bracken Caves", "bf-vale", {
   description: "A cave under the north-east fells, hidden by bracken, that goes further down than anyone in the village knows.",
 }, "caves");
 system("cave1", true);
+// caverns that open into one another (§7.5): no walls between them, and no passages needed
 loc("bf-caves-1", "Upper caves", "bf-caves", {
-  access: "passages",
-  description: "Natural caverns of wet limestone, joined by low openings.",
+  access: "passages", bounded: false,
+  description: "Natural caverns of wet limestone that open into one another.",
   grid: { size: 10, unit: "ft" }, conditions: ["darkness"],
 }, "caves/upper");
 const CAVE1 = [
@@ -1096,11 +1097,6 @@ c1("bf-cave-dig", "The dig", { description: read("Here the cave changes: the wal
 const cave1Cells = {};
 CAVE1.forEach((row, y) => [...row].forEach((ch, x) => { if (CAVE1_ROOMS[ch]) (cave1Cells[ch] ||= []).push([x, y]); }));
 for (const [ch, id] of Object.entries(CAVE1_ROOMS)) region(id, "cave1", cave1Cells[ch]);
-link("bf-p-c1-mouth-bats", "Into the dark", "bf-cave-mouth", "bf-cave-bats", { nature: "opening" });
-link("bf-p-c1-bats-spiders", "Dry crawl", "bf-cave-bats", "bf-cave-spiders", { nature: "opening" });
-link("bf-p-c1-bats-pool", "Slope down", "bf-cave-bats", "bf-cave-pool", { nature: "opening" });
-link("bf-p-c1-pool-grotto", "Ledge", "bf-cave-pool", "bf-cave-grotto", { nature: "opening" });
-link("bf-p-c1-grotto-dig", "Low arch", "bf-cave-grotto", "bf-cave-dig", { nature: "opening" });
 // the mouth is in the side of the fell, on the edge between its hex and the slope below it (§8.7,
 // from 0.12): the hex below is on an even row, so the fell is up and to the right of it
 if (CAVES_AT[1] % 2 !== 1) throw new Error("the cave mouth is written for a hex of fell on an odd row");
@@ -1113,7 +1109,7 @@ terrain("bf-cave-pool", [[4, 7], [5, 7]], "deep-water");
 terrain("bf-cave-grotto", [[9, 8], [10, 8], [8, 9], [9, 9]], "difficult");
 inside("bf-cave-bats", { id: "bf-bats", type: "mob", name: "Bat swarm", creatures: [cre("Swarm of Bats", 2)], behavior: "Erupts at any bright light or loud noise, then scatters." });
 mark("bf-cave-bats", "bf-bats", [9, 3]);
-inside("bf-cave-spiders", { id: "bf-cave-spiders-mob", type: "mob", name: "Giant spiders", creatures: [cre("Giant Spider", 2)], behavior: "Hide in the webs above the crawl and drop on whoever comes through." });
+inside("bf-cave-spiders", { id: "bf-cave-spiders-mob", type: "mob", name: "Giant spiders", creatures: [cre("Giant Spider", 2)], behavior: "Hide in the webs above the way in and drop on whoever comes through." });
 mark("bf-cave-spiders", "bf-cave-spiders-mob", [13, 5]);
 inside("bf-cave-spiders", { id: "bf-web-husk", type: "loot", container: "a husk in the webs: a digger who wandered", coins: { sp: 9 }, items: [{ name: "Miner's pick", catalog: srd("Miner's Pick") }] });
 mark("bf-cave-spiders", "bf-web-husk", [14, 4]);

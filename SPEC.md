@@ -370,11 +370,13 @@ footprint: |2
 `bounded` (from 0.10) says how the party leaves a location placed on its parent's grid (§8.6).
 
 - **Bounded** (`true`, the default): a room, a building, a walled garden. Its outline is a wall, and the party leaves it only by a passage (§9).
-- **Unbounded** (`false`): open ground, such as the fields of a hexcrawl, a village street or a paddock. The party may cross from it into any **neighbour**: an unbounded location placed on the same grid and level that shares at least one edge with it (§13.2). No passage is needed, and the edge between them is a **boundary**, not a wall (§8.3).
+- **Unbounded** (`false`): open ground, such as the fields of a hexcrawl, a village street or a paddock, or the caverns of a natural cave, which open into one another. The party may cross from it into any **neighbour**: an unbounded location placed on the same grid and level that shares at least one edge with it (§13.2). No passage is needed, and the edge between them is a **boundary**, not a wall (§8.3).
 
 Both sides must be unbounded: from the street into the paddock is free, but from the street into the inn still takes its door, because the inn is bounded. Terrain still applies on open ground: a cell or a location of a kind that moves `impassable` (§7.6) cannot be entered, wherever its boundaries are.
 
 `bounded` is inherited (§7.3): written once on the map of a region, it covers every place on it. A place on that map that is closed, such as a walled village, says `bounded: true`, and its own places inherit that in turn. A site on one cell (§7.4) counts as that cell. A location with no `origin` has no neighbours, whatever its `bounded`.
+
+The outer edges that an unbounded location shares with no unbounded neighbour are still walls (§8.3). So a cave of several caverns is drawn with `bounded: false` on the location that holds them: rock all around, and nothing between one cavern and the next, however wide the opening. A cavern behind a door, or reached by a crawl with a check of its own, says `bounded: true` and takes a passage.
 
 A passage MAY still join two unbounded neighbours, to say something about where they meet: a bridge, a gate in a hedge, a ford with a check. It adds to the free crossing and does not replace it.
 
