@@ -1,6 +1,6 @@
 # OpenWorld Format — specification
 
-Version 0.13 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
+Version 0.14 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
 
 ## Contents
 
@@ -192,7 +192,7 @@ Both are set on the world or on a location and inherited (§7.3).
 ```json
 {
   "format": "openworld",
-  "version": "0.13",
+  "version": "0.14",
   "world": {
     "title": "The Misty Vale",
     "system": "dnd5e",
@@ -317,6 +317,7 @@ A location is any place that can be visited.
 | `ground` | kind of ground (§7.6) | What its ground is: forest, hills, marsh… How it is drawn and, from 0.11, how the party moves on it. A part of a group without one has its group's (§7.7). Since 0.10. |
 | `group` | boolean, default `false` | Its places are parts of it, laid on its parent's map, and it is never stood in (§7.7). Since 0.12. |
 | `footprint` | string | The cells a site covers on its parent's map, from `origin`, drawn as a shape (§7.4). Since 0.12. |
+| `surface` | surface (§8.10) | How the hex map its places are drawn on joins up with itself: a cylinder, or a sphere. Without one, the map is flat. Since 0.14. |
 | `grid` | grid (§4.8) | Cell size. Inherited (§7.3). |
 | `orientation` | orientation (§4.8) | Which way is up in the drawings. Inherited (§7.3). |
 
@@ -662,6 +663,75 @@ On a boundary (§8.3), an opening draws nothing more than the boundary itself, a
 **Ends that are apart** (from 0.13). When both ends of a passage are drawn on one plan and are not side by side (a tunnel that runs a mile under the hills from one gallery to another), consumers SHOULD draw an **ellipsis** between them: three dots spaced evenly on the straight line between its two ends, with its `length` (§9.1), if it has one, beside the middle dot. The dots say only that the two ends are joined, not where the passage goes: it may wind or turn back.
 
 A passage with a hidden side (§9.2) is drawn **shaded** on the DM's plan until it has been found from either end, or revealed; it is then drawn as its nature says. A plan shown to the players SHOULD NOT draw it at all until then.
+
+### 8.10 Maps that join up with themselves
+
+From 0.14. A hex map is flat unless the location whose map it is says otherwise with `surface`: a world where sailing west for long enough brings the party back from the east, or a whole globe.
+
+```yaml
+id: the-earth
+type: location
+bounded: false
+surface: { form: cylinder, width: 80 }
+```
+
+| Key | Value | Meaning |
+| --- | --- | --- |
+| `form` | `cylinder` or `sphere` | REQUIRED. |
+| `width` | integer, 3 to 1000 | REQUIRED for a cylinder, and only there: how many cells go round it. |
+| `divisions` | integer, 1 to 100 | REQUIRED for a sphere, and only there: in how many steps each edge of the icosahedron is cut. |
+
+- `surface` is about the map of the location that has it: the grid its children are placed on (§8.6), and its own `shape` if it has one. It is not inherited.
+- It is for hex maps only. A location with a `surface` MUST NOT be a group, and MUST NOT have both a `shape` and an `origin`: its map would be part of another one.
+- Everything is still written as a flat map, with `shape` and `origin`. Only what lies across a side changes: wherever this specification speaks of the neighbour of a cell, of cells that share an edge, or of the cell on the other side of a wall (§7.5, §8.3, §8.7, §13.2), it means the cell this section gives.
+
+**Cylinder.** Cells `(x, y)` and `(x + width, y)` are the same cell, on every row: the right side of column `width − 1` is the left side of column 0. A cylinder has no top or bottom but the last rows drawn on it; it suits a world without its poles.
+
+**Sphere.** Hexagons alone cannot close a sphere. The map is an icosahedron, whose 20 triangles are cut into hexagons: with `n` divisions it has `10n² + 2` cells, of which exactly 12 are **pentagons**, one on each of its corners. A pentagon is a cell like any other: it can belong to a location and hold anything a hexagon can. It has five sides.
+
+| `divisions` | Cells | Across a cell, on a world the size of the Earth |
+| --- | --- | --- |
+| 4 | 162 | 1,900 km |
+| 8 | 642 | 960 km |
+| 16 | 2,562 | 480 km |
+| 32 | 10,242 | 240 km |
+
+The sphere is written unfolded, with one corner at the north pole and one at the south. It has `5n` columns and the rows `0` to `3n`, and each row is a ring round the poles. Columns are counted modulo `5n`. In what follows, every division by 2 comes out whole.
+
+- **The middle**, rows `n` to `2n`, has every column from 0 to `5n − 1`, and joins its left side to its right one, like a cylinder.
+- **The north cap**, rows `0` to `n − 1`, has five teeth, numbered `k` from 0 to 4. On row `y`, tooth `k` has `y` cells, starting at column `k·n + (n mod 2 + n − y − y mod 2) / 2`. Row 0 has one cell, the pole, where tooth 0 would start.
+- **The south cap**, rows `2n + 1` to `3n`, has five teeth too. On row `y`, tooth `k` has `3n − y` cells, starting at column `k·n + (n + n mod 2) / 2 + (y − 2n − y mod 2) / 2`. Row `3n` has one cell, the pole, where tooth 0 would start.
+- The rest of the two caps are **gaps**: there is no cell there.
+
+With 2 divisions, 42 cells:
+
+```
+ .
+>. . . . .
+..........
+>..........
+..........
+> . . . . .
+  .
+```
+
+The gaps close up: the right edge of each tooth is the left edge of the next one. Between cells of the map a side leads where it does on a flat one (Appendix B). Where it would lead into a gap, or off the map:
+
+- **From the last cell of a row of a tooth**, `right` leads to the first cell of the same row of the next tooth, and the other side that faces the gap to the first cell of the row nearer the pole, in the next tooth (or to the pole).
+- **From the first cell of a row of a tooth**, two sides face the gap on its left. In the north cap, `up-left` leads to the last cell of the same row of the tooth before, and `left` to the last cell of the row below, in the tooth before. In the south cap, `down-left` leads to the last cell of the same row of the tooth before, and `left` to the last cell of the row above, in the tooth before. When the row below (in the north) or above (in the south) is part of the middle, the cell meant is the one just left of the cell that `down-left` (or `up-left`) leads to.
+- **Five corners on row `n`**, in columns `0`, `n`, `2n`, `3n` and `4n`, have no `up-left` side. **Five on row `2n`**, in columns `k·n + (n + n mod 2) / 2`, have no `down-left` side.
+- **The poles** have no `left` side. From the north pole, `down-left`, `down-right`, `right`, `up-right` and `up-left` lead to the first cells of teeth 0 to 4 on the next row, in that order; from the south pole, `up-left`, `up-right`, `right`, `down-right` and `down-left` do.
+
+Every side leads back: if `B` is across a side of `A`, then `A` is across one side of `B`, not always the opposite one.
+
+**Directions on a sphere.** Rows are rings, so the compass directions of §8.5 hold but in two cases. On the first cell of a row of a tooth, the two sides facing the gap turn with the map: in the north cap `up-left` has the direction of `left`, and `left` that of `down-left`; in the south cap `down-left` has that of `left`, and `left` that of `up-left`. And every side of the north pole is `s`, every side of the south pole `n`. The `orientation` of a sphere is `n`.
+
+**What is drawn on it.**
+
+- Every cell of a placed location MUST exist on the map. Columns past the last one wrap round, so a place across the join MAY be written in one piece, from an `origin` near the right side.
+- No cell of the map is drawn twice, by one location or by two on one level, whatever columns they are written in.
+
+*Informative.* A consumer SHOULD let the reader go round a cylinder without meeting an edge, and SHOULD draw a sphere as a globe or around the place shown, not only unfolded. The centre of a cell of a sphere, in the triangle of corners `A`, `B` and `C`, is the point `aA + bB + cC` pushed out to the sphere, where `a`, `b` and `c` are its distances in cells from the sides facing those corners, divided by `n`. The corners between the poles are at latitudes 26.57° north and south, 72° of longitude apart, the southern ones 36° further east than the northern ones. A consumer that does not know `surface` reads such a world as a flat map with a cut in it.
 
 ## 9. Passages
 
@@ -1049,6 +1119,7 @@ These rules need the whole world. A document that breaks one is not conforming.
 16. `entry` names a location that is a descendant of this one and not a template (from 0.9).
 17. Every `ground` and `terrain` value is a built-in kind or a key of `world.kinds`, and every kind the world declares that is not built-in has `moves` (from 0.11, §7.6).
 18. A group (from 0.12, §7.7) has a parent, no `shape`, no `origin` and no `site`, and at least one part; a part is a location with an `origin`.
+19. A location with a `surface` (from 0.14, §8.10) is not a group and does not have both a `shape` and an `origin`. What is drawn on its map is in hexes, every cell of it exists on that surface, and no cell of the surface is drawn twice. The `orientation` of a sphere is `n`.
 
 ### 15.3 Warnings
 
@@ -1075,7 +1146,7 @@ All MIT, on npm:
 
 ### 16.1 Versions
 
-`version` is `<major>.<minor>`. This document is version **0.13**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
+`version` is `<major>.<minor>`. This document is version **0.14**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 - A **minor** version only adds: new optional attributes, new values for open-ended strings, new object types, new warnings. A document valid in `x.y` is valid in `x.(y+1)`. Before 1.0 this is not guaranteed: a `0.y` version MAY change or remove anything, and says so in the changelog.
 - A **major** version MAY change or remove anything.
@@ -1161,7 +1232,7 @@ A placed shape uses the same formulas with `(x + origin.x, y + origin.y)`. On a 
 ```yaml
 # world.yaml
 format: openworld
-version: "0.13"
+version: "0.14"
 world:
   title: The Misty Vale
   system: dnd5e
@@ -1272,6 +1343,7 @@ A full example world, *Brackenford*, written for this format, is in [`examples/b
 | **Ancestor** | Any object up the `parent` chain |
 | **Boundary** | The edge between two unbounded neighbours: crossed anywhere, drawn as a thin line (§8.3) |
 | **Contained object** | A mob, loot, clue, npc, trap, fixture, event, encounter table, service or document |
+| **Cylinder**, **sphere** | Hex maps that join up with themselves (§8.10) |
 | **Document** | Something handed to the players, which they keep; the clues it holds are learned by reading it (§10.10) |
 | **Door** | A passage drawn on a cell with an outer edge, other than stairs and the like going up or down (§8.7) |
 | **Entry room** | Where a party going to a `passages` location without a passage is put: its `entry`, or the room chosen as §7.2 says |
