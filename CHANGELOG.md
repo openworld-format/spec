@@ -2,6 +2,13 @@
 
 Changes to the format, version by version: the specification ([`SPEC.md`](SPEC.md)), its schemas and its validation rules. A minor version only adds; a file valid in one minor version is valid in the next (SPEC.md §16.1). Changes to the site and the viewer are not listed here.
 
+## 0.14 — 2026-12-20
+
+### Added
+
+- **Maps that join up with themselves** (§8.10): `surface` on a location says that the hex map of its places is a **cylinder**, whose left side joins its right one, or a **sphere** of `10n² + 2` cells, 12 of them pentagons. Places are still written with `shape` and `origin` on a flat map; what changes is which cell lies across a side, and so neighbours, walls and passages.
+- §15.2, rule 19: what is drawn on such a map fits it.
+
 ## 0.13 — 2026-12-16
 
 ### Added
