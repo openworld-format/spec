@@ -1006,7 +1006,7 @@ A fixture or a loot with a `light` (from 0.15) is a **light source**: a candle, 
 
 - Both reaches are measured **from the source**, so `dim` is at least `bright`. Without a `source`, at least one of `bright` and `dim` is REQUIRED. A reach that is not given is the usual one of the `source`; without a `source`, `bright` is 0 and `dim` is `bright`. Once these are applied, `dim` MUST be at least `bright` (§15.2, rule 21).
 - Usual reaches are in feet; on a plan whose grid is in metres they are converted (§13.10).
-- `lit` and `fixed` are the world's start. Whether it burns now is state of play, like an open door (Appendix A): a consumer SHOULD let the DM light and put out a source that is not `fixed`.
+- `lit` and `fixed` are the world's start. Whether it burns now is state of play, like an open door (Appendix A): it burns when `<id>:lit` says so, else as its `lit` says (default `true`). A consumer SHOULD let the DM light and put out a source that is not `fixed`; for a `fixed` source `<id>:lit` is ignored and only `lit` counts.
 - A `light` object is inherited through `from` like any attribute (§11): replaced whole. An instance that only wants to be unlit writes its `source` again.
 - A source that has been put out, or a loot that has been taken (`<id>:done`, Appendix A), gives no light.
 
@@ -1155,7 +1155,7 @@ Three rolls, two of them in the forest; the leftover for the next journey is 0.2
 
 - **Levels of light**, darkest first: `dark`, `dim`, `bright`.
 - **A cell's own level** is the `light` (§7.8) of the location that holds it (§13.10: a cell of a child placed on the map belongs to the child; the map's own shape holds the others). `daylight` is first made `bright` or `dark` by the consumer. A cell whose light is **unstated** stays unstated, whatever burns near it. Light set on a place does not spill into its neighbours: only sources spread.
-- **A source** is a fixture or loot with a `light` (§10.11) that burns (its `lit`, else the state of play) and, for a loot, has not been taken. It raises cells to `bright` within its `bright` reach and to `dim` within its `dim` reach, and never lowers any: the level of a cell is the highest of its own and of all that reach it. A cell with an unstated light is never raised. The reaches are those of §10.11, converted to the unit of the grid.
+- **A source** is a fixture or loot with a `light` (§10.11) that burns (`<id>:lit` of the state of play if it says so, else its `lit`, default true; for a `fixed` source `<id>:lit` is ignored and only its `lit` counts) and, for a loot, has not been taken. It raises cells to `bright` within its `bright` reach and to `dim` within its `dim` reach, and never lowers any: the level of a cell is the highest of its own and of all that reach it. A cell with an unstated light is never raised. The reaches are those of §10.11, converted to the unit of the grid.
 - **Where a source is.** On the cell or cells where its legend character is drawn (§8.2); every such cell is a source of its own, with the reaches of the object. An object not drawn is at the **middle cell** of its location (§13.1), found as §13.10 finds the middle cell of a place, with every cell counting as one the traveller can enter. An object whose parent is another object (a lantern in a chest, a torch an npc carries) is where its nearest ancestor object that is drawn is, else as above. Nothing else is asked of containers and carriers: a closed chest does not hide the lantern in it (give it `lit: false`). A source whose location has no cell is nowhere, and lights nothing.
 - **One level.** A source lights the level (§13.6) its cells are on: for a location with an `origin`, its parent's level it is on; for the location whose own shape is the map, each of that map's levels in turn. It lights no other.
 - **Distance** is from the centre of the cell of the source to the centre of the other cell, in the grid's unit, with the centres of Appendix B (`(cx, cy)` times `grid.size`). A cell is **within** a reach when its distance is at most the reach; for `bright`, only a reach above 0 lights.
@@ -1340,7 +1340,7 @@ Play state is not part of the format (§1.4). Applications that want to exchange
 | `<id>:disarmed` | a trap has been disarmed |
 | `<passage>:a:found`, `<passage>:b:found` | a hidden side has been found from that end |
 | `<passage>:open` | the DM opened (`true`) or closed (`false`) a door; it replaces the door's `closure` from then on |
-| `<id>:lit` | the party lit (`true`) or put out (`false`) a light source (§10.11); it replaces its `lit` from then on |
+| `<id>:lit` | the party lit (`true`) or put out (`false`) a light source (§10.11); it replaces its `lit` from then on, unless the source is `fixed`, which ignores it |
 
 A clue counts as found when it is `done` or `found`, or when the document it sits in is `done`. What a mob carries (its loot, documents and clues) becomes reachable when the mob is `done`; consumers MAY then hand it to the party. An object with no state recorded is in its authored state.
 

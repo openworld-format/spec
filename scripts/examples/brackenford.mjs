@@ -603,7 +603,7 @@ if (ROAD_SECTIONS.length !== V.sections.length) throw new Error(`${V.sections.le
 // the road is one place, a group of sections (§7.7): only the ford has a name of its own
 loc("bf-road", "The Vale Road", "bf-vale", { group: true,
   description: "The road through the vale, from the west to the east: rutted and puddled, grass down the middle, winding round the high ground. It crosses the river only at the ford of Brackenford.",
-  notes: "On foot, 2 hexes an hour whatever the ground beside it. Roll on *On the road* once per 4 hours of travel." }, "vale/road");
+  notes: "On foot, 2 hexes an hour whatever the ground beside it." }, "vale/road");
 inside("bf-road", { id: "bf-road-table", type: "encounter-table", name: "On the road", from: "bf-t-on-road" });
 const roads = [];
 const majority = (ks) => { const n = {}; for (const k of ks) { const g = V.cells.get(k).ground; n[g] = (n[g] || 0) + 1; } return Object.entries(n).sort((a, b) => b[1] - a[1])[0][0]; };
