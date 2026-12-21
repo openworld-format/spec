@@ -13,6 +13,7 @@ Changes to the format, version by version: the specification ([`SPEC.md`](SPEC.m
 - **Light sources** (§10.11): a fixture or loot with `light: { source?, bright?, dim?, unit?, lit?, fixed? }`, such as a candle, lamp, lantern, torch, brazier, fireplace or campfire, that is lit or not. The world holds the start; whether it burns now is state of play (Appendix A, `<id>:lit`). What the party carries and whether it is day belong to the consumer.
 - **Light on a plan** (§13.12, informative): how a consumer works out the light of each cell from the places and the sources that burn, with walls, doors and the straight line between two centres, so that tools agree.
 - §15.2, rule 21: in a light source, `dim` is at least `bright` once the usual reaches are applied.
+- **Play state** (Appendix A): the keys `<table>:seq:<i>` (an entry of a `sequence` table has happened), `leftover` (what remains of the progress towards the next roll of a journey, §13.11) and `night` (whether `daylight` is dark, §7.8) are listed, with `<id>:lit`.
 
 ### Changed
 
