@@ -1,6 +1,6 @@
 {
   "format": "openworld",
-  "version": "0.14",
+  "version": "0.15",
   "world": {
     "title": "Brackenford",
     "system": "dnd5e-2024",
@@ -1668,7 +1668,10 @@
       "type": "encounter-table",
       "name": "Off the road",
       "die": "d8",
-      "when": "Once per 4 hours of travel off the road; an encounter on 1–2 on a d6, then roll here.",
+      "travel": {
+        "hours": 4,
+        "chance": "2 in 6"
+      },
       "entries": [
         {
           "range": 1,
@@ -1713,7 +1716,10 @@
       "type": "encounter-table",
       "name": "On the road",
       "die": "d8",
-      "when": "Once per 4 hours of travel on the road; an encounter on 1 on a d6, then roll here.",
+      "travel": {
+        "hours": 4,
+        "chance": "1 in 6"
+      },
       "entries": [
         {
           "range": "1-2",

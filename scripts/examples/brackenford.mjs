@@ -177,7 +177,7 @@ function emitShapes() {
 // =====================================================================================
 files.push(["world.yaml", {
   format: "openworld",
-  version: "0.14",
+  version: "0.15",
   world: {
     title: "Brackenford",
     system: "dnd5e-2024",
@@ -209,7 +209,7 @@ tpl({ id: "bf-t-bandits", type: "mob", name: "Road bandits", creatures: [cre("Ba
   behavior: "Block the road with a felled tree and ask for a toll of 5 gp a head. Fight only if refused, and scatter when the captain falls." });
 tpl({ id: "bf-t-boar", type: "mob", name: "Wild boar", creatures: [cre("Boar")], behavior: "Charges anything that comes between it and its sounder." });
 tpl({ id: "bf-t-spiders", type: "mob", name: "Giant spiders", creatures: [cre("Giant Spider", 2)], behavior: "Wait in the canopy and drop on the last in line." });
-tpl({ id: "bf-t-off-road", type: "encounter-table", name: "Off the road", die: "d8", when: "Once per 4 hours of travel off the road; an encounter on 1–2 on a d6, then roll here.",
+tpl({ id: "bf-t-off-road", type: "encounter-table", name: "Off the road", die: "d8", travel: { hours: 4, chance: "2 in 6" },
   entries: [
     { range: 1, text: "A wolf pack on a fresh trail.", mob: "bf-t-wolves" },
     { range: 2, text: "A wild boar, rooting; it charges if approached.", mob: "bf-t-boar" },
@@ -573,8 +573,7 @@ for (const k of Object.keys(REGIONS)) if (!usedRegions.has(k)) throw new Error(`
 const partAt = (x, y) => valeOwner.get(K(x, y)) ?? (() => { throw new Error(`no part of the vale at ${x},${y}`); })();
 
 // the road, in sections of 2 to 4 hexes
-tpl({ id: "bf-t-on-road", type: "encounter-table", name: "On the road", die: "d8",
-  when: "Once per 4 hours of travel on the road; an encounter on 1 on a d6, then roll here.",
+tpl({ id: "bf-t-on-road", type: "encounter-table", name: "On the road", die: "d8", travel: { hours: 4, chance: "1 in 6" },
   entries: [
     { range: "1-2", text: "A tinker's cart going to Brackenford, pots clanking. The tinker trades gossip for news." },
     { range: 3, text: "Pilgrims bound for the Chapel of the Dawn, singing badly." },
