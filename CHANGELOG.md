@@ -4,6 +4,10 @@ Changes to the format, version by version: the specification ([`SPEC.md`](SPEC.m
 
 ## 0.14 — 2026-12-20
 
+### Clarified
+
+- **Measuring a route** (§13.10, informative): how a consumer finds the quickest way between two places on a hex map, with its distance and time, so that tools agree. The pace belongs to the traveller, not to the world: nothing is added to the format, its schemas or its examples.
+
 ### Added
 
 - **Maps that join up with themselves** (§8.10): `surface` on a location says that the hex map of its places is a **cylinder**, whose left side joins its right one, or a **sphere** of `10n² + 2` cells, 12 of them pentagons. Places are still written with `shape` and `origin` on a flat map; what changes is which cell lies across a side, and so neighbours, walls and passages.
