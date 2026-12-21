@@ -20,7 +20,7 @@
     "example": "node scripts/examples/brackenford.mjs examples/brackenford && openworld-validator examples/brackenford --out examples/brackenford.owf"
   },
   "devDependencies": {
-    "openworld-validator": "^0.8.0",
+    "openworld-validator": "^0.9.0",
     "yaml": "^2.9.1"
   }
 }
