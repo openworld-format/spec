@@ -4,7 +4,7 @@ Changes to the format, version by version: the specification ([`SPEC.md`](SPEC.m
 
 ## 0.14 — 2026-12-20
 
-### Clarified
+### Clarified (2026-12-21)
 
 - **Measuring a route** (§13.10, informative): how a consumer finds the quickest way between two places on a hex map, with its distance and time, so that tools agree. The pace belongs to the traveller, not to the world: nothing is added to the format, its schemas or its examples.
 
