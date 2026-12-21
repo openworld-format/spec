@@ -1,6 +1,6 @@
 # OpenWorld Format — specification
 
-Version 0.14 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
+Version 0.15 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
 
 ## Contents
 
@@ -192,7 +192,7 @@ Both are set on the world or on a location and inherited (§7.3).
 ```json
 {
   "format": "openworld",
-  "version": "0.14",
+  "version": "0.15",
   "world": {
     "title": "The Misty Vale",
     "system": "dnd5e",
@@ -725,6 +725,7 @@ The gaps close up: the right edge of each tooth is the left edge of the next one
 Every side leads back: if `B` is across a side of `A`, then `A` is across one side of `B`, not always the opposite one.
 
 **Directions on a sphere.** Rows are rings, so the compass directions of §8.5 hold but in two cases. On the first cell of a row of a tooth, the two sides facing the gap turn with the map: in the north cap `up-left` has the direction of `left`, and `left` that of `down-left`; in the south cap `down-left` has that of `left`, and `left` that of `up-left`. And every side of the north pole is `s`, every side of the south pole `n`. The `orientation` of a sphere is `n`.
+20. The `travel` of an encounter table (from 0.15, §10.8) has `chance` as `"<n> in <m>"` with integers 1 ≤ n ≤ m. (The schema checks the form, and `hours` above 0; it cannot compare n with m.)
 
 **What is drawn on it.**
 
@@ -896,8 +897,16 @@ The children of an event appear when it happens.
 | --- | --- | --- |
 | `mode` | `roll` (default), `sequence` | `roll`: roll the die. `sequence`: the entries happen in order, one each time, with no die. |
 | `die` | `d<N>`, e.g. `d12` | REQUIRED when `mode` is `roll` |
-| `when` | string | When to roll, or when the next entry happens: "each hour of travel" |
+| `when` | string | When to roll, or when the next entry happens, in words: "when the party camps". What `travel` can say, it says. |
+| `travel` | `{ hours, chance? }` | From 0.15. How often and how likely a journey brings the table up: see below and §13.11. |
 | `entries` | list of entries, at least one | REQUIRED unless `from` is set |
+
+`travel` (from 0.15) lets tools roll on the table while the party travels. How often and how likely belong to the world; the pace belongs to the traveller and is not written here.
+
+- `hours`: REQUIRED in `travel`; a number above 0. One roll per that many hours of travel.
+- `chance`: OPTIONAL; a string `"<n> in <m>"` of two integers with 1 ≤ n ≤ m, e.g. `"1 in 6"`. Each roll brings an encounter with that chance; without `chance` it always does. When it does, the table is rolled on, or, in `sequence` mode, the next entry happens.
+- `travel` works in both modes, and, like any attribute, comes through `from` (§11). A table without `travel` is never rolled on by travelling; its `when`, if any, is for the DM.
+- A place SHOULD have at most one table with `travel` (§15.3, warning 9). If it has several, the first, in the order the world gives them, counts.
 
 An **entry** is `{ range?, text?, mob? }`:
 
@@ -1059,6 +1068,29 @@ When an object has no `name`, consumers SHOULD show a stand-in rather than its i
 
 (Through the forest, factor 2, costs 2 + 2 + 1 = 5.)
 
+### 13.11 Encounters on a journey
+
+*Informative.* From 0.15. A consumer that moves a party along a route (§13.10) and rolls for encounters on the way SHOULD do it as follows, so that tools agree. The tables say how often and how likely (`travel`, §10.8); the traveller's pace and the length of a day of travel are the consumer's. Nothing here is written in the world: the leftover below and the entries used up in `sequence` mode belong to the state of play.
+
+- **Which table.** For a cell, the table with `travel` (after §11) of the location that holds it (§8.6; for a part, §7.7); else of its group; else of the nearest location above that has one, up to the root. A location's tables are those whose `parent` it is; when it has several with `travel`, the first in the order of `objects` counts. When there is none, no rolls are made in that cell.
+- **One clock.** The journey keeps one number, its **progress**, which starts at the **leftover** of the last journey of the party (0 at first, and always 0 ≤ leftover < 1). Each step of the route takes time, in hours: its cost (§13.10) times `grid.size`, divided by the pace, times the hours of travel in a day. That time is spent in the cell entered, and adds time / `hours` to the progress, `hours` being the one of that cell's table. A cell with no table adds nothing. The cell the route starts on costs nothing and adds nothing.
+- **Rolls.** Each time the progress reaches a whole number, one roll is made, on the table of the cell being entered, at that moment: several can fall in one step, when it is long and the table's `hours` are short. Take the progress back by 1 after each roll. Rolls are made in the order along the route.
+- **Rounding.** A progress less than 10⁻⁹ below a whole number counts as having reached it. In practice: add the step's share to the progress; while the progress is at least 1 − 10⁻⁹, make a roll and subtract 1; at the end of the journey the leftover is the progress, taken as 0 if it came out below 0. So 8 hours of travel on a table of 4 hours make exactly 2 rolls, however the steps add up (ten steps of 0.8 hours that sum to 8 do not fall short of the second roll through a rounding error).
+- **A roll.** First the chance, if the table has one: roll a die of m sides; there is an encounter on a result of n or less, none otherwise. Then the table. In `roll` mode: roll its `die`; the entry whose `range` holds the result happens; if no entry's range holds it, nothing happens. In `sequence` mode: the next entry not yet used by this table happens; when all are used, nothing happens. An entry happens as §10.8 says: its `text` and its `mob` (§11).
+- **Where the time is unknown** (§13.10: no `grid`, or a pace that cannot be converted to the unit of the grid) there are no rolls, and the leftover stays as it was.
+- **The consumer** chooses how many hours of travel make a day (8, 10, 12…), and keeps the leftover and the entries used up; neither is written in the world.
+
+*Example.* Pace 24 mi per day, 8 hours of travel in a day, so 3 mi an hour; `grid.size` 6 mi: an open cell takes 2 hours. Slow factor 2. The leftover is 0.25. The route enters four cells: two of the road (open; its table has `travel: { hours: 4, chance: "1 in 6" }`), one of a forest (difficult; its table has `travel: { hours: 2 }`, which is always an encounter) and one of grassland with no table above it.
+
+| Cell entered | Time | Table | Added | Progress | Rolls |
+| --- | --- | --- | --- | --- | --- |
+| 1, road | 2 h | `hours: 4` | 0.5 | 0.25 + 0.5 = 0.75 | none |
+| 2, road | 2 h | `hours: 4` | 0.5 | 1.25 | one, on the road table: a d6, an encounter on 1; then the table. Progress 0.25. |
+| 3, forest | 4 h | `hours: 2` | 2 | 2.25 | two, on the forest table, each an encounter. Progress 0.25. |
+| 4, grassland | 2 h | none | 0 | 0.25 | none |
+
+Three rolls, two of them in the forest; the leftover for the next journey is 0.25.
+
 ## 14. Serialization
 
 The model has two forms. Both are UTF-8 text.
@@ -1155,6 +1187,7 @@ A document with warnings is conforming. Linters SHOULD report them; editors SHOU
 6. *(Removed in 0.7.)*
 7. A passage of nature `opening` with a `closure` other than `open`, a `lock` or a `key` (§9.4).
 8. A location with no `name` that is not a part of a named group (from 0.12, §7.7): it can only be shown as "Location".
+9. Two or more encounter tables with `travel` (from 0.15, after §11) in one place, that is, with the same `parent` (§10.8). The first counts (§13.11).
 
 ### 15.4 Reference tools
 
@@ -1168,7 +1201,7 @@ All MIT, on npm:
 
 ### 16.1 Versions
 
-`version` is `<major>.<minor>`. This document is version **0.14**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
+`version` is `<major>.<minor>`. This document is version **0.15**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 - A **minor** version only adds: new optional attributes, new values for open-ended strings, new object types, new warnings. A document valid in `x.y` is valid in `x.(y+1)`. Before 1.0 this is not guaranteed: a `0.y` version MAY change or remove anything, and says so in the changelog.
 - A **major** version MAY change or remove anything.
@@ -1254,7 +1287,7 @@ A placed shape uses the same formulas with `(x + origin.x, y + origin.y)`. On a 
 ```yaml
 # world.yaml
 format: openworld
-version: "0.14"
+version: "0.15"
 world:
   title: The Misty Vale
   system: dnd5e
@@ -1368,6 +1401,7 @@ A full example world, *Brackenford*, written for this format, is in [`examples/b
 | **Cylinder**, **sphere** | Hex maps that join up with themselves (§8.10) |
 | **Document** | Something handed to the players, which they keep; the clues it holds are learned by reading it (§10.10) |
 | **Door** | A passage drawn on a cell with an outer edge, other than stairs and the like going up or down (§8.7) |
+| **Leftover** | What remains of the progress towards the next roll when a journey ends; state of play, not written in the world (§13.11) |
 | **Entry room** | Where a party going to a `passages` location without a passage is put: its `entry`, or the room chosen as §7.2 says |
 | **Exit** | A passage seen from one of its ends (§13.2) |
 | **Footprint** | The cells a site covers on its parent's map, when it covers more than one (§7.4) |

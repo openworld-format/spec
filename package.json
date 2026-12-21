@@ -1,6 +1,6 @@
 {
   "name": "openworld-spec",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "private": true,
   "description": "The OpenWorld Format: specification, JSON Schemas and example worlds",
   "license": "CC-BY-4.0 AND MIT",

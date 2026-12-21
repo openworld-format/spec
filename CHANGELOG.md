@@ -2,6 +2,18 @@
 
 Changes to the format, version by version: the specification ([`SPEC.md`](SPEC.md)), its schemas and its validation rules. A minor version only adds; a file valid in one minor version is valid in the next (SPEC.md §16.1). Changes to the site and the viewer are not listed here.
 
+## 0.15 — 2026-12-21
+
+### Added
+
+- **`travel`** on an encounter table (§10.8): `{ hours, chance? }`, one roll per that many hours of travel, each bringing an encounter with the chance `"<n> in <m>"` (always, without it). How often and how likely belong to the world; the pace belongs to the traveller and stays out of the format. It works in both modes and comes through `from`. A table without `travel` is never rolled on by travelling.
+- **Encounters on a journey** (§13.11, informative): how a consumer rolls along a route (§13.10) so that tools agree: which table a cell uses, one progress for the whole journey with a leftover from one journey to the next, rounding, and what a roll is.
+- §15.2, rule 20: in `chance`, 1 ≤ n ≤ m. §15.3, warning 9: several tables with `travel` in one place.
+
+### Changed
+
+- The example world *Brackenford*: its tables for the road and off it say their odds with `travel` instead of in `when`.
+
 ## 0.14 — 2026-12-20
 
 ### Clarified (2026-12-21)
