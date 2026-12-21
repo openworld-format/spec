@@ -177,7 +177,7 @@ function emitShapes() {
 // =====================================================================================
 files.push(["world.yaml", {
   format: "openworld",
-  version: "0.14",
+  version: "0.15",
   world: {
     title: "Brackenford",
     system: "dnd5e-2024",
@@ -209,7 +209,7 @@ tpl({ id: "bf-t-bandits", type: "mob", name: "Road bandits", creatures: [cre("Ba
   behavior: "Block the road with a felled tree and ask for a toll of 5 gp a head. Fight only if refused, and scatter when the captain falls." });
 tpl({ id: "bf-t-boar", type: "mob", name: "Wild boar", creatures: [cre("Boar")], behavior: "Charges anything that comes between it and its sounder." });
 tpl({ id: "bf-t-spiders", type: "mob", name: "Giant spiders", creatures: [cre("Giant Spider", 2)], behavior: "Wait in the canopy and drop on the last in line." });
-tpl({ id: "bf-t-off-road", type: "encounter-table", name: "Off the road", die: "d8", when: "Once per 4 hours of travel off the road; an encounter on 1–2 on a d6, then roll here.",
+tpl({ id: "bf-t-off-road", type: "encounter-table", name: "Off the road", die: "d8", travel: { hours: 4, chance: "2 in 6" },
   entries: [
     { range: 1, text: "A wolf pack on a fresh trail.", mob: "bf-t-wolves" },
     { range: 2, text: "A wild boar, rooting; it charges if approached.", mob: "bf-t-boar" },
@@ -230,6 +230,7 @@ tpl({ id: "bf-t-off-road", type: "encounter-table", name: "Off the road", die: "
 // (§7.4); the caves are under the fells, not on the map, and are entered from it by their mouth and
 // by an old shaft.
 loc("bf-vale", "The Bracken Vale", null, {
+  light: "daylight",
   description: [
     "A green vale ringed by hills and old forest: pasture and bracken along a winding road, a quick river running down from the northern fells, too deep to wade except at the ford of Brackenford, and the Greywood closing in on every side.",
     "",
@@ -573,8 +574,7 @@ for (const k of Object.keys(REGIONS)) if (!usedRegions.has(k)) throw new Error(`
 const partAt = (x, y) => valeOwner.get(K(x, y)) ?? (() => { throw new Error(`no part of the vale at ${x},${y}`); })();
 
 // the road, in sections of 2 to 4 hexes
-tpl({ id: "bf-t-on-road", type: "encounter-table", name: "On the road", die: "d8",
-  when: "Once per 4 hours of travel on the road; an encounter on 1 on a d6, then roll here.",
+tpl({ id: "bf-t-on-road", type: "encounter-table", name: "On the road", die: "d8", travel: { hours: 4, chance: "1 in 6" },
   entries: [
     { range: "1-2", text: "A tinker's cart going to Brackenford, pots clanking. The tinker trades gossip for news." },
     { range: 3, text: "Pilgrims bound for the Chapel of the Dawn, singing badly." },
@@ -603,7 +603,7 @@ if (ROAD_SECTIONS.length !== V.sections.length) throw new Error(`${V.sections.le
 // the road is one place, a group of sections (§7.7): only the ford has a name of its own
 loc("bf-road", "The Vale Road", "bf-vale", { group: true,
   description: "The road through the vale, from the west to the east: rutted and puddled, grass down the middle, winding round the high ground. It crosses the river only at the ford of Brackenford.",
-  notes: "On foot, 2 hexes an hour whatever the ground beside it. Roll on *On the road* once per 4 hours of travel." }, "vale/road");
+  notes: "On foot, 2 hexes an hour whatever the ground beside it." }, "vale/road");
 inside("bf-road", { id: "bf-road-table", type: "encounter-table", name: "On the road", from: "bf-t-on-road" });
 const roads = [];
 const majority = (ks) => { const n = {}; for (const k of ks) { const g = V.cells.get(k).ground; n[g] = (n[g] || 0) + 1; } return Object.entries(n).sort((a, b) => b[1] - a[1])[0][0]; };
@@ -810,7 +810,7 @@ inside("bf-inn-common", { id: "bf-inn-service", type: "service", name: "The Ford
 inside("bf-inn-common", { id: "bf-inn-regulars", type: "npc", name: "The regulars", role: "villagers", catalog: srd("Commoner"), attitude: "neutral",
   description: "Farmers and drovers at the long tables, arguing about sheep prices." });
 mark("bf-inn-common", "bf-inn-regulars", [2, 7]);
-inside("bf-inn-common", { id: "bf-hearth", type: "fixture", name: "The great hearth", description: "Big enough to roast an ox. Two dogs sleep in front of it." });
+inside("bf-inn-common", { id: "bf-hearth", type: "fixture", name: "The great hearth", light: { source: "fireplace" }, description: "Big enough to roast an ox. Two dogs sleep in front of it." });
 mark("bf-inn-common", "bf-hearth", [0, 7]);
 inside("bf-inn-kitchen", { id: "bf-ma-petch", type: "npc", name: "Ma Petch", role: "cook", catalog: srd("Commoner"), attitude: "neutral", personality: "Fierce, flour to the elbows, soft on stray children." });
 mark("bf-inn-kitchen", "bf-ma-petch", [2, 1]);
@@ -906,7 +906,7 @@ loc("bf-manor", "Bracken Hall", "bf-village", {
 }, "village/manor");
 region("bf-manor", "village", rect(24, 16, 41, 29));
 const MN = [24, 16];
-const mRoom = (id, name, level, extra) => loc(id, name, "bf-manor", { level, ...extra }, "village/manor");
+const mRoom = (id, name, level, extra) => loc(id, name, "bf-manor", { level, ...(level === "cellar" ? { light: "dark" } : {}), ...extra }, "village/manor");
 mRoom("bf-manor-forecourt", "Forecourt", "ground", { description: "Raked gravel between the gates and the front steps, with a mounting block and two clipped yews." });
 mRoom("bf-manor-entrance", "Entrance hall", "ground", { description: read("A cold hall of chequered stone with antlers on the walls and a portrait of a woman in armour over the cold fireplace.") });
 mRoom("bf-manor-great-hall", "Great hall", "ground", { description: "A long hall with a hammer-beam roof, a high table and faded banners of a green boar." });
@@ -943,6 +943,8 @@ link("bf-p-manor-chamber", "Chamber door", "bf-manor-gallery", "bf-manor-chamber
 link("bf-p-manor-guest", "Guest door", "bf-manor-gallery", "bf-manor-guest", { nature: "door" }, { near: [6, 11] });
 link("bf-p-manor-library", "Library door", "bf-manor-gallery", "bf-manor-library", { nature: "door" }, { near: [11, 5] });
 link("bf-p-manor-steward", "Steward's door", "bf-manor-gallery", "bf-manor-steward-room", { nature: "door", closure: "locked", lock: chk("Dexterity (Thieves' Tools)", 12), key: ["bf-steward-keys"] }, { near: [11, 11] });
+inside("bf-manor-stairfoot", { id: "bf-manor-stair-lamp", type: "fixture", name: "Lamp on a hook", light: { source: "lamp" }, description: "A small oil lamp hung from an iron hook." });
+mark("bf-manor-stairfoot", "bf-manor-stair-lamp", [8, 10]);
 link("bf-p-manor-wine", "Wine cellar", "bf-manor-stairfoot", "bf-manor-wine", { nature: "opening" }, { width: 2 });
 link("bf-p-manor-storeroom", "Storeroom door", "bf-manor-stairfoot", "bf-manor-storeroom", { nature: "door" });
 link("bf-p-manor-vault", "Hidden door", "bf-manor-stairfoot", "bf-manor-vault", { nature: "door",
@@ -1062,7 +1064,7 @@ xlink("bf-p-mill-lane-exit", "Top of Mill Lane", partAt(...NORTH), NORTH, "bf-la
 // the caves are under the North Fells, not on the map of the vale: they are entered from it, by
 // their mouth in the side of a hex of fell, and by an old shaft further south
 loc("bf-caves", "The Bracken Caves", "bf-vale", {
-  access: "passages", site: "cave", entry: "bf-cave-mouth", bounded: true,
+  access: "passages", site: "cave", entry: "bf-cave-mouth", bounded: true, light: "dark",
   description: "A cave under the north-east fells, hidden by bracken, that goes further down than anyone in the village knows.",
 }, "caves");
 system("cave1", true);
@@ -1070,7 +1072,7 @@ system("cave1", true);
 loc("bf-caves-1", "Upper caves", "bf-caves", {
   access: "passages", bounded: false,
   description: "Natural caverns of wet limestone that open into one another.",
-  grid: { size: 10, unit: "ft" }, conditions: ["darkness"],
+  grid: { size: 10, unit: "ft" },
 }, "caves/upper");
 const CAVE1 = [
   "    AAA         ",
@@ -1088,11 +1090,11 @@ const CAVE1 = [
 ];
 const CAVE1_ROOMS = { A: "bf-cave-mouth", B: "bf-cave-bats", C: "bf-cave-spiders", D: "bf-cave-pool", E: "bf-cave-grotto", F: "bf-cave-dig" };
 const c1 = (id, name, extra) => loc(id, name, "bf-caves-1", extra, "caves/upper");
-c1("bf-cave-mouth", "Cave mouth", { description: read("Behind a curtain of bracken the hillside opens into a low cave. Daylight reaches a few yards in; beyond, the floor slopes down into the dark and the air smells of wet stone.") });
+c1("bf-cave-mouth", "Cave mouth", { light: "dim", description: read("Behind a curtain of bracken the hillside opens into a low cave. Daylight reaches a few yards in; beyond, the floor slopes down into the dark and the air smells of wet stone.") });
 c1("bf-cave-bats", "Bat roost", { description: "A high cavern whose ceiling moves: thousands of bats. The floor is deep in guano." });
 c1("bf-cave-spiders", "Spider gallery", { description: "A dry side cavern hung with old webs, thick as sailcloth, and the husks of things caught in them." });
 c1("bf-cave-pool", "The black pool", { description: read("The cavern floor drops into still black water. Your light does not reach the bottom.") });
-c1("bf-cave-grotto", "Fungus grotto", { description: "A low grotto where fallen rock is furred with pale fungus that glows faintly." });
+c1("bf-cave-grotto", "Fungus grotto", { light: "dim", description: "A low grotto where fallen rock is furred with pale fungus that glows faintly." });
 c1("bf-cave-dig", "The dig", { description: read("Here the cave changes: the walls are cut square, there are pick marks on the rock, and a stair of dressed stone goes down into a black doorway.") });
 const cave1Cells = {};
 CAVE1.forEach((row, y) => [...row].forEach((ch, x) => { if (CAVE1_ROOMS[ch]) (cave1Cells[ch] ||= []).push([x, y]); }));
@@ -1130,7 +1132,7 @@ system("cave2", false);
 loc("bf-caves-2", "The workings", "bf-caves", {
   access: "passages",
   description: "Galleries and rooms cut square into the rock by miners: someone has been digging here for months.",
-  grid: { size: 5, unit: "ft" }, conditions: ["darkness"],
+  grid: { size: 5, unit: "ft" },
 }, "caves/workings");
 const c2 = (id, name, extra) => loc(id, name, "bf-caves-2", extra, "caves/workings");
 c2("bf-w-stairhead", "Stair foot", { description: "The stair from the caves above ends in a square room with a rack of lanterns." });
@@ -1159,8 +1161,12 @@ link("bf-p-w-iron-door", "Iron door", "bf-w-cross", "bf-w-hall", { nature: "door
 link("bf-p-w-study", "Secret door", "bf-w-hall", "bf-w-study", { nature: "door",
   side_a: { visibility: "hidden", discovery: chk("Intelligence (Investigation)", 15), label: "one of the carved panels" } });
 terrain("bf-w-collapse", rect(20, 0, 27, 3), "difficult");
-inside("bf-w-stairhead", { id: "bf-lantern-rack", type: "fixture", name: "Lantern rack", description: "Six hooded lanterns, two of them filled." });
+inside("bf-w-stairhead", { id: "bf-lantern-rack", type: "fixture", name: "Lantern rack", light: { source: "lantern", lit: false }, description: "Six hooded lanterns, two of them filled." });
 mark("bf-w-stairhead", "bf-lantern-rack", [2, 0]);
+inside("bf-w-guardroom", { id: "bf-w-brazier", type: "fixture", name: "Brazier", light: { source: "brazier" }, description: "A basin of glowing coals on three legs." });
+mark("bf-w-guardroom", "bf-w-brazier", [3, 9]);
+inside("bf-w-hall", { id: "bf-w-hall-lamps", type: "fixture", name: "Cold blue lamps", light: { source: "lamp", fixed: true }, description: "Lamps of pale blue glass set in the walls, burning without oil and without a flicker." });
+mark("bf-w-hall", "bf-w-hall-lamps", [7, 17], [13, 17], [19, 17], [7, 20], [13, 20], [19, 20]);
 inside("bf-w-ore", { id: "bf-ore-ooze", type: "mob", name: "Ochre jelly in the ore", creatures: [cre("Gray Ooze", 2)], behavior: "Seeps out of the heaps of rock when disturbed." });
 mark("bf-w-ore", "bf-ore-ooze", [11, 1]);
 inside("bf-w-ore", { id: "bf-silver-ore", type: "loot", name: "Silver ore", container: "sacks by the door", items: [{ name: "Sack of silver ore", quantity: 6, value: "20 gp each" }] });
@@ -1235,7 +1241,7 @@ inside("bf-w-old", { id: "bf-old-ghouls", type: "mob", name: "Things in the old 
 mark("bf-w-old", "bf-old-ghouls", [22, 27]);
 inside("bf-w-old", { id: "bf-old-carving", type: "fixture", name: "Carved ring", description: "A ring of symbols cut into the tunnel wall, the same as the ones in the master's hall, worn almost smooth." });
 mark("bf-w-old", "bf-old-carving", [16, 25]);
-inside("bf-w-shrine", { id: "bf-shrine-niche", type: "fixture", name: "The shrine", description: "A niche with a crude stone figure of a woman holding a lamp, candle stubs and a bowl of copper coins.",
+inside("bf-w-shrine", { id: "bf-shrine-niche", type: "fixture", name: "The shrine", light: { source: "candle", lit: false }, description: "A niche with a crude stone figure of a woman holding a lamp, candle stubs and a bowl of copper coins.",
   interactions: "Whoever leaves a coin and lights a candle has advantage on their next saving throw underground, until they next see daylight. Taking the coins brings nothing but bad luck." });
 mark("bf-w-shrine", "bf-shrine-niche", [8, 26]);
 inside("bf-w-shrine", { id: "bf-shrine-names", type: "document", name: "Names on the wall", form: "inscription",

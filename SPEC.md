@@ -1,6 +1,6 @@
 # OpenWorld Format — specification
 
-Version 0.14 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
+Version 0.15 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
 
 ## Contents
 
@@ -192,7 +192,7 @@ Both are set on the world or on a location and inherited (§7.3).
 ```json
 {
   "format": "openworld",
-  "version": "0.14",
+  "version": "0.15",
   "world": {
     "title": "The Misty Vale",
     "system": "dnd5e",
@@ -304,7 +304,8 @@ A location is any place that can be visited.
 | Attribute | Value | Meaning |
 | --- | --- | --- |
 | `access` | `open` (default), `passages` | How its children are reached (§7.2) |
-| `conditions` | list of strings | Darkness, fog, magical silence, bitter cold… Free text. How hard the ground is to cross is its `ground` and `terrain`, not a condition. |
+| `conditions` | list of strings | Fog, magical silence, bitter cold… Free text. How hard the ground is to cross is its `ground` and `terrain`, and (from 0.15) how lit it is is its `light`, not conditions. |
+| `light` | `bright`, `dim`, `dark`, `daylight` | How lit the place is (§7.8). Inherited in its own way (§7.8). Since 0.15. |
 | `shape` | string | Text floor plan (§8) |
 | `legend` | map of one character → id | What the non-built-in characters of `shape` stand for (§8.2) |
 | `terrain` | map of one character → kind of ground | Cells of `shape` of another kind than the location's ground: rubble, water, a cliff (§8.8). Since 0.4. |
@@ -339,6 +340,8 @@ A location with no child locations is a room; `access` makes no difference to it
 ### 7.3 Inherited attributes
 
 `grid`, `orientation` and (from 0.10) `bounded` are inherited. The value for a location is its own, else its nearest ancestor's, else the world's (`world.grid`, `world.orientation`), else none for `grid`, `{ up: n }` for `orientation` and `true` for `bounded`. The whole object is inherited, not its keys one by one.
+
+`light` (from 0.15) is inherited too, but as a single value: see §7.8.
 
 ### 7.4 Sites
 
@@ -478,6 +481,21 @@ origin: { x: 12, y: 9 }
 - Anything else in the group, such as an encounter table or a description of the whole, is in the group, not in each part.
 
 **Drawing** (informative). Consumers SHOULD draw a group's name once over each stretch of its parts that have no name of their own, and the edges between two parts of one group fainter than other boundaries, or not at all: the map reads as one Greywood, with its named places in it. A group is outlined by the edges of its parts with the rest of the map.
+
+### 7.8 Light
+
+`light` (from 0.15) says how lit a place is, whatever the party brings:
+
+| Value | Meaning |
+| --- | --- |
+| `bright` | Lit well: a hall of torches, a lit street |
+| `dim` | Twilight, a few embers, moonlight |
+| `dark` | No light at all |
+| `daylight` | Lit by the sun: bright by day and dark by night. Which of the two is the consumer's (it knows the time of day). |
+
+- A location without `light` has that of the **nearest location above it that says one** (its group included, §7.7), else its light is **unstated**: the world says nothing about it, and consumers show the place as they always did.
+- What the party brings (the light they carry, darkvision, whether it is day or night) belongs to the consumer, as the pace of a traveller does (§13.10). So do the rules of the game system on what one can see in each kind of light.
+- Lamps, candles, fireplaces and the like are objects, not values of `light` (§10.11). How a source adds to the light of a place on a plan is told in §13.12.
 
 ## 8. Floor plans: shape, scale, orientation
 
@@ -822,6 +840,7 @@ A mob MAY hold the loot, documents and clues it carries, as its children (§6.3)
 | `items` | list of item entries | One entry for a single item, several for a hoard |
 | `coins` | `{ pp?, gp?, ep?, sp?, cp? }`, integers ≥ 0 | Platinum, gold, electrum, silver, copper |
 | `container` | string | Chest, corpse, under the floorboards |
+| `light` | light source (§10.11) | It gives light: a lantern, a torch. Since 0.15. |
 
 An **item entry** is:
 
@@ -877,6 +896,7 @@ Damage dice and types go in `ext` (e.g. `ext.dnd5e.damage: "4d10 bludgeoning"`).
 | Attribute | Value | Meaning |
 | --- | --- | --- |
 | `interactions` | Markdown | What happens when it is used |
+| `light` | light source (§10.11) | It gives light: a brazier, a fireplace, a lamp on a wall. Since 0.15. |
 
 Fixtures are often the parent of clues, traps and loot.
 
@@ -896,8 +916,16 @@ The children of an event appear when it happens.
 | --- | --- | --- |
 | `mode` | `roll` (default), `sequence` | `roll`: roll the die. `sequence`: the entries happen in order, one each time, with no die. |
 | `die` | `d<N>`, e.g. `d12` | REQUIRED when `mode` is `roll` |
-| `when` | string | When to roll, or when the next entry happens: "each hour of travel" |
+| `when` | string | When to roll, or when the next entry happens, in words: "when the party camps". What `travel` can say, it says. |
+| `travel` | `{ hours, chance? }` | From 0.15. How often and how likely a journey brings the table up: see below and §13.11. |
 | `entries` | list of entries, at least one | REQUIRED unless `from` is set |
+
+`travel` (from 0.15) lets tools roll on the table while the party travels. How often and how likely belong to the world; the pace belongs to the traveller and is not written here.
+
+- `hours`: REQUIRED in `travel`; a number above 0. One roll per that many hours of travel.
+- `chance`: OPTIONAL; a string `"<n> in <m>"` of two integers with 1 ≤ n ≤ m, e.g. `"1 in 6"`. Each roll brings an encounter with that chance; without `chance` it always does. When it does, the table is rolled on, or, in `sequence` mode, the next entry happens.
+- `travel` works in both modes, and, like any attribute, comes through `from` (§11). A table without `travel` is never rolled on by travelling; its `when`, if any, is for the DM.
+- A place SHOULD have at most one table with `travel` (§15.3, warning 9). If it has several, the first, in the order the world gives them, counts. A consumer MAY limit the number of rolls it makes in one journey (§13.11).
 
 An **entry** is `{ range?, text?, mob? }`:
 
@@ -950,6 +978,43 @@ contents:
     type: clue
     content: The village priest is in league with the smugglers.
     targets: [father-anselm]
+```
+
+### 10.11 Light sources
+
+A fixture or a loot with a `light` (from 0.15) is a **light source**: a candle, a lamp, a lantern, a torch, a brazier, a fireplace, a campfire. `light` is an object `{ source?, bright?, dim?, unit?, lit?, fixed? }` and allows no other key.
+
+| Key | Value | Meaning |
+| --- | --- | --- |
+| `source` | `candle`, `torch`, `lamp`, `lantern`, `brazier`, `fireplace`, `campfire` | What it is: it gives the usual reaches below |
+| `bright` | number ≥ 0 | How far from the source the light is bright. Replaces the usual reach. |
+| `dim` | number ≥ 0 | How far from the source the light is dim (bright light included). Replaces the usual reach. |
+| `unit` | `ft` (default), `m` | The unit of `bright` and `dim` |
+| `lit` | boolean, default `true` | Whether it burns at the start |
+| `fixed` | boolean, default `false` | It cannot be lit or put out in play: the cold blue lamps of a hall, a sun-crystal |
+
+**Usual reaches**, in feet:
+
+| `source` | `bright` | `dim` |
+| --- | --- | --- |
+| `candle` | 5 | 10 |
+| `lamp` | 15 | 45 |
+| `lantern` | 30 | 60 |
+| `torch`, `brazier`, `fireplace`, `campfire` | 20 | 40 |
+
+- Both reaches are measured **from the source**, so `dim` is at least `bright`. Without a `source`, at least one of `bright` and `dim` is REQUIRED. A reach that is not given is the usual one of the `source`; without a `source`, `bright` is 0 and `dim` is `bright`. Once these are applied, `dim` MUST be at least `bright` (§15.2, rule 21).
+- Usual reaches are in feet; on a plan whose grid is in metres they are converted (§13.10).
+- `lit` and `fixed` are the world's start. Whether it burns now is state of play, like an open door (Appendix A): it burns when `<id>:lit` says so, else as its `lit` says (default `true`). A consumer SHOULD let the DM light and put out a source that is not `fixed`; for a `fixed` source `<id>:lit` is ignored and only `lit` counts.
+- A `light` object is inherited through `from` like any attribute (§11): replaced whole. An instance that only wants to be unlit writes its `source` again.
+- A source that has been put out, or a loot that has been taken (`<id>:done`, Appendix A), gives no light.
+
+```yaml
+id: guard-brazier
+type: fixture
+name: Brazier
+parent: guard-room
+description: A basin of coals on three legs.
+light: { source: brazier }
 ```
 
 ## 11. Templates and instances
@@ -1059,6 +1124,61 @@ When an object has no `name`, consumers SHOULD show a stand-in rather than its i
 
 (Through the forest, factor 2, costs 2 + 2 + 1 = 5.)
 
+### 13.11 Encounters on a journey
+
+*Informative.* From 0.15. A consumer that moves a party along a route (§13.10) and rolls for encounters on the way SHOULD do it as follows, so that tools agree. The tables say how often and how likely (`travel`, §10.8); the traveller's pace and the length of a day of travel are the consumer's. Nothing here is written in the world: the leftover below and the entries used up in `sequence` mode belong to the state of play.
+
+- **Which table.** For a cell, the table with `travel` (after §11) of the location that holds it (§8.6; for a part, §7.7); else of its group; else of the nearest location above that has one, up to the root. A location's tables are those whose `parent` it is; when it has several with `travel`, the first in the order of `objects` counts. When there is none, no rolls are made in that cell.
+- **One clock.** The journey keeps one number, its **progress**, which starts at the **leftover** of the last journey of the party (0 at first, and always 0 ≤ leftover < 1). Each step of the route takes time, in hours: its cost (§13.10) times `grid.size`, divided by the pace, times the hours of travel in a day. That time is spent in the cell entered, and adds time / `hours` to the progress, `hours` being the one of that cell's table. A cell with no table adds nothing. The cell the route starts on costs nothing and adds nothing.
+- **Rolls.** Each time the progress reaches a whole number, one roll is made, on the table of the cell being entered, at that moment: several can fall in one step, when it is long and the table's `hours` are short. Take the progress back by 1 after each roll. Rolls are made in the order along the route.
+- **Rounding.** A progress less than 10⁻⁹ below a whole number counts as having reached it. In practice: add the step's share to the progress; while the progress is at least 1 − 10⁻⁹, make a roll and subtract 1; at the end of the journey the leftover is the progress, taken as 0 if it came out below 0. So 8 hours of travel on a table of 4 hours make exactly 2 rolls, however the steps add up (ten steps of 0.8 hours that sum to 8 do not fall short of the second roll through a rounding error).
+- **A roll.** First the chance, if the table has one: roll a die of m sides; there is an encounter on a result of n or less, none otherwise. Then the table. In `roll` mode: roll its `die`; the entry whose `range` holds the result happens; if no entry's range holds it, nothing happens. In `sequence` mode: the next entry not yet used by this table happens (an entry is used when `<table>:seq:<i>` of Appendix A says so, `<i>` being its index in `entries`, from 0); when all are used, nothing happens. An entry happens as §10.8 says: its `text` and its `mob` (§11).
+- **Where the time is unknown** (§13.10: no `grid`, or a pace that cannot be converted to the unit of the grid) there are no rolls, and the leftover stays as it was.
+- **A limit.** A consumer MAY limit the number of rolls it makes in one journey (1,000, say).
+- **The consumer** chooses how many hours of travel make a day (8, 10, 12…), and keeps the leftover and the entries used up (`leftover` and `<table>:seq:<i>`, Appendix A); neither is written in the world.
+
+*Example.* Pace 24 mi per day, 8 hours of travel in a day, so 3 mi an hour; `grid.size` 6 mi: an open cell takes 2 hours. Slow factor 2. The leftover is 0.25. The route enters four cells: two of the road (open; its table has `travel: { hours: 4, chance: "1 in 6" }`), one of a forest (difficult; its table has `travel: { hours: 2 }`, which is always an encounter) and one of grassland with no table above it.
+
+| Cell entered | Time | Table | Added | Progress | Rolls |
+| --- | --- | --- | --- | --- | --- |
+| 1, road | 2 h | `hours: 4` | 0.5 | 0.25 + 0.5 = 0.75 | none |
+| 2, road | 2 h | `hours: 4` | 0.5 | 1.25 | one, on the road table: a d6, an encounter on 1; then the table. Progress 0.25. |
+| 3, forest | 4 h | `hours: 2` | 2 | 2.25 | two, on the forest table, each an encounter. Progress 0.25. |
+| 4, grassland | 2 h | none | 0 | 0.25 | none |
+
+Three rolls, two of them in the forest; the leftover for the next journey is 0.25.
+
+### 13.12 Light on a plan
+
+*Informative.* From 0.15. A consumer that shows how lit the cells of a plan are SHOULD compute it as follows, so that tools agree. Nothing here is written in the world: which sources burn, which doors are open, what the party carries and whether it is day belong to the state of play and to the consumer.
+
+- **Levels of light**, darkest first: `dark`, `dim`, `bright`.
+- **A cell's own level** is the `light` (§7.8) of the location that holds it (§13.10: a cell of a child placed on the map belongs to the child; the map's own shape holds the others). `daylight` is first made `bright` or `dark` by the consumer; a consumer that knows no time of day shows `daylight` as unstated. A cell whose light is **unstated** stays unstated, whatever burns near it. Light set on a place does not spill into its neighbours: only sources spread.
+- **A source** is a fixture or loot with a `light` (§10.11) that burns (`<id>:lit` of the state of play if it says so, else its `lit`, default true; for a `fixed` source `<id>:lit` is ignored and only its `lit` counts) and, for a loot, has not been taken. It raises cells to `bright` within its `bright` reach and to `dim` within its `dim` reach, and never lowers any: the level of a cell is the highest of its own and of all that reach it. A cell with an unstated light is never raised. The reaches are those of §10.11, converted to the unit of the grid.
+- **Where a source is.** On the cell or cells where its legend character is drawn (§8.2); every such cell is a source of its own, with the reaches of the object. An object not drawn is at the **middle cell** of its location (§13.1), found as §13.10 finds the middle cell of a place, with every cell counting as one the traveller can enter. A group (§7.7) covers the cells of its parts, so an object of the group that is not drawn is at the middle cell of those cells; when its parts lie on several levels, of its cells on the first level, in the order `levels` declares, that has any. A source drawn on the map's own shape, on a cell that a placed child covers, is on that cell, where its character is drawn; whose cell it is matters only for the cell's own level of light. An object whose parent is another object (a lantern in a chest, a torch an npc carries) is where its nearest ancestor object that is drawn is, else as above. Nothing else is asked of containers and carriers: a closed chest does not hide the lantern in it (give it `lit: false`). A source whose location has no cell is nowhere, and lights nothing.
+- **One level.** A source lights the level (§13.6) its cells are on: for a location with an `origin`, its parent's level it is on; for the location whose own shape is the map, each of that map's levels in turn. It lights no other.
+- **Distance** is from the centre of the cell of the source to the centre of the other cell, in the grid's unit, with the centres of Appendix B (`(cx, cy)` times `grid.size`). A cell is **within** a reach when its distance is at most the reach; for `bright`, only a reach above 0 lights.
+- **What stops it.** A side of a cell on the assembled level is **open to light**, or **closed**. It is open when the cells on both of its sides exist (they are part of a location, not `#`, not beyond the drawing) and:
+  - they are in one location; or
+  - they are neighbours (§13.2); or
+  - the side holds a passage as §13.10 describes for a step across it (an end in the first location or in a place within it, the other in the second or in a place within it; no `length`; not `up` or `down`), whatever its `flow`, that is **open** (`<passage>:open` of the state of play, else its `closure`, taken as §9.1 says: an `opening` is always open) and that is not hidden: it has no hidden side (§9.2), or has been found from either end, or has had either of its hidden sides revealed.
+  
+  Every other side is closed: a wall (§8.3), a door that is closed, locked or barred, a passage not found yet, the edge of the plan. An open door or a plain opening lets light through.
+- **The straight line.** Light goes from one cell to another when the **line** between their centres is clear. The line is the segment `s` from one centre to the other; let `s⁺` and `s⁻` be copies of it shifted a tiny distance δ to its two sides, perpendicular to it. A copy is clear when it has no point in common with a closed side. The line is clear when `s` does not run along a closed side (it has more than one point in common with it) and at least one of `s⁺` and `s⁻` is clear. So light passes a corner where cells meet unless both ways round it are closed, and a line that runs along a side is stopped when that side is closed and passes when it is open. It is symmetrical: from B to A the two copies are the same. δ tends to 0: a shift of 10⁻⁶ of the width of a cell does for lines of up to 1000 cells. The ends are inside their cells, so a copy never leaves them. Everything it needs is already derived: the cells and walls of a level (§8.3, §13.6), the neighbours (§13.2) and the passages on a side (§8.7).
+- **Large scales.** A source whose `dim` reach is less than half the width of a cell (`grid.size`) lights nothing on that map: a campfire does not light a hex of 6 miles.
+- **A limit.** A consumer MAY limit how much light it works out on one plan. It then leaves out whole sources (each drawn cell being one), never part of one, and SHOULD say so.
+- **When there is no distance.** Without a `grid` (§8.5), with a unit of the grid that does not convert to `ft`, `m` (§13.10 gives the conversions), or on a cylinder or a sphere (§8.10), sources do not spread: the cells show the levels of their places alone.
+
+*Example.* A square grid of 5 ft. The guard room has the cells 0 to 3 of one row and the passage beyond it the cells 4 to 9; both are `light: dark`. A door in the wall between cells 3 and 4. A brazier (`source: brazier`: 20 ft bright, 40 ft dim) is drawn on cell 0. Distances from the brazier are 0, 5, 10… ft.
+
+| Cell | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Distance (ft) | 0 | 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 |
+| Door open | bright | bright | bright | bright | bright | dim | dim | dim | dim | dark |
+| Door closed | bright | bright | bright | bright | dark | dark | dark | dark | dark | dark |
+
+With the door closed the line from cell 0 to cell 4 meets the door's side, which is closed; the brazier lights only the guard room. Put out, it lights nothing: all ten cells are `dark`.
+
 ## 14. Serialization
 
 The model has two forms. Both are UTF-8 text.
@@ -1075,7 +1195,7 @@ Both forms carry the same information. Converting one into the other and back MU
 - One JSON document (RFC 8259) as described in §5.
 - `objects` is one flat list. Every object that has a parent carries its `parent` id; there is no nesting and no `contents` key.
 - Every object MUST validate against `world.schema.json`, which allows no attribute that this specification does not define.
-- The order of `objects` carries no meaning for the model, but consumers SHOULD use it as the display order of siblings, and producers SHOULD keep the authored order.
+- The order of `objects` carries no meaning for the model, except where this specification uses it to choose among several (the table with `travel` that counts, §10.8), but consumers SHOULD use it as the display order of siblings, and producers SHOULD keep the authored order.
 - The file name MUST end in `.owf`. Its content is JSON; servers SHOULD send it as `application/json`.
 
 ### 14.2 YAML folder
@@ -1142,6 +1262,8 @@ These rules need the whole world. A document that breaks one is not conforming.
 17. Every `ground` and `terrain` value is a built-in kind or a key of `world.kinds`, and every kind the world declares that is not built-in has `moves` (from 0.11, §7.6).
 18. A group (from 0.12, §7.7) has a parent, no `shape`, no `origin` and no `site`, and at least one part; a part is a location with an `origin`.
 19. A location with a `surface` (from 0.14, §8.10) is not a group and does not have both a `shape` and an `origin`. What is drawn on its map is in hexes, every cell of it exists on that surface, and no cell of the surface is drawn twice. The `orientation` of a sphere is `n`.
+20. The `travel` of an encounter table (from 0.15, §10.8) has `chance` as `"<n> in <m>"` with integers 1 ≤ n ≤ m. (The schema checks the form, and `hours` above 0; it cannot compare n with m.)
+21. The `light` of a fixture or loot (from 0.15, §10.11) has, once the usual reaches of its `source` are applied, a `dim` at least its `bright`. (The schema checks that a `source`, a `bright` or a `dim` is there, and the types; it cannot compare the two reaches or know the usual ones.)
 
 ### 15.3 Warnings
 
@@ -1155,6 +1277,7 @@ A document with warnings is conforming. Linters SHOULD report them; editors SHOU
 6. *(Removed in 0.7.)*
 7. A passage of nature `opening` with a `closure` other than `open`, a `lock` or a `key` (§9.4).
 8. A location with no `name` that is not a part of a named group (from 0.12, §7.7): it can only be shown as "Location".
+9. Two or more encounter tables with `travel` (from 0.15, after §11) in one place, that is, with the same `parent` (§10.8). The first counts (§13.11).
 
 ### 15.4 Reference tools
 
@@ -1168,7 +1291,7 @@ All MIT, on npm:
 
 ### 16.1 Versions
 
-`version` is `<major>.<minor>`. This document is version **0.14**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
+`version` is `<major>.<minor>`. This document is version **0.15**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 - A **minor** version only adds: new optional attributes, new values for open-ended strings, new object types, new warnings. A document valid in `x.y` is valid in `x.(y+1)`. Before 1.0 this is not guaranteed: a `0.y` version MAY change or remove anything, and says so in the changelog.
 - A **major** version MAY change or remove anything.
@@ -1219,6 +1342,10 @@ Play state is not part of the format (§1.4). Applications that want to exchange
 | `<id>:disarmed` | a trap has been disarmed |
 | `<passage>:a:found`, `<passage>:b:found` | a hidden side has been found from that end |
 | `<passage>:open` | the DM opened (`true`) or closed (`false`) a door; it replaces the door's `closure` from then on |
+| `<id>:lit` | the party lit (`true`) or put out (`false`) a light source (§10.11); it replaces its `lit` from then on, unless the source is `fixed`, which ignores it |
+| `<table>:seq:<i>` | the entry at index `<i>` (from 0, in `entries`) of an encounter table in `sequence` mode has happened (§10.8, §13.11) |
+| `leftover` | the leftover of the party's last journey (§13.11): a number, 0 ≤ r < 1 |
+| `night` | whether it is night (`true`) or day (`false`): what `daylight` (§7.8) is made of |
 
 A clue counts as found when it is `done` or `found`, or when the document it sits in is `done`. What a mob carries (its loot, documents and clues) becomes reachable when the mob is `done`; consumers MAY then hand it to the party. An object with no state recorded is in its authored state.
 
@@ -1254,7 +1381,7 @@ A placed shape uses the same formulas with `(x + origin.x, y + origin.y)`. On a 
 ```yaml
 # world.yaml
 format: openworld
-version: "0.14"
+version: "0.15"
 world:
   title: The Misty Vale
   system: dnd5e
@@ -1368,6 +1495,9 @@ A full example world, *Brackenford*, written for this format, is in [`examples/b
 | **Cylinder**, **sphere** | Hex maps that join up with themselves (§8.10) |
 | **Document** | Something handed to the players, which they keep; the clues it holds are learned by reading it (§10.10) |
 | **Door** | A passage drawn on a cell with an outer edge, other than stairs and the like going up or down (§8.7) |
+| **Light** | How lit a place is (`bright`, `dim`, `dark`, `daylight`, §7.8), or what a source gives (§10.11, §13.12) |
+| **Light source** | A fixture or loot with a `light`: a lamp, a brazier, a fireplace (§10.11) |
+| **Leftover** | What remains of the progress towards the next roll when a journey ends; state of play, not written in the world (§13.11) |
 | **Entry room** | Where a party going to a `passages` location without a passage is put: its `entry`, or the room chosen as §7.2 says |
 | **Exit** | A passage seen from one of its ends (§13.2) |
 | **Footprint** | The cells a site covers on its parent's map, when it covers more than one (§7.4) |
