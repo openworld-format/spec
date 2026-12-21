@@ -393,7 +393,7 @@ A passage MAY still join two unbounded neighbours, to say something about where 
 | `swim` | Water they have to swim, or cross by boat | deep blue |
 | `impassable` | No one enters it | dark, cross-hatched |
 
-How much slower, and with which checks, are the game system's rules.
+How much slower, and with which checks, are the game system's rules; a traveller brings the factor (§13.10).
 
 **Built-in kinds.** These are defined in every world:
 
@@ -1036,6 +1036,28 @@ When an object has no `name`, consumers SHOULD show a stand-in rather than its i
 - a document: its `form`, or the start of its `text`;
 - a part of a group (from 0.12, §7.7): its group's name. Where it has to be told apart from the other parts, as in a list of neighbours or search results, consumers SHOULD add where it lies in the group ("The Greywood · north-east");
 - any other object: its type, in the consumer's language.
+
+### 13.10 Measuring a route
+
+*Informative.* The world gives ground and distances; **who travels** is the consumer's. A consumer that shows the quickest way between two places on a hex map SHOULD measure it as follows, so that tools agree on the distance. Nothing here is written in the world.
+
+- **The traveller** has a **pace** (a distance per day on open ground, above 0), a **slow factor** (how many times slower on `difficult` and `wade` ground; a number of 1 or more; its rules are the game system's, §7.6) and whether they **can swim**: cross `swim` ground.
+- **The map** is one assembled level (§13.6) of one location, with the neighbours §8.10 gives if it has a `surface`. Cells exist where a location holds them (§8.2, a site's `origin` or `footprint`, the parts of groups, §7.7). A route lies on one level and never changes it. When both ends are on several maps (a place within a placed place is on its ancestors' maps too), it lies on the **nearest** map: going up from the start through the places that hold it, itself first, the first map on which both ends have a cell on a common level. An end with cells on several levels (a group; the map's own location, whose shape is part of every level) uses the level of the other end; when both have several, the first level, in the order `levels` declares, on which both have a cell. A cell held by a child placed on the map is the child's, even when the map's own shape covers it too (§8.6); that shape holds only the cells no child covers, and between a cell of it and a cell of a child there is a wall unless a passage joins them (the map's location is not a neighbour of its children, §7.5).
+- **How a cell moves**: its `terrain` kind (§8.8), else its location's `ground` (a part's is its group's, §7.7), else `open`; kinds are the built-in ones and the world's own (§7.6). A road (`_`) changes nothing.
+- **A step** goes from a cell to a neighbour, across one side. It is possible when the cell entered exists, moves in a way the traveller can enter, and the side is not a wall (§8.3): both cells are in one location; or in two unbounded neighbours (§7.5); or the side holds a passage (§8.7) with one end in the first location or in a place within it, and the other in the second or in a place within it (§7.4, "to it or into it"; for the map's own location, in it itself), that can be crossed from the first (`flow`, §13.2) and that has no hidden side (§9.2) and no `length` (its ends are not side by side, §8.9). A passage with `up` or `down` as the direction of either of its sides is never used, even one drawn in a wall (stairs that go `down` from one end and leave `e` at the other) or between two rooms of one level. Closed, locked or barred doors count as passable: a route measures distance, not the state of play.
+- **Cost of a step**, in cells, by the cell entered: `open` 1; `difficult` and `wade` the slow factor; `swim` 1 for a traveller who can swim and not possible for one who cannot; `impassable` not possible. The cell the route starts on costs nothing, whatever it is.
+- **The quickest route** has the lowest total cost (costs differing by less than 10⁻⁹ are equal); between equal ones, the fewest steps. Routes that still tie have the same distance and time, and consumers MAY draw any of them. Where there is none, there is no route.
+- **Distance** is the number of steps times `grid.size` (§8.4), without the slow factor. **Time**, in days, is the total cost times `grid.size`, divided by the pace. Without a `grid` (§8.5) there are only steps and cost, in cells. `ft`, `mi`, `m` and `km` convert into one another (1 mi = 5280 ft, 1 ft = 0.3048 m, 1 km = 1000 m); the time of any other unit is known only if the pace is in the unit of the grid.
+- **Ends.** A place is a location placed on the map or within one that is (a room: the building it is in), or the map's own location, with the cells of its shape that no child covers; a group is all the cells of its parts. A place on one cell starts and ends the route on that cell. A place of several cells uses its **middle cell**: of its cells that the traveller can enter (by how the cell moves: `open`, `difficult`, `wade`, and `swim` for one who can swim), or of all of them when there is none, the one whose centre is nearest to the mean of the centres of that same set, much as a site's name is drawn on the covered cell nearest the middle of its footprint (§7.4). Centres are points, and distances straight lines, so that nothing depends on the join. On a flat map, the centre of a cell is Appendix B's `(cx, cy)`. On a cylinder it is the point `(r·sin(2π·cx/width), −cy, r·cos(2π·cx/width))` of a tube of radius `r = width / 2π`, `(cx, cy)` being the same. On a sphere it is in space, as the informative paragraph of §8.10 gives it, on a sphere of radius 1. Distances that differ by less than 10⁻⁹ of the width of a cell (1 on a flat map and a cylinder; `√(8π / (√3·(10n² + 2)))` on a sphere of radius 1 with `n` divisions) are equal; ties go to the lowest row, then the lowest column, as written on the map (§8.10). It is always one of the place's own cells, and it is the same for the start and for the end. Whether it can then be reached is not considered: a place cut off by a river has no route on foot. A place on no cell of the map has no route.
+
+*Example.* An unbounded map with `grid: { size: 6, unit: mi }`: the villages Ash at `(0, 0)` and Birch at `(3, 0)`, each one cell; a forest on `(1, 0)` and `(2, 0)`; grassland on `(0, 1)`, `(1, 1)` and `(2, 1)` (row 1 is shifted: its `up-right` is `(x + 1, y − 1)`). From Ash to Birch, for a traveller of pace 24 mi per day:
+
+| Slow factor | Route | Steps | Cost | Distance | Time |
+| --- | --- | --- | --- | --- | --- |
+| 2 | `(0,1)`, `(1,1)`, `(2,1)`, `(3,0)`: round the forest | 4 | 1 + 1 + 1 + 1 = 4 | 24 mi | 1 day |
+| 1.5 | `(1,0)`, `(2,0)`, `(3,0)`: through it, as long as round, with fewer steps | 3 | 1.5 + 1.5 + 1 = 4 | 18 mi | 1 day |
+
+(Through the forest, factor 2, costs 2 + 2 + 1 = 5.)
 
 ## 14. Serialization
 
