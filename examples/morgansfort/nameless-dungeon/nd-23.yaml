@@ -7,6 +7,12 @@ description: |-
   > [!read]
   > This room is obviously an ancient alchemical laboratory, containing two long worktables laden with glass and metal implements of alchemy as well as a large kiln in the farthest part of the room.
 notes: "*Layout:* irregular, 40'×20' with a 20'×20' alcove east in the northeast corner, door south in the southeast corner of the alcove."
+shape: |2
+      ..
+  .....D
+  ....
+legend:
+  D: [nd-23-door, nd-23-door-trap]
 contents:
   - id: nd-23-door-trap
     type: trap
