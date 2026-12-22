@@ -2,7 +2,7 @@
 
 An open, text-based file format for the worlds of tabletop role-playing games, as a game master prepares them: places that nest, passages seen from both sides, floor plans drawn in text, and what is in each place.
 
-- **[SPEC.md](SPEC.md)**: the specification, version 0.15. Also at [openworld.observer/spec](https://openworld.observer/spec).
+- **[SPEC.md](SPEC.md)**: the specification, version 0.16. Also at [openworld.observer/spec](https://openworld.observer/spec).
 - **[CHANGELOG.md](CHANGELOG.md)**: what changed in each version.
 - **[schema/](schema)**: JSON Schemas for a whole world (`world.schema.json`, the `.owf` file) and for one file of a world folder (`file.schema.json`).
 - **[examples/](examples)**: two worlds, each as a folder of YAML files and as one `.owf` file.

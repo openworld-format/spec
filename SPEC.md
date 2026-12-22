@@ -1,6 +1,6 @@
 # OpenWorld Format — specification
 
-Version 0.15 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
+Version 0.16 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
 
 ## Contents
 
@@ -192,7 +192,7 @@ Both are set on the world or on a location and inherited (§7.3).
 ```json
 {
   "format": "openworld",
-  "version": "0.15",
+  "version": "0.16",
   "world": {
     "title": "The Misty Vale",
     "system": "dnd5e",
@@ -307,7 +307,7 @@ A location is any place that can be visited.
 | `conditions` | list of strings | Fog, magical silence, bitter cold… Free text. How hard the ground is to cross is its `ground` and `terrain`, and (from 0.15) how lit it is is its `light`, not conditions. |
 | `light` | `bright`, `dim`, `dark`, `daylight` | How lit the place is (§7.8). Inherited in its own way (§7.8). Since 0.15. |
 | `shape` | string | Text floor plan (§8) |
-| `legend` | map of one character → id | What the non-built-in characters of `shape` stand for (§8.2) |
+| `legend` | map of one character → id, or (from 0.16) → list of ids | What the non-built-in characters of `shape` stand for (§8.2) |
 | `terrain` | map of one character → kind of ground | Cells of `shape` of another kind than the location's ground: rubble, water, a cliff (§8.8). Since 0.4. |
 | `origin` | `{ x, y }`, integers ≥ 0 | Where `shape` sits on the parent's grid (§8.6) |
 | `levels` | list of `{ key, name }` | The levels its placed children are on, from the bottom up (§8.6). Since 0.8. |
@@ -537,13 +537,14 @@ Tabs MUST NOT appear in a shape. Lines MAY differ in length.
 | `>` | Only as the first character of a row: the row is shifted (§8.4). Not a cell. | — |
 | any other character | Defined by `legend` (the cell is floor with something on it) or by `terrain` (the cell is floor of that kind, §8.8). | yes |
 
-- `legend` maps a single character other than `.`, `#`, `_`, `>`, space, tab, CR and LF to one id. (`_` is reserved since 0.5: a world declaring an earlier version MAY still use it as a key, and then it is not a road.)
+- `legend` maps a single character other than `.`, `#`, `_`, `>`, space, tab, CR and LF to one id, or (from 0.16) to a **list** of ids when several things share the cells that character is drawn on: `X: [door-north, door-west, pit]`. A list holds at least two ids, all different. A world declaring a version before 0.16 MUST NOT use a list. (`_` is reserved since 0.5: a world declaring an earlier version MAY still use it as a key, and then it is not a road.)
 - A character MUST NOT be a key of both `legend` and `terrain`.
 - Every non-built-in character drawn in `shape` MUST be a key of `legend` or of `terrain`, and every key of either MUST be drawn.
-- Two keys MUST NOT map to the same id.
-- A legend id is either a **passage** with this location as one of its ends, or an **object whose `parent` chain reaches this location** (a trap, a fixture, a mob…). It MUST NOT be a location.
+- Two keys MUST NOT map to the same id, and no id appears twice among the values of `legend`, whether alone or in a list.
+- A legend id (each id of a list, from 0.16) is either a **passage** with this location as one of its ends, or an **object whose `parent` chain reaches this location** (a trap, a fixture, a mob…). It MUST NOT be a location.
 - A character MAY fill several cells: a pit, a trap across a corridor, a wide gate.
-- A cell holds one character. When two things share a cell (a trap under a door), draw one and place the other with `where` or in its description.
+- A cell holds one character, and from 0.16 that character MAY name several things (the list above): a trap in a door's cell, two exits in one corner. Every object it names is in that cell, and every passage it names is on that cell's plan. Before 0.16, a second thing in the cell was placed with `where` or in its description, and still MAY be when it is not drawn.
+- Consumers SHOULD draw every thing a cell's character names, for example side by side within the cell, each passage on its own side (§8.7). Producers and editors SHOULD write a list rather than leave one of the things out.
 - A location with a shape SHOULD have every one of its passages in its legend.
 
 In YAML, a shape is a literal block scalar (`|`). A block whose first line starts with a space needs an indentation indicator (`|2`).
@@ -635,13 +636,27 @@ A passage in a location's legend is drawn on that location's plan.
 
 The **direction of a side** can then be derived, and the side's `direction` MAY be omitted (§9.3). To derive it for the end of passage `P` in location `L`:
 
-1. Let `C` be the cells of `L`'s shape that hold `P`'s legend character. If there are none, nothing is derived (`absent`).
+1. Let `C` be the cells of `L`'s shape that hold a character whose legend value is `P` or (from 0.16) a list that contains `P`. If there are none, nothing is derived (`absent`).
 2. Let `E` be the outer edges (grid sides) shared by **every** cell of `C`.
-3. If `E` has more than one side and the other end `L2` of `P` is placed on the same grid as `L` (both have `origin`, the same `parent`, the same `level` if any, and `L2` has a shape with `P` in its legend), keep only the sides of `E` across which some cell of `C` faces a cell of `L2` that holds `P`'s character in `L2`'s legend. Neighbours are computed with `L`'s own row parity (Appendix B) and translated through both origins.
+3. If `E` has more than one side and the other end `L2` of `P` is placed on the same grid as `L` (both have `origin`, the same `parent`, the same `level` if any, and `L2` has a shape with `P` in its legend), keep only the sides of `E` across which some cell of `C` faces a cell of `L2` whose character in `L2`'s legend is `P` or a list that contains `P`. Neighbours are computed with `L`'s own row parity (Appendix B) and translated through both origins.
 4. If exactly one side is left, the side's direction is that side turned into a compass direction (§8.5).
 5. Otherwise nothing is derived: `ambiguous` if some cell of `C` has an outer edge (a corner, the end of a corridor), `floor` if none does (a trapdoor in the middle of the room).
 
 **A written direction picks the side** (from 0.12). When nothing is derived (`ambiguous` or `floor`) and the side has a compass `direction` that is one of the sides of its cells turned into a compass direction (§8.5), the passage is in that side of its cells, whether or not it is an outer edge: a cave mouth in the south-west side of a hex of mountain, where the hill and the slope below it are one place. A passage going `up` or `down` stays in the floor or ceiling (above).
+
+**Several passages in one cell** (from 0.16). Each passage of a list finds its side as above, on its own; the other things the character names do not matter. At a corner cell that holds two doors, one to a neighbour on the east and one to a neighbour on the south, step 3 keeps for each door the side that faces its own neighbour. When a neighbour is not placed on the grid, the side is written (`direction`, from 0.12, above):
+
+```yaml
+shape: |
+  ...
+  ..X
+legend:
+  X: [east-door, south-door]
+```
+
+Here `X` is the south-east corner: its outer edges are the south and the east. Each door has both sides in `E`, so each needs step 3 (its other end placed beside it, east or south) or a written `direction`, `e` for `east-door` and `s` for `south-door`; each is then in its own side of the cell. A trap or a mob named by the same list is in the cell, and in no side.
+
+Two passages of one list SHOULD NOT be on the same side of the same cell (§15.3, warning 10); consumers that meet it draw both, side by side along that edge.
 
 **Geometry of a passage.** When both ends' cells sit on one assembled level and face each other across an edge, the passage is in that wall and has no length. Otherwise consumers MAY draw it between its cells; the route of a longer passage stays in its description. A hallway whose shape matters is a location with its own shape, not a passage.
 
@@ -665,7 +680,7 @@ legend:
   A: crypt-door
 ```
 
-- A cell holds one character: a passage, an object or a terrain. Something standing in water is placed with `where` or in its description.
+- A cell holds one character: a passage, an object (or, from 0.16, several of them, §8.2) or a terrain. Something standing in water is placed with `where` or in its description.
 - How each kind moves is said by §7.6; its rules (movement cost, swimming checks) are the game system's. A kind that covers the whole location is its `ground` (§7.6).
 
 ### 8.9 Drawing passages
@@ -1249,8 +1264,8 @@ These rules need the whole world. A document that breaks one is not conforming.
 4. Parents follow §6.3, and no `parent` chain loops.
 5. Passage ends are locations, and `a` ≠ `b`. A passage has no parent. `revealed_by`, when not `other-side`, is an event.
 6. `from` points to a template of the same type. Templates have no `parent` and no `from`.
-7. Every character in a `shape` is `.`, `#`, `_` (from 0.5), a space, or a key of `legend` or `terrain`; `>` appears only as the first character of a row; no tab. Every `legend` and `terrain` key is one character other than `.`, `#`, `>`, space and (from 0.5) `_`, is drawn in `shape`, and is not a key of both. No two `legend` keys map to the same id. `legend` and `terrain` appear only with `shape`, and `origin` only with `shape` or `site` (§7.4). From 0.12, a `footprint` only with `site` and `origin` and without `shape`, holding only `.`, spaces and `>` marks, its cells in one piece and its shifted rows on odd rows of the map (§7.4).
-8. Every `legend` id is a passage with this location as one end, or a non-location object whose `parent` chain reaches this location.
+7. Every character in a `shape` is `.`, `#`, `_` (from 0.5), a space, or a key of `legend` or `terrain`; `>` appears only as the first character of a row; no tab. Every `legend` and `terrain` key is one character other than `.`, `#`, `>`, space and (from 0.5) `_`, is drawn in `shape`, and is not a key of both. No two `legend` keys map to the same id, and no id is named twice among the values of `legend`. From 0.16, a list in `legend` has at least two ids, all different; before, no value is a list. `legend` and `terrain` appear only with `shape`, and `origin` only with `shape` or `site` (§7.4). From 0.12, a `footprint` only with `site` and `origin` and without `shape`, holding only `.`, spaces and `>` marks, its cells in one piece and its shifted rows on odd rows of the map (§7.4).
+8. Every `legend` id, and from 0.16 each id of a list, is a passage with this location as one end, or a non-location object whose `parent` chain reaches this location.
 9. A side has a `direction` when §9.3 requires one. A compass `direction` that can also be derived from a shape equals it.
 10. A location with `origin` has a parent and, unless it is a site with no shape (§7.4), the same `grid` and `orientation` as that parent. Placed siblings on one level do not overlap (§8.6). From 0.12, through groups, "parent" is the map and "siblings" everything placed on it (§7.7).
 11. An `encounter-table` in `roll` mode has a `die`, and a `range` on every entry.
@@ -1278,6 +1293,7 @@ A document with warnings is conforming. Linters SHOULD report them; editors SHOU
 7. A passage of nature `opening` with a `closure` other than `open`, a `lock` or a `key` (§9.4).
 8. A location with no `name` that is not a part of a named group (from 0.12, §7.7): it can only be shown as "Location".
 9. Two or more encounter tables with `travel` (from 0.15, after §11) in one place, that is, with the same `parent` (§10.8). The first counts (§13.11).
+10. Two passages named by one `legend` list (from 0.16, §8.7) on the same side of the same cell. Consumers draw both.
 
 ### 15.4 Reference tools
 
@@ -1291,7 +1307,7 @@ All MIT, on npm:
 
 ### 16.1 Versions
 
-`version` is `<major>.<minor>`. This document is version **0.15**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
+`version` is `<major>.<minor>`. This document is version **0.16**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 - A **minor** version only adds: new optional attributes, new values for open-ended strings, new object types, new warnings. A document valid in `x.y` is valid in `x.(y+1)`. Before 1.0 this is not guaranteed: a `0.y` version MAY change or remove anything, and says so in the changelog.
 - A **major** version MAY change or remove anything.
@@ -1381,7 +1397,7 @@ A placed shape uses the same formulas with `(x + origin.x, y + origin.y)`. On a 
 ```yaml
 # world.yaml
 format: openworld
-version: "0.15"
+version: "0.16"
 world:
   title: The Misty Vale
   system: dnd5e
