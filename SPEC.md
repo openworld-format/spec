@@ -1,6 +1,6 @@
 # OpenWorld Format — specification
 
-Version 0.16 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
+Version 0.17 (draft) · [changes](CHANGELOG.md) · [play](PLAY.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
 
 ## Contents
 
@@ -21,7 +21,7 @@ Version 0.16 (draft) · [changes](CHANGELOG.md) · [openworld.observer](https://
 15. [Validation](#15-validation)
 16. [Versioning and extension](#16-versioning-and-extension)
 17. [Open questions](#17-open-questions)
-- [Appendix A. Play state conventions](#appendix-a-play-state-conventions-informative)
+- [Appendix A. Play state (moved to PLAY.md)](#appendix-a-play-state-moved-to-playmd)
 - [Appendix B. Hex grid reference](#appendix-b-hex-grid-reference)
 - [Appendix C. A complete example](#appendix-c-a-complete-example)
 - [Appendix D. Glossary](#appendix-d-glossary)
@@ -49,7 +49,7 @@ A world document lets a consuming application, without any other input:
 - draw floor plans with their walls and doors, and assemble the rooms of one level into a single plan;
 - follow clues to the places and people they point to;
 - show the DM the documents to hand to the players, and know which clues the players learn from them;
-- let the DM record play state (visited rooms, found secrets, defeated creatures) against stable ids.
+- say how things are now in a game's copy of the world (a door opened, a trap disarmed, a creature defeated), against stable ids (§5.3); what a game's parties did and know is play (PLAY.md).
 
 ### 1.3 Design goals
 
@@ -59,13 +59,13 @@ A world document lets a consuming application, without any other input:
 4. **Object or field.** Something is an object when it has identity (it is referenced or reused), state in play, or can move. Otherwise it is a field.
 5. **Names, not rules.** Creatures and items are referenced by name, with an optional catalog hint. The format never contains stat blocks or item rules, so a world carries no copyrighted game content.
 6. **System-agnostic core.** Game-system details go in a namespaced `ext` block (`ext.dnd5e`).
-7. **Authored content only.** The format describes the world as prepared. What happens at the table (play state) belongs to the consuming application.
+7. **The world, now.** The format describes the world: as prepared by its author, and, in a game's copy, as it is now (§5.3). What happened, and what each party knows, is play, which has its own document ([PLAY.md](PLAY.md)). The game system's rules belong to the consuming application.
 8. **Derive, don't repeat.** Anything that can be computed from the data (exits of a location, the direction of a door drawn on a plan) is not written, or is written only to state what cannot be derived.
 
 ### 1.4 Out of scope
 
 - Map images, tiles and vector drawings. A text floor plan (§8) is the only geometry.
-- Play state: visited, crossed, found, defeated, looted, current hit points, time. Appendix A suggests conventions.
+- Play: the parties and their characters, the log of what they did, what each party has visited, found and seen, the clock. They are defined in [PLAY.md](PLAY.md), with the computations that need them (routes, encounters on a journey, light). Current hit points, inventories and the rules of the game system belong to the consuming application (the host).
 - Stat blocks, spells and item rules, which are referenced by name only (§4.6).
 - Files of any kind: images, scans, PDFs. A handout the players receive is a **document** (§10.10), which MAY carry its text; any file that goes with it is kept by the consuming application and linked to the document's id. Text meant to be read aloud is Markdown with a read-aloud callout (§4.2).
 
@@ -82,7 +82,7 @@ This specification defines requirements for four kinds of things.
 | Class | What it is | Must |
 | --- | --- | --- |
 | **World document** | An `.owf` exchange file, or a YAML folder | Pass the JSON Schemas (§14) and every error rule of §15.2. |
-| **Producer** (encoder) | Anything that writes a world: an editor, a converter, an import from another tool | Write only conforming world documents. Never write play state into the document. Keep ids stable across saves (§4.1). Keep unknown `ext` namespaces it read (§16.2). |
+| **Producer** (encoder) | Anything that writes a world: an editor, a converter, an import from another tool | Write only conforming world documents. Never write play into a world as prepared: a game's copy (§5.3) is written only by applying a log (PLAY.md). Keep ids stable across saves (§4.1). Keep unknown `ext` namespaces it read (§16.2). |
 | **Consumer** (decoder) | Anything that reads a world: a viewer, a virtual tabletop import, a printer | Accept every conforming world document. Apply defaults for absent attributes (§6.4). Resolve templates (§11), derive what §13 derives, and ignore unknown `ext` namespaces. Follow the version rules of §16.1. |
 | **Linter** | A validator | Report every error and warning of §15. |
 
@@ -156,7 +156,7 @@ A **check** says how something is found, opened, avoided or resisted. It is eith
 | `hidden` | The players can discover it, usually through `discovery`. |
 | `dm-only` | Never shown to the players: background, a secret that cannot be discovered as such. |
 
-Visibility is the authored starting point. Being found is play state.
+Visibility is the authored starting point. Being found is play, per party (PLAY.md): the next party still has to find it.
 
 ### 4.5 Direction
 
@@ -192,7 +192,7 @@ Both are set on the world or on a location and inherited (§7.3).
 ```json
 {
   "format": "openworld",
-  "version": "0.16",
+  "version": "0.17",
   "world": {
     "title": "The Misty Vale",
     "system": "dnd5e",
@@ -224,6 +224,21 @@ No other key is allowed.
 | `grid` | grid (§4.8) | Default cell size for every floor plan. |
 | `orientation` | orientation (§4.8) | Default orientation for every floor plan. |
 | `kinds` | map of name → kind of ground | The world's own kinds of ground, and changes to the built-in ones (§7.6). Since 0.11. |
+| `day` | `{ dawn?, dusk? }` | When the day begins and ends, as times of day `"HH:MM"` on 24 hours: `dawn` (default `"06:00"`) and `dusk` (default `"18:00"`). `dawn` MUST be before `dusk`. Night is from dusk to the next dawn; which time it is for a party comes from its clock (PLAY.md §8.3). Set on the world only, not on locations. Since 0.17. |
+| `game` | `{ of, applied? }` | Present only in a **game's copy** (§5.3): `of` is `{ title, version, sha256 }`, the world as prepared the copy was made from; `applied` an integer ≥ 0, how many actions of the log the copy has applied. Since 0.17. |
+
+`day` is written as times, not minutes, so that a person who writes `dusk: "21:30"` for a northern summer can read it back. A world at the poles, where the sun does not rise or set, has no way to say so: it leaves `day` out, or makes the day as long as it needs.
+
+### 5.3 A world as prepared and a game's copy
+
+*Since 0.17.* A **world as prepared** is what an author publishes: places, passages and what is in them, before anyone plays. A game never changes it. A **game's copy** is the same world, in the same format, made for one game: it says how things are **now**, as the parties of that game have acted in it (PLAY.md). Two games in one world are two copies. A game's copy is a cache: the log of the game is the truth, and the copy is always the world as prepared with the log replayed on it (PLAY.md §7).
+
+- A game's copy has `game` in its world info (§5.2); a world without it is a world as prepared.
+- The attributes that tell a state say how the object is **now**: `closure` (§9.1), `armed` (§10.5), `lit` in a light source (§10.11), `count` (§10.1), `quantity` (§10.2), `parent` (§6.2), and the attributes added in 0.17: `taken` (§10.2), `alive` (§10.1, §10.4), `happened` (§10.7), `used` (§10.8), `attitude` (§10.1, §10.4) and `captured` (§10.1, §10.4). In a world as prepared, now is the start, so a file written before 0.17 means what it meant.
+- A game's copy says nothing of the past: a trap that went off and was set again is armed, and that is all the copy says; the log says the rest. One attribute, one meaning: no attribute is a history.
+- Only in a game's copy, an `npc` or a `mob` MAY have no `parent`: its whereabouts are unknown, to the GM too, perhaps because it fled. It is not drawn, not shown in any location, not a root and not a template; consumers list it for the GM, and a `place` action (PLAY.md §6.4) may put it somewhere again. What sits in it (§6.3) goes with it. A world as prepared MUST NOT have one (§15.2, rule 3).
+- A game's copy has the objects of the world as prepared and the ones play has added (a group split in two, a creature an encounter brought, an NPC the GM made up); none is removed. It follows every rule of §15.
+- What a party has visited, found and seen, where it is and its clock are not in the copy: they are play, per party.
 
 ## 6. Objects and containment
 
@@ -255,7 +270,7 @@ Every object MAY carry these attributes. `id` and `type` are REQUIRED.
 | `id` | id | Stable unique id (§4.1) |
 | `type` | one of §6.1 | What the object is |
 | `name` | string | Display name. When absent, consumers show a stand-in (§13.9). |
-| `parent` | id | The one object it sits in (§6.3) |
+| `parent` | id | The one object it sits in (§6.3). In a game's copy it is where the object is **now**, and an `npc` or `mob` MAY have none (§5.3) |
 | `description` | Markdown | What it is like, as the players would perceive it |
 | `notes` | Markdown | For the DM only: tactics, reminders, background |
 | `tags` | list of strings | Free grouping and search |
@@ -275,8 +290,8 @@ Each type adds its own attributes (§7 to §11). An object MUST NOT carry an att
 | --- | --- |
 | `location` | a location; absent for the one root location |
 | `passage` | absent |
-| `npc` | a location or a passage |
-| `mob`, `trap`, `fixture`, `event`, `encounter-table`, `service` | a location, a passage, an npc, a fixture, a loot or an event |
+| `npc` | a location or a passage; absent only in a game's copy (§5.3) |
+| `mob`, `trap`, `fixture`, `event`, `encounter-table`, `service` | a location, a passage, an npc, a fixture, a loot or an event; a `mob` also absent in a game's copy (§5.3) |
 | `loot`, `document` | the same, or a mob |
 | `clue` | the same, or a mob or a document |
 | any template | absent |
@@ -284,11 +299,11 @@ Each type adds its own attributes (§7 to §11). An object MUST NOT carry an att
 Rules:
 
 - A world has **exactly one root location**: one non-template location without `parent`.
-- Following `parent` from any object MUST end at the root location, without a cycle. Passages and templates have no parent and are exempt.
+- Following `parent` from any object MUST end at the root location, without a cycle. Passages and templates have no parent and are exempt, and so are, in a game's copy, the `npc` and `mob` that have none (§5.3).
 - **Inside means child.** A clue in a chest is a child of the chest (a fixture or a loot), not a field of it. A guard at a door is a child of the passage.
 - An object whose parent is an **event** appears when the event happens: the creatures it summons, the item it leaves behind.
 - An object whose parent is an **npc** is something the NPC carries or knows: a key in their pocket, a rumour they tell.
-- An object whose parent is a **mob** is something the band carries or knows: the coins in their purses, a letter on their leader, the name of whoever hired them. It is reachable only once the mob is defeated (`<mob>:done`, Appendix A). Only loot, documents and clues sit in a mob.
+- An object whose parent is a **mob** is something the band carries or knows: the coins in their purses, a letter on their leader, the name of whoever hired them. It is reachable only once the mob is defeated (`alive: false`, §10.1). Only loot, documents and clues sit in a mob.
 - A clue whose parent is a **document** is something reading the document teaches (§10.10).
 
 ### 6.4 Defaults and absent attributes
@@ -491,11 +506,11 @@ origin: { x: 12, y: 9 }
 | `bright` | Lit well: a hall of torches, a lit street |
 | `dim` | Twilight, a few embers, moonlight |
 | `dark` | No light at all |
-| `daylight` | Lit by the sun: bright by day and dark by night. Which of the two is the consumer's (it knows the time of day). |
+| `daylight` | Lit by the sun: bright by day and dark by night. Which of the two is the consumer's (it knows the time of day: for a party, PLAY.md §8.3). |
 
 - A location without `light` has that of the **nearest location above it that says one** (its group included, §7.7), else its light is **unstated**: the world says nothing about it, and consumers show the place as they always did.
-- What the party brings (the light they carry, darkvision, whether it is day or night) belongs to the consumer, as the pace of a traveller does (§13.10). So do the rules of the game system on what one can see in each kind of light.
-- Lamps, candles, fireplaces and the like are objects, not values of `light` (§10.11). How a source adds to the light of a place on a plan is told in §13.12.
+- What a party brings (the light it carries, its darkvision) belongs to the host, and whether it is day or night for it follows from its clock and the world's `day` (§5.2, PLAY.md §8.3). So do the rules of the game system on what one can see in each kind of light.
+- Lamps, candles, fireplaces and the like are objects, not values of `light` (§10.11). How a source adds to the light of a place on a plan is told in PLAY.md §8.4 (§13.12).
 
 ## 8. Floor plans: shape, scale, orientation
 
@@ -697,7 +712,7 @@ legend:
 *Informative.* How the reference viewer draws a passage in the wall (§8.7), by its nature (§9.4); other consumers SHOULD draw them so that the three cases can be told apart:
 
 - An **opening** is drawn as nothing at all: no wall and no mark on that edge. The two places read as one open space.
-- A **door** (§9.4) is drawn as a door, **closed** or **opened**. It starts as its `closure` says (§9.1); the DM MAY open or close it during play (Appendix A).
+- A **door** (§9.4) is drawn as a door, **closed** or **opened**. It starts as its `closure` says (§9.1); the DM MAY open or close it during play (PLAY.md §6.3).
 - Any other passage in a wall (a tunnel mouth, a window, a portal) keeps a gap in the wall with a mark of its nature.
 
 On a boundary (§8.3), an opening draws nothing more than the boundary itself, and any other passage keeps its mark on the boundary line: crossing there is free anyway, and the passage only says what is there.
@@ -786,7 +801,7 @@ A passage connects two locations, `a` and `b`, at any level of the hierarchy, an
 | `a`, `b` | location ids | The two ends. REQUIRED. MUST differ. |
 | `nature` | string | What it is (§9.4). Free text. |
 | `flow` | `both` (default), `a-to-b`, `b-to-a` | Which way it can be crossed: one way for a drop or a slide |
-| `closure` | `open`, `closed`, `locked`, `barred` | Its state at the start. Default: `closed` for a door (§9.4) in a world of version 0.4 or later, `open` otherwise |
+| `closure` | `open`, `closed`, `locked`, `barred` | How it is now (in a world as prepared, at the start, §5.3). Default: `closed` for a door (§9.4) in a world of version 0.4 or later, `open` otherwise |
 | `lock` | check | How to open it when locked |
 | `key` | list of ids | What opens the lock, usually the loot holding the key |
 | `side_a`, `side_b` | side | How it is seen and used from each end |
@@ -823,7 +838,7 @@ A side MAY omit `direction` when one can be derived from the shape of its locati
 Suggested values: `opening`, `door`, `gate`, `stairs`, `ladder`, `trapdoor`, `dumbwaiter`, `lift`, `shaft`, `tunnel`, `corridor`, `street`, `road`, `path`, `bridge`, `window`, `portal`. Other values are allowed. Consumers MAY pick an icon from it.
 
 - **`opening`**: two places that are open to each other, with nothing in between: the end of a wide hall where it becomes another room, a cave that widens, a square that opens onto a street. Someone walking through sees nothing to cross. A passage with a length of its own, even a short one, is a `tunnel` or a `corridor`; a hallway whose shape matters is a location (§8.7). An opening is `open` and has no `lock` or `key`.
-- **Doors**: `door`, `gate` and `trapdoor` are the natures that open and close. Without a `closure`, a door starts `closed` in a world of version 0.4 or later (§9.1). Consumers SHOULD let the DM open and close a door during play (§8.9, Appendix A).
+- **Doors**: `door`, `gate` and `trapdoor` are the natures that open and close. Without a `closure`, a door starts `closed` in a world of version 0.4 or later (§9.1). Consumers SHOULD let the DM open and close a door during play (§8.9, PLAY.md §6.3).
 
 *Version 0.3 and earlier*: a passage without `closure` is `open`, whatever its nature. A file keeps the meaning of the version it declares.
 
@@ -843,17 +858,22 @@ Each type below takes the shared attributes (§6.2) and adds its own.
 | --- | --- | --- |
 | `creatures` | list of creature entries, at least one | REQUIRED unless `from` is set. One entry for a lone creature, several for a mixed group. |
 | `behavior` | Markdown | Patrols, flees at half strength… |
+| `alive` | boolean, default `true` | Whether it is alive: `false` for a defeated group, which stays where it fell, its loot reachable (§6.3). Since 0.17. |
+| `attitude` | `hostile`, `wary`, `neutral`, `friendly`, `allied` | How it stands toward the players now: one value for the whole mob. Not stated when absent. Since 0.17 (§10.4). |
+| `captured` | boolean, default `false` | Whether the players hold it prisoner, apart from its attitude: a captured goblin may still be hostile. Since 0.17. |
 
 A **creature entry** is:
 
 | Key | Value | Meaning |
 | --- | --- | --- |
 | `name` | string | REQUIRED. As found in the catalog. |
-| `count` | integer ≥ 1 | Default 1 |
+| `count` | integer ≥ 1 | Default 1. In a game's copy, how many there are now (§5.3). |
 | `catalog` | catalog hint | §4.6 |
 | `ext` | extensions | e.g. `ext.dnd5e.hp` to override the stat block |
 
-Statistics come from the stat block the consumer resolves. Current hit points are play state.
+Statistics come from the stat block the consumer resolves. Current hit points are the host's.
+
+**One object is one group in one condition.** A mob's `alive`, `attitude` and `captured` are those of all its creatures. When the members of a group part ways (four goblins, two killed, two fled), play splits it into two objects, the new one with an id the action gives, so that each says its own condition (PLAY.md §6.4). The ones that are dead stay a mob with `alive: false`; the count is kept, so `count: 2, alive: false` says that two lie dead.
 
 A mob MAY hold the loot, documents and clues it carries, as its children (§6.3). The players get them once the mob is defeated.
 
@@ -865,13 +885,14 @@ A mob MAY hold the loot, documents and clues it carries, as its children (§6.3)
 | `coins` | `{ pp?, gp?, ep?, sp?, cp? }`, integers ≥ 0 | Platinum, gold, electrum, silver, copper |
 | `container` | string | Chest, corpse, under the floorboards |
 | `light` | light source (§10.11) | It gives light: a lantern, a torch. Since 0.15. |
+| `taken` | boolean, default `false` | Whether the players have taken it. It stays in the world, where it lay, so that a host can match it with its inventory. Since 0.17. |
 
 An **item entry** is:
 
 | Key | Value | Meaning |
 | --- | --- | --- |
 | `name` | string | REQUIRED |
-| `quantity` | integer ≥ 1 | Default 1 |
+| `quantity` | integer ≥ 1 | Default 1. In a game's copy, how many there are now (§5.3). |
 | `catalog` | catalog hint | §4.6 |
 | `rarity` | `common`, `uncommon`, `rare`, `very-rare`, `legendary`, `artifact` | |
 | `value` | string | Free text: "50 gp" |
@@ -879,6 +900,8 @@ An **item entry** is:
 | `ext` | extensions | |
 
 A container that matters in itself (it is locked, trapped, holds a clue) is a fixture or a loot with children.
+
+Loot is taken whole. A hoard whose parts go different ways is split like a group (PLAY.md §6.4), each part an object of its own.
 
 ### 10.3 clue
 
@@ -897,7 +920,9 @@ A container that matters in itself (it is locked, trapped, holds a clue) is a fi
 | `role` | string | Innkeeper, burgomaster, spy |
 | `goals` | Markdown | What they want |
 | `personality` | Markdown | How to play them |
-| `attitude` | `friendly`, `neutral` (default), `hostile` | Starting attitude toward the players |
+| `attitude` | `hostile`, `wary`, `neutral` (default), `friendly`, `allied` | How they stand toward the players. In a game's copy, now (§5.3). `wary` and `allied` since 0.17. |
+| `alive` | boolean, default `true` | Whether they are alive. Since 0.17. |
+| `captured` | boolean, default `false` | Whether the players hold them prisoner, apart from their attitude. Since 0.17. |
 
 An NPC is one unique, named individual. An unnamed guard, or several identical guards, is a mob.
 
@@ -910,7 +935,7 @@ An NPC is one unique, named individual. An unnamed guard, or several identical g
 | `disarm` | check | How to disable it |
 | `save` | check | How to resist it |
 | `effect` | Markdown | What happens |
-| `armed` | boolean, default `true` | Its state at the start |
+| `armed` | boolean, default `true` | Whether it is set: now (§5.3). That it went off once is for the log. |
 | `resets` | boolean, default `false` | Re-arms after triggering |
 
 Damage dice and types go in `ext` (e.g. `ext.dnd5e.damage: "4d10 bludgeoning"`).
@@ -931,6 +956,7 @@ Fixtures are often the parent of clues, traps and loot.
 | `trigger` | string | Time, action or condition. REQUIRED unless `from` is set. |
 | `effect` | Markdown | What happens |
 | `repeat` | `once` (default), `each` | Whether it can happen again |
+| `happened` | boolean, default `false` | Whether it has happened. Only an event with `repeat: once` says it: one that can happen again is never done. Since 0.17. |
 
 The children of an event appear when it happens.
 
@@ -943,13 +969,14 @@ The children of an event appear when it happens.
 | `when` | string | When to roll, or when the next entry happens, in words: "when the party camps". What `travel` can say, it says. |
 | `travel` | `{ hours, chance? }` | From 0.15. How often and how likely a journey brings the table up: see below and §13.11. |
 | `entries` | list of entries, at least one | REQUIRED unless `from` is set |
+| `used` | list of integers ≥ 0, no repeats | In `sequence` mode, the indexes (from 0, in `entries`) of the entries that have happened. Each below the number of entries. Only in `sequence` mode. Since 0.17. |
 
 `travel` (from 0.15) lets tools roll on the table while the party travels. How often and how likely belong to the world; the pace belongs to the traveller and is not written here.
 
 - `hours`: REQUIRED in `travel`; a number above 0. One roll per that many hours of travel.
 - `chance`: OPTIONAL; a string `"<n> in <m>"` of two integers with 1 ≤ n ≤ m, e.g. `"1 in 6"`. Each roll brings an encounter with that chance; without `chance` it always does. When it does, the table is rolled on, or, in `sequence` mode, the next entry happens.
 - `travel` works in both modes, and, like any attribute, comes through `from` (§11). A table without `travel` is never rolled on by travelling; its `when`, if any, is for the DM.
-- A place SHOULD have at most one table with `travel` (§15.3, warning 9). If it has several, the first, in the order the world gives them, counts. A consumer MAY limit the number of rolls it makes in one journey (§13.11).
+- A place SHOULD have at most one table with `travel` (§15.3, warning 9). If it has several, the first, in the order the world gives them, counts. A consumer MAY limit the number of rolls it makes in one journey (PLAY.md §8.2, §13.11).
 
 An **entry** is `{ range?, text?, mob? }`:
 
@@ -957,7 +984,7 @@ An **entry** is `{ range?, text?, mob? }`:
 - `text`: Markdown, what happens.
 - `mob`: the id of a mob, usually a template, that the entry brings.
 
-An entry SHOULD have `text`, `mob` or both. In `sequence` mode the list order is the order of the happenings.
+An entry SHOULD have `text`, `mob` or both. In `sequence` mode the list order is the order of the happenings, and the next one is the first whose index is not in `used`.
 
 ### 10.9 service
 
@@ -977,7 +1004,7 @@ A document is something the DM hands to the players, or may choose to: a letter,
 
 - `description` says what it looks like (yellowed paper, a broken wax seal); `text` is what is written on it. `text` is OPTIONAL: a map or a drawing may have no text worth transcribing.
 - A document is not necessarily a clue. What reading it teaches is given by **clues whose parent is the document**, one clue per thing learned. Several documents that teach the same thing each hold their own clue.
-- When the players receive a document, they have seen every clue it holds. Consumers that record play state SHOULD then count those clues as found (Appendix A).
+- When the players receive a document, they have seen every clue it holds. Play counts those clues as seen by the party that was given the document (PLAY.md §6.5).
 - A document is found and taken like anything else: `visibility` and `discovery` for a letter hidden in a drawer, its parent for where it lies or who hands it over (an npc, a mob that carries it).
 - The format holds no files. An application that has a file for a document (a scan of the handout, a PDF) keeps it and links it to the document's id, which never changes (§4.1).
 
@@ -1014,7 +1041,7 @@ A fixture or a loot with a `light` (from 0.15) is a **light source**: a candle, 
 | `bright` | number ≥ 0 | How far from the source the light is bright. Replaces the usual reach. |
 | `dim` | number ≥ 0 | How far from the source the light is dim (bright light included). Replaces the usual reach. |
 | `unit` | `ft` (default), `m` | The unit of `bright` and `dim` |
-| `lit` | boolean, default `true` | Whether it burns at the start |
+| `lit` | boolean, default `true` | Whether it burns: now, in a game's copy (§5.3) |
 | `fixed` | boolean, default `false` | It cannot be lit or put out in play: the cold blue lamps of a hall, a sun-crystal |
 
 **Usual reaches**, in feet:
@@ -1028,9 +1055,9 @@ A fixture or a loot with a `light` (from 0.15) is a **light source**: a candle, 
 
 - Both reaches are measured **from the source**, so `dim` is at least `bright`. Without a `source`, at least one of `bright` and `dim` is REQUIRED. A reach that is not given is the usual one of the `source`; without a `source`, `bright` is 0 and `dim` is `bright`. Once these are applied, `dim` MUST be at least `bright` (§15.2, rule 21).
 - Usual reaches are in feet; on a plan whose grid is in metres they are converted (§13.10).
-- `lit` and `fixed` are the world's start. Whether it burns now is state of play, like an open door (Appendix A): it burns when `<id>:lit` says so, else as its `lit` says (default `true`). A consumer SHOULD let the DM light and put out a source that is not `fixed`; for a `fixed` source `<id>:lit` is ignored and only `lit` counts.
+- `lit` says whether it burns, now, like the `closure` of a door (§5.3): in a world as prepared, at the start. A consumer SHOULD let the DM light and put out a source that is not `fixed` (PLAY.md §6.3); a `fixed` source always burns as its `lit` says.
 - A `light` object is inherited through `from` like any attribute (§11): replaced whole. An instance that only wants to be unlit writes its `source` again.
-- A source that has been put out, or a loot that has been taken (`<id>:done`, Appendix A), gives no light.
+- A source that has been put out, or a loot that has been taken (`taken`, §10.2), gives no light.
 
 ```yaml
 id: guard-brazier
@@ -1126,82 +1153,21 @@ When an object has no `name`, consumers SHOULD show a stand-in rather than its i
 - a part of a group (from 0.12, §7.7): its group's name. Where it has to be told apart from the other parts, as in a list of neighbours or search results, consumers SHOULD add where it lies in the group ("The Greywood · north-east");
 - any other object: its type, in the consumer's language.
 
-### 13.10 Measuring a route
+### 13.10 Cost of ground and units
 
-*Informative.* The world gives ground and distances; **who travels** is the consumer's. A consumer that shows the quickest way between two places on a hex map SHOULD measure it as follows, so that tools agree on the distance. Nothing here is written in the world.
+Measuring a route moved to play in 0.17 (PLAY.md §8.1): who travels, and when, is not the world's. What the world gives it stays here.
 
-- **The traveller** has a **pace** (a distance per day on open ground, above 0), a **slow factor** (how many times slower on `difficult` and `wade` ground; a number of 1 or more; its rules are the game system's, §7.6) and whether they **can swim**: cross `swim` ground.
-- **The map** is one assembled level (§13.6) of one location, with the neighbours §8.10 gives if it has a `surface`. Cells exist where a location holds them (§8.2, a site's `origin` or `footprint`, the parts of groups, §7.7). A route lies on one level and never changes it. When both ends are on several maps (a place within a placed place is on its ancestors' maps too), it lies on the **nearest** map: going up from the start through the places that hold it, itself first, the first map on which both ends have a cell on a common level. An end with cells on several levels (a group; the map's own location, whose shape is part of every level) uses the level of the other end; when both have several, the first level, in the order `levels` declares, on which both have a cell. A cell held by a child placed on the map is the child's, even when the map's own shape covers it too (§8.6); that shape holds only the cells no child covers, and between a cell of it and a cell of a child there is a wall unless a passage joins them (the map's location is not a neighbour of its children, §7.5).
-- **How a cell moves**: its `terrain` kind (§8.8), else its location's `ground` (a part's is its group's, §7.7), else `open`; kinds are the built-in ones and the world's own (§7.6). A road (`_`) changes nothing.
-- **A step** goes from a cell to a neighbour, across one side. It is possible when the cell entered exists, moves in a way the traveller can enter, and the side is not a wall (§8.3): both cells are in one location; or in two unbounded neighbours (§7.5); or the side holds a passage (§8.7) with one end in the first location or in a place within it, and the other in the second or in a place within it (§7.4, "to it or into it"; for the map's own location, in it itself), that can be crossed from the first (`flow`, §13.2) and that has no hidden side (§9.2) and no `length` (its ends are not side by side, §8.9). A passage with `up` or `down` as the direction of either of its sides is never used, even one drawn in a wall (stairs that go `down` from one end and leave `e` at the other) or between two rooms of one level. Closed, locked or barred doors count as passable: a route measures distance, not the state of play.
-- **Cost of a step**, in cells, by the cell entered: `open` 1; `difficult` and `wade` the slow factor; `swim` 1 for a traveller who can swim and not possible for one who cannot; `impassable` not possible. The cell the route starts on costs nothing, whatever it is.
-- **The quickest route** has the lowest total cost (costs differing by less than 10⁻⁹ are equal); between equal ones, the fewest steps. Routes that still tie have the same distance and time, and consumers MAY draw any of them. Where there is none, there is no route.
-- **Distance** is the number of steps times `grid.size` (§8.4), without the slow factor. **Time**, in days, is the total cost times `grid.size`, divided by the pace. Without a `grid` (§8.5) there are only steps and cost, in cells. `ft`, `mi`, `m` and `km` convert into one another (1 mi = 5280 ft, 1 ft = 0.3048 m, 1 km = 1000 m); the time of any other unit is known only if the pace is in the unit of the grid.
-- **Ends.** A place is a location placed on the map or within one that is (a room: the building it is in), or the map's own location, with the cells of its shape that no child covers; a group is all the cells of its parts. A place on one cell starts and ends the route on that cell. A place of several cells uses its **middle cell**: of its cells that the traveller can enter (by how the cell moves: `open`, `difficult`, `wade`, and `swim` for one who can swim), or of all of them when there is none, the one whose centre is nearest to the mean of the centres of that same set, much as a site's name is drawn on the covered cell nearest the middle of its footprint (§7.4). Centres are points, and distances straight lines, so that nothing depends on the join. On a flat map, the centre of a cell is Appendix B's `(cx, cy)`. On a cylinder it is the point `(r·sin(2π·cx/width), −cy, r·cos(2π·cx/width))` of a tube of radius `r = width / 2π`, `(cx, cy)` being the same. On a sphere it is in space, as the informative paragraph of §8.10 gives it, on a sphere of radius 1. Distances that differ by less than 10⁻⁹ of the width of a cell (1 on a flat map and a cylinder; `√(8π / (√3·(10n² + 2)))` on a sphere of radius 1 with `n` divisions) are equal; ties go to the lowest row, then the lowest column, as written on the map (§8.10). It is always one of the place's own cells, and it is the same for the start and for the end. Whether it can then be reached is not considered: a place cut off by a river has no route on foot. A place on no cell of the map has no route.
-
-*Example.* An unbounded map with `grid: { size: 6, unit: mi }`: the villages Ash at `(0, 0)` and Birch at `(3, 0)`, each one cell; a forest on `(1, 0)` and `(2, 0)`; grassland on `(0, 1)`, `(1, 1)` and `(2, 1)` (row 1 is shifted: its `up-right` is `(x + 1, y − 1)`). From Ash to Birch, for a traveller of pace 24 mi per day:
-
-| Slow factor | Route | Steps | Cost | Distance | Time |
-| --- | --- | --- | --- | --- | --- |
-| 2 | `(0,1)`, `(1,1)`, `(2,1)`, `(3,0)`: round the forest | 4 | 1 + 1 + 1 + 1 = 4 | 24 mi | 1 day |
-| 1.5 | `(1,0)`, `(2,0)`, `(3,0)`: through it, as long as round, with fewer steps | 3 | 1.5 + 1.5 + 1 = 4 | 18 mi | 1 day |
-
-(Through the forest, factor 2, costs 2 + 2 + 1 = 5.)
+- **How a cell moves** is its `terrain` kind (§8.8), else its location's `ground` (a part's is its group's, §7.7), else `open`; kinds are the built-in ones and the world's own (§7.6). A road (`_`) changes nothing.
+- **Cost of a step**, in cells, by the cell entered: `open` 1; `difficult` and `wade` the traveller's **slow factor**, a number of 1 or more (its rules are the game system's, §7.6); `swim` 1 for a traveller who can swim and not possible for one who cannot; `impassable` not possible.
+- **Units.** `ft`, `mi`, `m` and `km` convert into one another (1 mi = 5280 ft, 1 ft = 0.3048 m, 1 km = 1000 m). The distances of light (§10.11) and the pace of a traveller (PLAY.md §3.2) are converted with them to the unit of the grid (§4.8); any other unit is known only when it is the grid's own.
 
 ### 13.11 Encounters on a journey
 
-*Informative.* From 0.15. A consumer that moves a party along a route (§13.10) and rolls for encounters on the way SHOULD do it as follows, so that tools agree. The tables say how often and how likely (`travel`, §10.8); the traveller's pace and the length of a day of travel are the consumer's. Nothing here is written in the world: the leftover below and the entries used up in `sequence` mode belong to the state of play.
-
-- **Which table.** For a cell, the table with `travel` (after §11) of the location that holds it (§8.6; for a part, §7.7); else of its group; else of the nearest location above that has one, up to the root. A location's tables are those whose `parent` it is; when it has several with `travel`, the first in the order of `objects` counts. When there is none, no rolls are made in that cell.
-- **One clock.** The journey keeps one number, its **progress**, which starts at the **leftover** of the last journey of the party (0 at first, and always 0 ≤ leftover < 1). Each step of the route takes time, in hours: its cost (§13.10) times `grid.size`, divided by the pace, times the hours of travel in a day. That time is spent in the cell entered, and adds time / `hours` to the progress, `hours` being the one of that cell's table. A cell with no table adds nothing. The cell the route starts on costs nothing and adds nothing.
-- **Rolls.** Each time the progress reaches a whole number, one roll is made, on the table of the cell being entered, at that moment: several can fall in one step, when it is long and the table's `hours` are short. Take the progress back by 1 after each roll. Rolls are made in the order along the route.
-- **Rounding.** A progress less than 10⁻⁹ below a whole number counts as having reached it. In practice: add the step's share to the progress; while the progress is at least 1 − 10⁻⁹, make a roll and subtract 1; at the end of the journey the leftover is the progress, taken as 0 if it came out below 0. So 8 hours of travel on a table of 4 hours make exactly 2 rolls, however the steps add up (ten steps of 0.8 hours that sum to 8 do not fall short of the second roll through a rounding error).
-- **A roll.** First the chance, if the table has one: roll a die of m sides; there is an encounter on a result of n or less, none otherwise. Then the table. In `roll` mode: roll its `die`; the entry whose `range` holds the result happens; if no entry's range holds it, nothing happens. In `sequence` mode: the next entry not yet used by this table happens (an entry is used when `<table>:seq:<i>` of Appendix A says so, `<i>` being its index in `entries`, from 0); when all are used, nothing happens. An entry happens as §10.8 says: its `text` and its `mob` (§11).
-- **Where the time is unknown** (§13.10: no `grid`, or a pace that cannot be converted to the unit of the grid) there are no rolls, and the leftover stays as it was.
-- **A limit.** A consumer MAY limit the number of rolls it makes in one journey (1,000, say).
-- **The consumer** chooses how many hours of travel make a day (8, 10, 12…), and keeps the leftover and the entries used up (`leftover` and `<table>:seq:<i>`, Appendix A); neither is written in the world.
-
-*Example.* Pace 24 mi per day, 8 hours of travel in a day, so 3 mi an hour; `grid.size` 6 mi: an open cell takes 2 hours. Slow factor 2. The leftover is 0.25. The route enters four cells: two of the road (open; its table has `travel: { hours: 4, chance: "1 in 6" }`), one of a forest (difficult; its table has `travel: { hours: 2 }`, which is always an encounter) and one of grassland with no table above it.
-
-| Cell entered | Time | Table | Added | Progress | Rolls |
-| --- | --- | --- | --- | --- | --- |
-| 1, road | 2 h | `hours: 4` | 0.5 | 0.25 + 0.5 = 0.75 | none |
-| 2, road | 2 h | `hours: 4` | 0.5 | 1.25 | one, on the road table: a d6, an encounter on 1; then the table. Progress 0.25. |
-| 3, forest | 4 h | `hours: 2` | 2 | 2.25 | two, on the forest table, each an encounter. Progress 0.25. |
-| 4, grassland | 2 h | none | 0 | 0.25 | none |
-
-Three rolls, two of them in the forest; the leftover for the next journey is 0.25.
+Moved to play in 0.17: PLAY.md §8.2. The tables say how often and how likely a journey brings them up (`travel`, §10.8); rolling them along a route, the leftover and the entries used up belong to a game. The entries that have happened in a `sequence` table are `used` (§10.8).
 
 ### 13.12 Light on a plan
 
-*Informative.* From 0.15. A consumer that shows how lit the cells of a plan are SHOULD compute it as follows, so that tools agree. Nothing here is written in the world: which sources burn, which doors are open, what the party carries and whether it is day belong to the state of play and to the consumer.
-
-- **Levels of light**, darkest first: `dark`, `dim`, `bright`.
-- **A cell's own level** is the `light` (§7.8) of the location that holds it (§13.10: a cell of a child placed on the map belongs to the child; the map's own shape holds the others). `daylight` is first made `bright` or `dark` by the consumer; a consumer that knows no time of day shows `daylight` as unstated. A cell whose light is **unstated** stays unstated, whatever burns near it. Light set on a place does not spill into its neighbours: only sources spread.
-- **A source** is a fixture or loot with a `light` (§10.11) that burns (`<id>:lit` of the state of play if it says so, else its `lit`, default true; for a `fixed` source `<id>:lit` is ignored and only its `lit` counts) and, for a loot, has not been taken. It raises cells to `bright` within its `bright` reach and to `dim` within its `dim` reach, and never lowers any: the level of a cell is the highest of its own and of all that reach it. A cell with an unstated light is never raised. The reaches are those of §10.11, converted to the unit of the grid.
-- **Where a source is.** On the cells of every character whose legend value is it or a list that contains it (§8.2); every such cell is a source of its own, with the reaches of the object. An object not drawn is at the **middle cell** of its location (§13.1), found as §13.10 finds the middle cell of a place, with every cell counting as one the traveller can enter. A group (§7.7) covers the cells of its parts, so an object of the group that is not drawn is at the middle cell of those cells; when its parts lie on several levels, of its cells on the first level, in the order `levels` declares, that has any. A source drawn on the map's own shape, on a cell that a placed child covers, is on that cell, where its character is drawn; whose cell it is matters only for the cell's own level of light. An object whose parent is another object (a lantern in a chest, a torch an npc carries) is where its nearest ancestor object that is drawn is, else as above. Nothing else is asked of containers and carriers: a closed chest does not hide the lantern in it (give it `lit: false`). A source whose location has no cell is nowhere, and lights nothing.
-- **One level.** A source lights the level (§13.6) its cells are on: for a location with an `origin`, its parent's level it is on; for the location whose own shape is the map, each of that map's levels in turn. It lights no other.
-- **Distance** is from the centre of the cell of the source to the centre of the other cell, in the grid's unit, with the centres of Appendix B (`(cx, cy)` times `grid.size`). A cell is **within** a reach when its distance is at most the reach; for `bright`, only a reach above 0 lights.
-- **What stops it.** A side of a cell on the assembled level is **open to light**, or **closed**. It is open when the cells on both of its sides exist (they are part of a location, not `#`, not beyond the drawing) and:
-  - they are in one location; or
-  - they are neighbours (§13.2); or
-  - the side holds a passage as §13.10 describes for a step across it (an end in the first location or in a place within it, the other in the second or in a place within it; no `length`; not `up` or `down`), whatever its `flow`, that is **open** (`<passage>:open` of the state of play, else its `closure`, taken as §9.1 says: an `opening` is always open) and that is not hidden: it has no hidden side (§9.2), or has been found from either end, or has had either of its hidden sides revealed.
-  
-  Every other side is closed: a wall (§8.3), a door that is closed, locked or barred, a passage not found yet, the edge of the plan. An open door or a plain opening lets light through.
-- **The straight line.** Light goes from one cell to another when the **line** between their centres is clear. The line is the segment `s` from one centre to the other; let `s⁺` and `s⁻` be copies of it shifted a tiny distance δ to its two sides, perpendicular to it. A copy is clear when it has no point in common with a closed side. The line is clear when `s` does not run along a closed side (it has more than one point in common with it) and at least one of `s⁺` and `s⁻` is clear. So light passes a corner where cells meet unless both ways round it are closed, and a line that runs along a side is stopped when that side is closed and passes when it is open. It is symmetrical: from B to A the two copies are the same. δ tends to 0: a shift of 10⁻⁶ of the width of a cell does for lines of up to 1000 cells. The ends are inside their cells, so a copy never leaves them. Everything it needs is already derived: the cells and walls of a level (§8.3, §13.6), the neighbours (§13.2) and the passages on a side (§8.7).
-- **Large scales.** A source whose `dim` reach is less than half the width of a cell (`grid.size`) lights nothing on that map: a campfire does not light a hex of 6 miles.
-- **A limit.** A consumer MAY limit how much light it works out on one plan. It then leaves out whole sources (each drawn cell being one), never part of one, and SHOULD say so.
-- **When there is no distance.** Without a `grid` (§8.5), with a unit of the grid that does not convert to `ft`, `m` (§13.10 gives the conversions), or on a cylinder or a sphere (§8.10), sources do not spread: the cells show the levels of their places alone.
-
-*Example.* A square grid of 5 ft. The guard room has the cells 0 to 3 of one row and the passage beyond it the cells 4 to 9; both are `light: dark`. A door in the wall between cells 3 and 4. A brazier (`source: brazier`: 20 ft bright, 40 ft dim) is drawn on cell 0. Distances from the brazier are 0, 5, 10… ft.
-
-| Cell | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Distance (ft) | 0 | 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 |
-| Door open | bright | bright | bright | bright | bright | dim | dim | dim | dim | dark |
-| Door closed | bright | bright | bright | bright | dark | dark | dark | dark | dark | dark |
-
-With the door closed the line from cell 0 to cell 4 meets the door's side, which is closed; the brazier lights only the guard room. Put out, it lights nothing: all ten cells are `dark`.
+Moved to play in 0.17: PLAY.md §8.4. The levels of light of places (`light`, §7.8) and the sources (§10.11) are the world's; working out how lit each cell of a plan is, with the doors open now, the sources burning now and the lights a party carries, is play's.
 
 ## 14. Serialization
 
@@ -1269,7 +1235,7 @@ These rules need the whole world. A document that breaks one is not conforming.
 
 1. Ids are unique.
 2. Every referenced id exists: `parent`, `a`, `b`, `from`, `entry` (from 0.9), `targets`, `key`, encounter entry `mob`, `revealed_by` (unless `other-side`), every id of the `legend` values.
-3. Exactly one non-template location has no parent (the root). Every other non-template object without a parent is a passage.
+3. Exactly one non-template location has no parent (the root). Every other non-template object without a parent is a passage, or, in a game's copy (from 0.17, §5.3), an `npc` or a `mob`.
 4. Parents follow §6.3, and no `parent` chain loops.
 5. Passage ends are locations, and `a` ≠ `b`. A passage has no parent. `revealed_by`, when not `other-side`, is an event.
 6. `from` points to a template of the same type. Templates have no `parent` and no `from`.
@@ -1288,6 +1254,9 @@ These rules need the whole world. A document that breaks one is not conforming.
 19. A location with a `surface` (from 0.14, §8.10) is not a group and does not have both a `shape` and an `origin`. What is drawn on its map is in hexes, every cell of it exists on that surface, and no cell of the surface is drawn twice. The `orientation` of a sphere is `n`.
 20. The `travel` of an encounter table (from 0.15, §10.8) has `chance` as `"<n> in <m>"` with integers 1 ≤ n ≤ m. (The schema checks the form, and `hours` above 0; it cannot compare n with m.)
 21. The `light` of a fixture or loot (from 0.15, §10.11) has, once the usual reaches of its `source` are applied, a `dim` at least its `bright`. (The schema checks that a `source`, a `bright` or a `dim` is there, and the types; it cannot compare the two reaches or know the usual ones.)
+22. `day` (from 0.17, §5.2): `dawn` is before `dusk`, once the defaults are applied. (The schema checks the form `"HH:MM"`, hours 00 to 23 and minutes 00 to 59.)
+23. `game` (from 0.17, §5.3) is on the world, not on a location, and a world as prepared (without `game`) has no `npc` or `mob` without a `parent`. In a game's copy, `game.of.sha256` is 64 lowercase hexadecimal digits.
+24. The attributes added in 0.17 (`taken`, `alive`, `captured`, `happened`, `used`, `day`, `game`, and `attitude` on a mob, or `wary` or `allied` as a value) are not used in a world that declares an earlier version. The `used` of an encounter table (§10.8) is only in `sequence` mode, has no index repeated and none at or above the number of its entries once `from` is resolved (§11).
 
 ### 15.3 Warnings
 
@@ -1309,14 +1278,14 @@ A document with warnings is conforming. Linters SHOULD report them; editors SHOU
 All MIT, on npm:
 
 - [openworld-validator](https://github.com/openworld-format/validator): `npx openworld-validator <world.owf | yaml folder> [--out world.owf]` checks a world against both schemas and every rule above, and from a YAML folder can write its `.owf` file (§14). It is also a library (`validate(world)`), for editors and build steps.
-- [openworld-core](https://github.com/openworld-format/core): reads a world as the spec means it: templates (§11), inherited attributes, where each passage leads and in which direction (§8.7), and floor plans (`openworld-core/shape`, §8). The validator, viewer and editor share it, so they read a world the same way.
+- [openworld-core](https://github.com/openworld-format/core): reads a world as the spec means it: templates (§11), inherited attributes, where each passage leads and in which direction (§8.7), and floor plans (`openworld-core/shape`, §8); and plays a log on a world (`openworld-core/play`, PLAY.md). The validator, viewer and editor share it, so they read a world the same way.
 - [openworld-viewer](https://github.com/openworld-format/viewer) and [openworld-editor](https://github.com/openworld-format/editor): show and edit `.owf` files.
 
 ## 16. Versioning and extension
 
 ### 16.1 Versions
 
-`version` is `<major>.<minor>`. This document is version **0.16**. The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
+`version` is `<major>.<minor>`. This document is version **0.17**. Play, which has its own version, is in [PLAY.md](PLAY.md). The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 - A **minor** version only adds: new optional attributes, new values for open-ended strings, new object types, new warnings. A document valid in `x.y` is valid in `x.(y+1)`. Before 1.0 this is not guaranteed: a `0.y` version MAY change or remove anything, and says so in the changelog.
 - A **major** version MAY change or remove anything.
@@ -1355,24 +1324,9 @@ Anything the core does not define goes in `ext`, under a namespace:
 
 ---
 
-## Appendix A. Play state conventions (informative)
+## Appendix A. Play state (moved to PLAY.md)
 
-Play state is not part of the format (§1.4). Applications that want to exchange it, or simply to stay consistent, MAY use the following, which the reference viewer uses. Play state is stored per world, and keys are built from ids, which never contain a colon (§4.1).
-
-| Key | Set when |
-| --- | --- |
-| list of visited location ids | the party has been in the location |
-| `<id>:found` | a hidden object, or a trap with `detect`, has been found |
-| `<id>:done` | a trap triggered, a clue seen, a loot taken, a document given to the players, a mob defeated, an event happened (not for `repeat: each`) |
-| `<id>:disarmed` | a trap has been disarmed |
-| `<passage>:a:found`, `<passage>:b:found` | a hidden side has been found from that end |
-| `<passage>:open` | the DM opened (`true`) or closed (`false`) a door; it replaces the door's `closure` from then on |
-| `<id>:lit` | the party lit (`true`) or put out (`false`) a light source (§10.11); it replaces its `lit` from then on, unless the source is `fixed`, which ignores it |
-| `<table>:seq:<i>` | the entry at index `<i>` (from 0, in `entries`) of an encounter table in `sequence` mode has happened (§10.8, §13.11) |
-| `leftover` | the leftover of the party's last journey (§13.11): a number, 0 ≤ r < 1 |
-| `night` | whether it is night (`true`) or day (`false`): what `daylight` (§7.8) is made of |
-
-A clue counts as found when it is `done` or `found`, or when the document it sits in is `done`. What a mob carries (its loot, documents and clues) becomes reachable when the mob is `done`; consumers MAY then hand it to the party. An object with no state recorded is in its authored state.
+*Informative.* Up to 0.16 this appendix listed keys (`<id>:found`, `<id>:done`, `<passage>:open`, `<id>:lit`, `<table>:seq:<i>`, `leftover`, `night`, a list of visited places) that applications could use to keep what happened at the table. From 0.17 play has its own document, [PLAY.md](PLAY.md): what a world says is now in the world itself (§5.3), what a party knows and did is a **log** of actions, and the old keys are converted into one (PLAY.md §10). Nothing here is required of a world document.
 
 ## Appendix B. Hex grid reference
 
@@ -1406,7 +1360,7 @@ A placed shape uses the same formulas with `(x + origin.x, y + origin.y)`. On a 
 ```yaml
 # world.yaml
 format: openworld
-version: "0.16"
+version: "0.17"
 world:
   title: The Misty Vale
   system: dnd5e
@@ -1522,7 +1476,7 @@ A full example world, *Brackenford*, written for this format, is in [`examples/b
 | **Door** | A passage drawn on a cell with an outer edge, other than stairs and the like going up or down (§8.7) |
 | **Light** | How lit a place is (`bright`, `dim`, `dark`, `daylight`, §7.8), or what a source gives (§10.11, §13.12) |
 | **Light source** | A fixture or loot with a `light`: a lamp, a brazier, a fireplace (§10.11) |
-| **Leftover** | What remains of the progress towards the next roll when a journey ends; state of play, not written in the world (§13.11) |
+| **Leftover** | What remains of the progress towards the next roll when a journey ends; kept per party in play (PLAY.md §8.2) |
 | **Entry room** | Where a party going to a `passages` location without a passage is put: its `entry`, or the room chosen as §7.2 says |
 | **Exit** | A passage seen from one of its ends (§13.2) |
 | **Footprint** | The cells a site covers on its parent's map, when it covers more than one (§7.4) |
@@ -1536,7 +1490,11 @@ A full example world, *Brackenford*, written for this format, is in [`examples/b
 | **Map** | The grid a location with an `origin` is placed on: its parent's, or through groups that of the nearest ancestor that is not a group (§8.6) |
 | **Outer edge** | A side of a cell whose neighbour is not part of the location (§8.3) |
 | **Part** | A location placed in a group; it needs no name (§7.7) |
-| **Play state** | What happens at the table; kept by applications (Appendix A) |
+| **Game's copy** | A world, in the same format, made for one game, that says how things are now (§5.3) |
+| **Log** | The ordered actions of a game; the truth, from which a game's copy and the parties derive (PLAY.md) |
+| **Party** | Characters who act together, with a place, a clock and what they know (PLAY.md §4) |
+| **Play** | What happens in a game: its characters, parties and log (PLAY.md) |
+| **World as prepared** | A world as its author published it, before anyone plays; a game never changes it (§5.3) |
 | **Root** | The one location without a parent |
 | **Shape** | A location's text floor plan (§8) |
 | **Side** | A passage as seen from one end (§9.2) |
