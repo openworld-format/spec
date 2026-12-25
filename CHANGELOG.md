@@ -2,7 +2,7 @@
 
 Changes to the format, version by version: the specification ([`SPEC.md`](SPEC.md)), its schemas and its validation rules. A minor version only adds; a file valid in one minor version is valid in the next (SPEC.md §16.1). Changes to the site and the viewer are not listed here.
 
-## 0.18 — unreleased
+## 0.18 — 2026-12-25
 
 Play 0.2.0 comes with it ([`CHANGELOG-PLAY.md`](CHANGELOG-PLAY.md)).
 
