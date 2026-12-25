@@ -1,6 +1,6 @@
 # OpenWorld Format — specification
 
-Version 0.17 (draft) · [changes](CHANGELOG.md) · [play](PLAY.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
+Version 0.18 (draft) · [changes](CHANGELOG.md) · [play](PLAY.md) · [openworld.observer](https://openworld.observer) · machine-readable schemas in [`schema/`](schema/) · reference validator [openworld-validator](https://github.com/openworld-format/validator) · reference reading and geometry in [openworld-core](https://github.com/openworld-format/core) · reference viewer [openworld-viewer](https://github.com/openworld-format/viewer)
 
 ## Contents
 
@@ -49,7 +49,7 @@ A world document lets a consuming application, without any other input:
 - draw floor plans with their walls and doors, and assemble the rooms of one level into a single plan;
 - follow clues to the places and people they point to;
 - show the DM the documents to hand to the players, and know which clues the players learn from them;
-- say how things are now in a game's copy of the world (a door opened, a trap disarmed, a creature defeated), against stable ids (§5.3); what a game's parties did and know is play (PLAY.md).
+- say how things are now in a game's copy of the world (a door opened, a trap disarmed, a creature defeated or knocked out), against stable ids (§5.3); what a game's parties did and know is play (PLAY.md).
 
 ### 1.3 Design goals
 
@@ -192,7 +192,7 @@ Both are set on the world or on a location and inherited (§7.3).
 ```json
 {
   "format": "openworld",
-  "version": "0.17",
+  "version": "0.18",
   "world": {
     "title": "The Misty Vale",
     "system": "dnd5e",
@@ -234,7 +234,7 @@ No other key is allowed.
 *Since 0.17.* A **world as prepared** is what an author publishes: places, passages and what is in them, before anyone plays. A game never changes it. A **game's copy** is the same world, in the same format, made for one game: it says how things are **now**, as the parties of that game have acted in it (PLAY.md). Two games in one world are two copies. A game's copy is a cache: the log of the game is the truth, and the copy is always the world as prepared with the log replayed on it (PLAY.md §7).
 
 - A game's copy has `game` in its world info (§5.2); a world without it is a world as prepared.
-- The attributes that tell a state say how the object is **now**: `closure` (§9.1), `armed` (§10.5), `lit` in a light source (§10.11), `count` (§10.1), `quantity` (§10.2), `parent` (§6.2), and the attributes added in 0.17: `taken` (§10.2), `alive` (§10.1, §10.4), `happened` (§10.7), `used` (§10.8), `attitude` (§10.1, §10.4) and `captured` (§10.1, §10.4). In a world as prepared, now is the start, so a file written before 0.17 means what it meant.
+- The attributes that tell a state say how the object is **now**: `closure` (§9.1), `armed` (§10.5), `lit` in a light source (§10.11), `count` (§10.1), `quantity` (§10.2), `parent` (§6.2), and the attributes added in 0.17: `taken` (§10.2), `alive` (§10.1, §10.4), `happened` (§10.7), `used` (§10.8), `attitude` (§10.1, §10.4), `captured` (§10.1, §10.4) and, from 0.18, `conscious` (§10.1, §10.4). In a world as prepared, now is the start, so a file written before 0.17 means what it meant.
 - A game's copy says nothing of the past: a trap that went off and was set again is armed, and that is all the copy says; the log says the rest. One attribute, one meaning: no attribute is a history.
 - Only in a game's copy, an `npc` or a `mob` MAY have no `parent`: its whereabouts are unknown, to the GM too, perhaps because it fled. It is not drawn, not shown in any location, not a root and not a template; consumers list it for the GM, and a `place` action (PLAY.md §6.4) may put it somewhere again. What sits in it (§6.3) goes with it. A world as prepared MUST NOT have one (§15.2, rule 3).
 - A game's copy has the objects of the world as prepared and the ones play has added (a group split in two, a creature an encounter brought, an NPC the GM made up); none is removed. It follows every rule of §15.
@@ -303,7 +303,7 @@ Rules:
 - **Inside means child.** A clue in a chest is a child of the chest (a fixture or a loot), not a field of it. A guard at a door is a child of the passage.
 - An object whose parent is an **event** appears when the event happens: the creatures it summons, the item it leaves behind.
 - An object whose parent is an **npc** is something the NPC carries or knows: a key in their pocket, a rumour they tell.
-- An object whose parent is a **mob** is something the band carries or knows: the coins in their purses, a letter on their leader, the name of whoever hired them. It is reachable only once the mob is defeated (`alive: false`, §10.1). Only loot, documents and clues sit in a mob.
+- An object whose parent is a **mob** is something the band carries or knows: the coins in their purses, a letter on their leader, the name of whoever hired them. It is reachable only once the mob is **defeated** (§10.1). Only loot, documents and clues sit in a mob.
 - A clue whose parent is a **document** is something reading the document teaches (§10.10).
 
 ### 6.4 Defaults and absent attributes
@@ -858,7 +858,8 @@ Each type below takes the shared attributes (§6.2) and adds its own.
 | --- | --- | --- |
 | `creatures` | list of creature entries, at least one | REQUIRED unless `from` is set. One entry for a lone creature, several for a mixed group. |
 | `behavior` | Markdown | Patrols, flees at half strength… |
-| `alive` | boolean, default `true` | Whether it is alive: `false` for a defeated group, which stays where it fell, its loot reachable (§6.3). Since 0.17. |
+| `alive` | boolean, default `true` | Whether it is alive: `false` for a dead group, which stays where it fell. Since 0.17. |
+| `conscious` | boolean, default `true` | Whether it is awake: `false` for a group knocked out and left behind, neither dead nor captured. Since 0.18. |
 | `attitude` | `hostile`, `wary`, `neutral`, `friendly`, `allied` | How it stands toward the players now: one value for the whole mob. Not stated when absent. Since 0.17 (§10.4). |
 | `captured` | boolean, default `false` | Whether the players hold it prisoner, apart from its attitude: a captured goblin may still be hostile. Since 0.17. |
 
@@ -876,6 +877,8 @@ Statistics come from the stat block the consumer resolves. Current hit points ar
 **One object is one group in one condition.** A mob's `alive`, `attitude` and `captured` are those of all its creatures. When the members of a group part ways (four goblins, two killed, two fled), play splits it into two objects, the new one with an id the action gives, so that each says its own condition (PLAY.md §6.4). The ones that are dead stay a mob with `alive: false`; the count is kept, so `count: 2, alive: false` says that two lie dead.
 
 A mob MAY hold the loot, documents and clues it carries, as its children (§6.3). The players get them once the mob is defeated.
+
+**Defeated** (from 0.18) is a term of its own, for a mob or an npc: it is defeated when `alive` is `false`, or `conscious` is `false`, or `captured` is `true`. A defeated creature is out of the fight, wherever it lies; what it carries is reachable once it is defeated. Defeated is derived, never written: the three attributes say why, and a creature that is dead and captured is defeated twice.
 
 ### 10.2 loot
 
@@ -922,6 +925,7 @@ Loot is taken whole. A hoard whose parts go different ways is split like a group
 | `personality` | Markdown | How to play them |
 | `attitude` | `hostile`, `wary`, `neutral` (default), `friendly`, `allied` | How they stand toward the players. In a game's copy, now (§5.3). `wary` and `allied` since 0.17. |
 | `alive` | boolean, default `true` | Whether they are alive. Since 0.17. |
+| `conscious` | boolean, default `true` | Whether they are awake: `false` when knocked out. Since 0.18. |
 | `captured` | boolean, default `false` | Whether the players hold them prisoner, apart from their attitude. Since 0.17. |
 
 An NPC is one unique, named individual. An unnamed guard, or several identical guards, is a mob.
@@ -1257,6 +1261,7 @@ These rules need the whole world. A document that breaks one is not conforming.
 22. `day` (from 0.17, §5.2): `dawn` is before `dusk`, once the defaults are applied. (The schema checks the form `"HH:MM"`, hours 00 to 23 and minutes 00 to 59.)
 23. `game` (from 0.17, §5.3) is on the world, not on a location, and a world as prepared (without `game`) has no `npc` or `mob` without a `parent`. In a game's copy, `game.of.sha256` is 64 lowercase hexadecimal digits.
 24. The attributes added in 0.17 (`taken`, `alive`, `captured`, `happened`, `used`, `day`, `game`, and `attitude` on a mob, or `wary` or `allied` as a value) are not used in a world that declares an earlier version. The `used` of an encounter table (§10.8) is only in `sequence` mode, has no index repeated and none at or above the number of its entries once `from` is resolved (§11).
+25. `conscious` (from 0.18) is not used in a world that declares an earlier version.
 
 ### 15.3 Warnings
 
@@ -1285,7 +1290,7 @@ All MIT, on npm:
 
 ### 16.1 Versions
 
-`version` is `<major>.<minor>`. This document is version **0.17**. Play, which has its own version, is in [PLAY.md](PLAY.md). The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
+`version` is `<major>.<minor>`. This document is version **0.18**. Play, which has its own version, is in [PLAY.md](PLAY.md). The changes from one version to the next are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
 - A **minor** version only adds: new optional attributes, new values for open-ended strings, new object types, new warnings. A document valid in `x.y` is valid in `x.(y+1)`. Before 1.0 this is not guaranteed: a `0.y` version MAY change or remove anything, and says so in the changelog.
 - A **major** version MAY change or remove anything.
@@ -1360,7 +1365,7 @@ A placed shape uses the same formulas with `(x + origin.x, y + origin.y)`. On a 
 ```yaml
 # world.yaml
 format: openworld
-version: "0.17"
+version: "0.18"
 world:
   title: The Misty Vale
   system: dnd5e
@@ -1472,6 +1477,7 @@ A full example world, *Brackenford*, written for this format, is in [`examples/b
 | **Boundary** | The edge between two unbounded neighbours: crossed anywhere, drawn as a thin line (§8.3) |
 | **Contained object** | A mob, loot, clue, npc, trap, fixture, event, encounter table, service or document |
 | **Cylinder**, **sphere** | Hex maps that join up with themselves (§8.10) |
+| **Defeated** | A mob or npc that is dead, unconscious or captured; what it carries is reachable (§10.1) |
 | **Document** | Something handed to the players, which they keep; the clues it holds are learned by reading it (§10.10) |
 | **Door** | A passage drawn on a cell with an outer edge, other than stairs and the like going up or down (§8.7) |
 | **Light** | How lit a place is (`bright`, `dim`, `dark`, `daylight`, §7.8), or what a source gives (§10.11, §13.12) |
