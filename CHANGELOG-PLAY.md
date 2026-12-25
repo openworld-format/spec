@@ -2,6 +2,21 @@
 
 Changes to play, version by version: [`PLAY.md`](PLAY.md) and [`schema/play.schema.json`](schema/play.schema.json). Play's version is not the format's (SPEC.md §16.1), but each version of play names the format it needs. Before 1.0 a minor version MAY change or remove anything (PLAY.md §11).
 
+## 0.3.0 — unreleased
+
+With OpenWorld Format 0.18.
+
+### Added
+
+- **`forget`** (§6.5): the party forgets `target` (with `side`, as in `find`): its id leaves whichever of `visited`, `found`, `seen` and `given` hold it. It removes only that id (a forgotten document does not un-see its clues; a forgotten place does not forget what was found there), never changes the game's copy, and does not apply when the party knows none of it or when `target` is its current place. For the GM's mistakes older than the last action.
+- **`:shown` in the conversion** (§10): `<id>:shown` = `true` for a clue or a location becomes `see`; any other `true`, and every `false`, is not converted and is reported.
+- **Moving a log to another file of the world** (§3.1): a host may do it on the GM's request, leaving out and reporting the actions that no longer apply (and those that depended on them), writing the new `world` header, never silently.
+
+### Changed
+
+- **Characters do not die in play** (§3.2, §6.1): play keeps no life or death for characters; a character who dies stays in the game and the host keeps death on its side. `remove-character` is for a character who leaves for good (retired, deleted, the player gone); one who comes back is added again under a new id.
+- A different `world.title` is allowed in a move of a log, when the GM asks for it (§3.1). For every other consumer the rule stands: no replay on another world.
+
 ## 0.2.0 — 2026-12-25
 
 With OpenWorld Format 0.18.

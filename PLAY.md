@@ -1,6 +1,6 @@
 # OpenWorld Play — specification
 
-Version 0.2.0 (draft) · for [OpenWorld Format](SPEC.md) 0.18 · [changes](CHANGELOG-PLAY.md) · machine-readable schema in [`schema/play.schema.json`](schema/play.schema.json) · reference implementation in [openworld-core](https://github.com/openworld-format/core) (`openworld-core/play`)
+Version 0.3.0 (draft) · for [OpenWorld Format](SPEC.md) 0.18 · [changes](CHANGELOG-PLAY.md) · machine-readable schema in [`schema/play.schema.json`](schema/play.schema.json) · reference implementation in [openworld-core](https://github.com/openworld-format/core) (`openworld-core/play`)
 
 ## Contents
 
@@ -94,7 +94,7 @@ A play file is one JSON document (RFC 8259), UTF-8, whose name SHOULD end in `.p
 ```json
 {
   "format": "openworld-play",
-  "play": "0.2",
+  "play": "0.3",
   "world": { "title": "Brackenford", "version": "0.18", "sha256": "2f0d…aa0" },
   "start": "08:00",
   "characters": [ { "id": "tamsin", "name": "Tamsin Reed", "characteristics": { "pace": { "size": 24, "unit": "mi" } } } ],
@@ -116,6 +116,14 @@ No other key is allowed.
 
 **A log is not replayed on another world.** A consumer MUST NOT replay a log on a world whose `world.title` or `version` differs from `world` here, nor, when it can compute the SHA-256 of the file it read, whose hash differs. It says so, and does nothing else. (A consumer that only has the parsed world and cannot hash the bytes MAY skip the hash, and SHOULD say so.)
 
+**Moving a log to another file of the world.** The rule above stands for every consumer. One kind of consumer is allowed more: a **host**, when the GM asks it to move a play to another file of the world, for instance to a new version of the same world. The host:
+
+1. replays the log on the new world, action by action as §5.2 says, but **does not stop** at an action that does not apply: it leaves that action out and goes on, and reports each one it left out, with its **index** (from 0, in the old log) and the reason. Actions that depended on one left out may fail in turn (a `take` of an object that no longer exists, an `open` in a party that was never formed): they are left out and reported in the same way;
+2. writes the new `world` header (`title`, `version` and `sha256` of the new file) and the log of the actions that applied, in their order;
+3. **never moves silently**: the GM sees what was left out, before or as the new play is written.
+
+The new world's `title` MAY differ from the old one, **when the GM asks for it**: the host cannot know that a renamed world is the same one, and the GM can. Without that request, a different `title` is refused as above. A consumer that is not such a host, or that has no request from the GM, keeps the rule: no replay on another world.
+
 **One exception to `sha256` being REQUIRED.** A converter that has neither the bytes of the world nor their hash (§10) leaves `world.sha256` out. Such a play is **incomplete** and does not pass the schema. The host MUST add `sha256` before it writes the play or passes it on. Everywhere else the key is required.
 
 ### 3.2 Characters
@@ -129,6 +137,8 @@ A **character** is `{ id, name, characteristics? }`:
 | --- | --- | --- |
 | `pace` | `{ size, unit }` | How far the character travels in a day on open ground: a distance, as a grid size (SPEC §4.8). |
 | `darkvision` | `{ size, unit }` | How far the character sees in the dark. |
+
+**Characters do not die in play.** Play keeps no life or death for a character: no action says that one died, and none brings one back. A character who dies stays in the game, in its party; the host keeps death on its side (a character sheet), as it keeps hit points. `remove-character` (§6.1) is for a character who **leaves for good**: retired, deleted, the player gone. A character who comes back after leaving (a player returns, a retired character is taken up again) is added again with `add-character` under a **new id**, since an id is never reused.
 
 Play does not combine characteristics. The pace of a party is its slowest character's, and its darkvision its best one's, **as the host works them out**; the host gives them with the actions that need them (a journey carries its pace, §6.2; the lights a party carries come with the party, §8.4).
 
@@ -148,7 +158,7 @@ A game has **parties**. A party is a group of characters that act, move and know
 | `given` | The ids of documents it was given (§6.5). |
 | `leftover` | What remains of the progress towards the next encounter roll when its last journey ended: a number, 0 ≤ r < 1 (§8.2). 0 at first. |
 
-Knowing is not changing: what a party found is **not** found for the next one. Opening a door is the world's (the copy); knowing that there is a secret door behind the tapestry is the party's.
+Knowing is not changing: what a party found is **not** found for the next one. What a party knows can be taken back (`forget`, §6.5), for a mistake of the GM's. Opening a door is the world's (the copy); knowing that there is a secret door behind the tapestry is the party's.
 
 **Night** for a party follows from its clock and the world's dawn and dusk (§8.3). The **player view** of a party is derived from all of this (§9).
 
@@ -188,7 +198,7 @@ Each action below gives its fields, what it changes, and when it does not apply 
 | Action | Fields | What it does | Does not apply when |
 | --- | --- | --- | --- |
 | `add-character` | `character` (id), `name`, `characteristics`?, `party`? | Adds a character to the game. Without `party`, in no party; with it, the character joins that party (its `characters` gain it) at once, with what the party knows. | The id is already a character's or a party's, even of a character who left; `party` is not formed or has ended. |
-| `remove-character` | `character` | The character leaves its party and the game. Its id is never reused, and it can no longer be named. When it was the party's **last** character, the party **ends**, as in a `join` (below). `party` is forbidden: the character says which. | The character is unknown or has already left. |
+| `remove-character` | `character` | The character leaves its party and the game **for good** (retired, deleted, the player gone; not because it died, §3.2). Its id is never reused, and it can no longer be named: a character that comes back is added again under a new id. When it was the party's **last** character, the party **ends**, as in a `join` (below). `party` is forbidden: the character says which. | The character is unknown or has already left. |
 | `set-characteristics` | `character`, `set`? (map), `unset`? (list of keys); at least one | Changes the character's characteristics: each key of `set` takes its value (replacing the old whole), each key of `unset` is removed. | The character is unknown. |
 | `form` | `party` (the new id), `characters` (one or more), `place`, `clock`? (default 0) | Forms a party of those characters, in `place`, with that clock; its `visited` is `[place]`; the rest is empty. | The id is a character's or a party's, even of one that ended; a character is unknown or already in a party; `place` is not a location a party can be in (§6.2). |
 | `split` | `party`, `new` (id), `characters` (one or more) | These characters leave `party` and form the party `new`: same place, clock, leftover and knowledge (`visited`, `found`, `seen`, `given`, copied). | `new` is taken; a character is not in `party`; all of them are (a party keeps one character at least). |
@@ -287,6 +297,9 @@ Then the host says what became of each, with ordinary actions: `kill` the one, `
 | `find` | `target`, `side`? (`a` or `b`) | The party finds `target`, a hidden object, a trap with `detect`, or a passage that is itself `visibility: hidden`: its id joins `found`. With `side`, `target` is a passage, and `<passage>:<side>` joins `found`: the hidden side found from that end (SPEC §9.2). | `side` is given and `target` is not a passage; `side` is missing and `target` is a passage that is not itself `hidden`; `target` is a location. |
 | `see` | `target` | The party has seen a clue or a place: its id joins `seen`. | `target` is neither a clue nor a location. |
 | `give` | `document` | The party was given the document, handed over by the GM: its id joins `given` (which holds documents only), and every clue whose parent is the document joins `seen` (SPEC §10.10): the party has seen what reading teaches. | The object is not a document. |
+| `forget` | `target`, `side`? (`a` or `b`) | The party forgets `target`: its id (or `<passage>:<side>` with `side`, as in `find`) leaves whichever of `visited`, `found`, `seen` and `given` hold it. | `side` is given and `target` is not a passage; the party knows none of it (the id is in none of the four); `target` is the party's current place. |
+
+**`forget` removes only that id**, from the acting party only. Forgetting a document does not un-see the clues it taught (they stay in `seen` unless forgotten one by one), and forgetting a place does not forget what was found there. It exists for the GM's mistakes older than the last action, which an undo of the host cannot reach: the party was marked as having visited a place, seen a clue or found a secret it did not. It **never changes the game's copy**: a loot taken stays taken, an open door stays open, a trap that went off stays off; the player view (§9) changes only through what the party knows. It is not an error to forget what is in one list and not in another; it does not apply only when the party knows none of it. It does not apply to the party's current place: a party is always in a place it has visited.
 
 A hidden thing found by one party is still hidden for the next (§4). A hidden side that the party **opens from the other end** (SPEC §9.2, `revealed_by: other-side`) is found by it: the host writes `find` with the side. A hidden side whose `revealed_by` is an event is revealed when the event `happened` (§6.3), for everyone, which is why such an event SHOULD be `repeat: once`.
 
@@ -440,6 +453,7 @@ One **share** of a player view is one party's: a link, or a screen, for the play
 | `<id>:done`, for a mob or an npc | `kill` it (the old state knew only defeated, and kept no reason: it stays `kill`) |
 | `<id>:done`, for an event | `happen` it |
 | `<id>:disarmed` | `disarm` the trap |
+| `<id>:shown` = `true`, for a clue or a location | `see` it |
 | `<passage>:open` = `true` | `unlock` when the passage's `closure` is `locked` or `barred`, then `open` |
 | `<passage>:open` = `false` | `close`, when the passage's `closure` is `open` (a closed door stays closed) |
 | `<id>:lit` | `light` or `put-out` the source, unless it is `fixed` (the old state ignored it) |
@@ -447,11 +461,11 @@ One **share** of a player view is one party's: a link, or a screen, for the play
 | `leftover` | none: the leftover of a journey is derived from the journeys of the log now, and what the old state kept of one is lost (less than one roll's worth of travel) |
 | `night` | `start`, above |
 
-A place that is a `passages` shell (§6.2) is replaced by the one SPEC §13.4 gives (its entry room). Two things are **not converted** and are reported: a `<table>:seq:<i>` whose entry brings a template mob (the instance's id would have to be invented), and `<id>:lit` of a `fixed` light. Where an old key names an id the world no longer has, or one whose type the table does not cover, the converter leaves the key out and says so. An old state is **never** converted into a log that does not replay: the converter applies each action as it writes it (§5.2) and leaves out what does not apply, saying which.
+A place that is a `passages` shell (§6.2) is replaced by the one SPEC §13.4 gives (its entry room). Four things are **not converted** and are reported: a `<table>:seq:<i>` whose entry brings a template mob (the instance's id would have to be invented); `<id>:lit` of a `fixed` light; `<id>:shown` = `true` on any other type than a clue or a location; and every `<id>:shown` = `false`. For these the host decides, until play has a `show` action. Where an old key names an id the world no longer has, or one whose type the table does not cover, the converter leaves the key out and says so. An old state is **never** converted into a log that does not replay: the converter applies each action as it writes it (§5.2) and leaves out what does not apply, saying which.
 
 ## 11. Versioning
 
-Play has its own version, `<major>.<minor>.<patch>`, in the header of this document; it is **0.2.0**. It is not the version of the format (SPEC §16.1). A play file says `"play": "<major>.<minor>"`.
+Play has its own version, `<major>.<minor>.<patch>`, in the header of this document; it is **0.3.0**. It is not the version of the format (SPEC §16.1). A play file says `"play": "<major>.<minor>"`.
 
 - A **patch** version only clarifies. A **minor** version only adds: new optional keys, new actions, new named characteristics. A log valid in `x.y` is valid in `x.(y+1)`. Before 1.0 this is not guaranteed: a `0.y` version MAY change or remove anything, and says so in [CHANGELOG-PLAY.md](CHANGELOG-PLAY.md).
 - A consumer MUST read a file of the version it implements. It SHOULD read one of the same major version and a higher minor, and then **stops at the first action it does not know** (§5.2): what an unknown action changes cannot be guessed, and what follows would rest on it. It MAY refuse a different major version, and SHOULD say why.
