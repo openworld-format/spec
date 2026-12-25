@@ -195,7 +195,7 @@ A party that ended in a `join` can no longer be named.
 
 ### 6.2 Moving and time
 
-A **place a party can be in** is a location that is not a template, not a group (SPEC §7.7) and not a `passages` location (SPEC §7.2): the host works out which one the party ends in (SPEC §13.4) and writes that one.
+A **place a party can be in** is a location that is not a template, not a group (SPEC §7.7) and not a **`passages` shell**: a location with `access: passages` that has child locations (SPEC §7.2; a leaf with that access is a room, and a place). That includes a root that is such a shell. The host works out which place the party ends in (SPEC §13.4, the entry room) and writes that one.
 
 | Action | Fields | What it does | Does not apply when |
 | --- | --- | --- | --- |
@@ -234,7 +234,7 @@ A host that does not know yet which rolls the journey makes asks a consumer firs
 | `open` | `passage` | `closure` becomes `open`. | `closure` is `locked` or `barred`. |
 | `close` | `passage` | `closure` becomes `closed`. | `closure` is `locked` or `barred`. |
 | `lock` | `passage` | `closure` becomes `locked`. | `closure` is `open` or `barred`. |
-| `unlock` | `passage` | `closure` becomes `closed`: a lock opened, a bar lifted. | |
+| `unlock` | `passage` | `closure` becomes `closed`: a lock opened, a bar lifted. When `closure` is not `locked` or `barred` it changes nothing (a state already so): it never closes an open door. | |
 | `light` | `source` | `light.lit` becomes `true`. | The object has no `light`, or it is `fixed` (SPEC §10.11). |
 | `put-out` | `source` | `light.lit` becomes `false`. | The same. |
 | `take` | `loot` | `taken` becomes `true`: the loot stays where it lay, in the copy, and the host puts it in an inventory. | The object is not a loot. |
@@ -242,7 +242,7 @@ A host that does not know yet which rolls the journey makes asks a consumer firs
 | `arm` | `trap` | `armed` becomes `true`. | |
 | `disarm` | `trap` | `armed` becomes `false`. | The trap is not `armed`. |
 | `happen` | `event` | `happened` becomes `true` for an event with `repeat: once`. An event with `repeat: each` does not change: it can happen again, and the log says that it did. | The object is not an event. |
-| `encounter` | `table`, `entry`, `add`?, `parent`? | An entry of an encounter table happened: the one at index `entry` (from 0). In `sequence` mode the index joins the table's `used`; in `roll` mode nothing changes in the table. If the entry has a `mob`: when it is a template (SPEC §11), `add` (a new id, REQUIRED) names the instance made, with `from` the template and as `parent` the `parent` of the action, or else the party's place; when it is not, it is the mob itself, which is **placed** in `parent` (or the party's place), as `place` (§6.4) does, and `add` MUST be absent. | The object is not a table; `entry` is not an index of its `entries` (resolved through `from`); `add` is missing, taken, or given where the entry brings no template. |
+| `encounter` | `table`, `entry`, `add`?, `parent`? | An entry of an encounter table happened: the one at index `entry` (from 0). In `sequence` mode the index joins the table's `used`; in `roll` mode nothing changes in the table. If the entry has a `mob`: when it is a template (SPEC §11), `add` (a new id, REQUIRED) names the instance made, with `from` the template and as `parent` the `parent` of the action, or else the party's place; when it is not, it is the mob itself, which is **placed** in `parent` (or the party's place), as `place` (§6.4) does, and `add` MUST be absent. When the entry brings no mob, `parent` is ignored. | The object is not a table; `entry` is not an index of its `entries` (resolved through `from`); `add` is missing, taken, or given where the entry brings no template. |
 
 These changes follow SPEC: for `closure`, §9.1; the traps, §10.5; the sources of light, §10.11. A door's `lock` and `key` are the host's: whether the party had the key is for it to say before it writes `unlock`.
 
@@ -262,7 +262,7 @@ These changes follow SPEC: for `closure`, §9.1; the traps, §10.5; the sources 
 
 **One object is one group in one condition.** A mob has one `alive`, one `attitude`, one `captured`, whatever its `creatures` are. So when the members of a group part ways, play splits it. `split-group` takes `group` (a mob, or a loot), `new` (the id of the new object) and `entries`: a list of `{ name, n }`, each naming an entry of the group's `creatures` (or `items`) by its `name`, and how many of it (`n` ≥ 1, at most its `count` or `quantity`) leave.
 
-- The new object is a copy of the group, apart from `id`, and from `creatures` (or `items`), which hold only what left, each with its `count` (or `quantity`) set to `n`. It has the group's `parent`, or none when `away` is `true`. It keeps the group's `alive`, `attitude` and `captured`. It has no `from`: the group is resolved first (SPEC §11), and both objects then say their `creatures` (or `items`) themselves.
+- The new object is a copy of the group, apart from `id`, and from `creatures` (or `items`), which hold only what left, each with its `count` (or `quantity`) set to `n`. It has the group's `parent`, or none when `away` is `true`. It keeps the group's `alive`, `attitude` and `captured`. It has no `from`: the group is resolved first (SPEC §11), and both objects then say their `creatures` (or `items`) themselves. A new loot gets no `coins` and no `light`: they stay with the original.
 - The group keeps the rest: its entries are reduced by `n`, and an entry that no one is left of is removed. It keeps its own `from`, if it has one, and now says its `creatures` (or `items`) itself, which replace the template's whole (SPEC §11).
 - What sits in the group (its loot, its clues) stays with it.
 - It does not apply when the object is not a mob or a loot, `new` is taken, an `entries` name is not in the group or is named twice, an `n` is above what there is, or the split would leave the group empty (nothing to keep, or nothing to part: someone must stay, someone must go).
@@ -281,7 +281,7 @@ Then the host says what became of each, with ordinary actions: `kill` the one, `
 | --- | --- | --- | --- |
 | `find` | `target`, `side`? (`a` or `b`) | The party finds `target`, a hidden object or a trap with `detect`: its id joins `found`. With `side`, `target` is a passage, and `<passage>:<side>` joins `found`: the hidden side found from that end (SPEC §9.2). | `side` is given and `target` is not a passage, or `side` is missing and `target` is one; `target` is a location. |
 | `see` | `target` | The party has seen a clue or a place: its id joins `seen`. | `target` is neither a clue nor a location. |
-| `give` | `document` | The party was given the document, handed over by the GM: its id joins `given`, and so does every clue whose parent is the document (SPEC §10.10): the party has seen what reading teaches. | The object is not a document. |
+| `give` | `document` | The party was given the document, handed over by the GM: its id joins `given` (which holds documents only), and every clue whose parent is the document joins `seen` (SPEC §10.10): the party has seen what reading teaches. | The object is not a document. |
 
 A hidden thing found by one party is still hidden for the next (§4). A hidden side that the party **opens from the other end** (SPEC §9.2, `revealed_by: other-side`) is found by it: the host writes `find` with the side. A hidden side whose `revealed_by` is an event is revealed when the event `happened` (§6.3), for everyone, which is why such an event SHOULD be `repeat: once`.
 
@@ -292,7 +292,7 @@ A hidden thing found by one party is still hidden for the next (§4). A hidden s
 **Replay.** From the world as prepared `W` and a play file `P`:
 
 1. Check that `P.world` is `W` (§3.1). If not, stop.
-2. Start a **copy** of `W`, with `game: { of: { title, version, sha256 }, applied: 0 }` in its world info (`of` is `P.world`) and the version raised to `"0.17"` when it was earlier. Resolve nothing: the copy holds the objects as `W` does, templates included.
+2. Start a **copy** of `W`, with `game: { of: { title, version, sha256 }, applied: 0 }` in its world info (`of` is `P.world`) and the version raised to `"0.17"` when it was earlier. **Before raising it, every attribute whose default differs between the world's version and 0.17 is written explicitly in the copy**, so that nothing changes meaning: a door's `closure` in a world before 0.4 (`open` by default then, `closed` since), for instance. Resolve nothing else: the copy holds the objects as `W` does, templates included.
 3. Add the characters of `P.characters` as `add-character` actions, then apply each action of `P.log` in order (§6), counting `applied`.
 4. The result is the **game**: the copy, the characters, the parties (§4) and, when an action did not apply, the index and reason of the first one that did not (§5.2). The copy and the parties are those after the last action that applied.
 
@@ -300,7 +300,7 @@ Replaying is deterministic: the same world and the same log give the same copy a
 
 **What a consumer offers a host**, beyond replay:
 
-- **Apply one action** to a game that is up to date: it checks that it applies, makes the change, and says what follows: the new clock of the party; the **encounters** the journey brought (§6.2); whether the party's night changed (§8.3).
+- **Apply one action** to a game that is up to date: it checks that it applies, makes the change, and says what follows. An action that does not apply is reported as an **error value**, not thrown, with a **code** and a reason; the game is left as it was. The codes are `action` (unknown or malformed action), `field` (a field missing, unknown or of the wrong kind), `unknown-id`, `wrong-type`, `party` (not formed, or ended), `exists` (an id already taken), `precondition`, `no-route` (a journey with no route or no time), `rolls` (results that do not match the journey), `object` (an `add` that breaks the rules of the world) and `format`/`world` (a play file that is malformed, or made for another world). What follows: the new clock of the party; the **encounters** the journey brought (§6.2); whether the party's night changed (§8.3).
 - **Journey**: the rolls a `go` with `travel` would make (§8.2), without dice: for each, the table, the die of its chance (m sides), and its own die, in order, so that the host rolls them and writes the action.
 - The computations of §8: a route, the encounters of a journey, the time of day of a party, the light of a plan.
 - **The player view** of a party (§9).
@@ -409,6 +409,8 @@ A consumer that builds one MUST NOT show the players:
 
 It SHOULD show the places the party has `visited` and the exits of the place it is in, and it MAY show how things are now in them (the doors open, the creatures dead, the loot taken), since the copy says so. What the players know of the world beyond what they have visited is the host's to decide.
 
+In detail: a **trap** is shown only once it is in `found`. A document or clue that is not `hidden` and has no `presence` is shown where it lies; a document's `text` only once the document is in `given`. A **dead** mob (`alive: false`) stays in the view, where it fell; its loot appears under that place once the party has seen it or it is `taken`. The view gives the party's **`night`** (a boolean, §8.3) and **no clock** and no count of days: how long the game has gone on is not for the players to read.
+
 One **share** of a player view is one party's: a link, or a screen, for the players of that party. A game with two parties has two.
 
 ## 10. Converting the play state of 0.16 and earlier
@@ -416,13 +418,13 @@ One **share** of a player view is one party's: a link, or a screen, for the play
 *Informative.* Up to 0.16 the viewer, the site's shares and L'Auberge kept play state under the keys of SPEC's Appendix A. Such a state is converted **once** into a log: one action for each key, at clock 0, into **one party**. A converter writes the play file as follows.
 
 - **The world** is the one the state was kept for; `world` takes its title, version and hash.
-- **The characters.** The old state has none: one character, `{ id: "party", name: "The party" }`, for the host to rename. The party is `{ id: "party" }` too.
+- **The characters.** The old state has none: one character, `{ id: "the-party", name: "The party" }`, for the host to rename, and one party, `{ id: "party" }` (characters and parties share one pool of ids, §3.2, so they differ).
 - **`start`.** The old `night` key said whether it was night: `true` gives `start` = the world's `dusk`, `false` (or absent) its `dawn` (the default: `start` is left out).
 - **The actions**, in this order:
 
 | Old state | Action |
 | --- | --- |
-| the list of visited places, in its order | `form` the party in the first one (or the root, when the list is empty), then `go` with `minutes: 0` to each of the others in turn. Then a `go` to the place the party is in now, when it is not the last. |
+| the list of visited places, in its order | `form` the party in the first one (or, when the list is empty, in the place SPEC §13.4's arrival rule gives for the root: its entry room when the root is a `passages` shell, §6.2), then `go` with `minutes: 0` to each of the others in turn. Then a `go` to the place the party is in now, when it is not the last. |
 | `<id>:found`, for a hidden object or a trap | `find` the object |
 | `<id>:found`, for a clue | `see` the clue |
 | `<passage>:a:found`, `<passage>:b:found` | `find` the passage with `side` `a` or `b` |
@@ -440,7 +442,7 @@ One **share** of a player view is one party's: a link, or a screen, for the play
 | `leftover` | none: the leftover of a journey is derived from the journeys of the log now, and what the old state kept of one is lost (less than one roll's worth of travel) |
 | `night` | `start`, above |
 
-Where an old key names an id the world no longer has, or one whose type the table does not cover, the converter leaves the key out and says so. An old state is **never** converted into a log that does not replay: the converter applies each action as it writes it (§5.2) and leaves out what does not apply, saying which.
+A place that is a `passages` shell (§6.2) is replaced by the one SPEC §13.4 gives (its entry room). Two things are **not converted** and are reported: a `<table>:seq:<i>` whose entry brings a template mob (the instance's id would have to be invented), and `<id>:lit` of a `fixed` light. Where an old key names an id the world no longer has, or one whose type the table does not cover, the converter leaves the key out and says so. An old state is **never** converted into a log that does not replay: the converter applies each action as it writes it (§5.2) and leaves out what does not apply, saying which.
 
 ## 11. Versioning
 
