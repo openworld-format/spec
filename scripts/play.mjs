@@ -20,7 +20,7 @@ const WORLD_IDS = {
   open: ["passage"], close: ["passage"], lock: ["passage"], unlock: ["passage"], light: ["source"], "put-out": ["source"],
   take: ["loot"], trigger: ["trap"], arm: ["trap"], disarm: ["trap"], happen: ["event"], encounter: ["table", "parent"],
   kill: ["target"], revive: ["target"], "knock-out": ["target"], wake: ["target"], capture: ["target"], release: ["target"], "set-attitude": ["target"],
-  find: ["target"], see: ["target"], give: ["document"],
+  find: ["target"], see: ["target"], give: ["document"], forget: ["target"],
 };
 
 const write = process.argv.includes("--write");
@@ -32,9 +32,10 @@ const bad = [
   ["an action that does not exist", { do: "teleport", party: "p" }],
   ["go with travel and minutes", { do: "go", party: "p", to: "x", minutes: 5, travel: { pace: { size: 24, unit: "mi" }, day: 8 } }],
   ["an action without its party", { do: "open", passage: "x" }],
+  ["forget without its target", { do: "forget", party: "p" }],
   ["an unknown attitude", { do: "set-attitude", party: "p", target: "x", attitude: "cross" }],
 ];
-const base = { format: "openworld-play", play: "0.1", world: { title: "t", version: "0.17", sha256: "0".repeat(64) } };
+const base = { format: "openworld-play", play: "0.3", world: { title: "t", version: "0.17", sha256: "0".repeat(64) } };
 for (const [what, action] of bad) if (validate({ ...base, log: [action] })) fail("schema/play.schema.json", `accepts ${what}`);
 if (!validate({ ...base, log: [] })) fail("schema/play.schema.json", "refuses an empty log");
 
