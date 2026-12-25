@@ -2,7 +2,7 @@
 
 Changes to play, version by version: [`PLAY.md`](PLAY.md) and [`schema/play.schema.json`](schema/play.schema.json). Play's version is not the format's (SPEC.md §16.1), but each version of play names the format it needs. Before 1.0 a minor version MAY change or remove anything (PLAY.md §11).
 
-## 0.3.0 — unreleased
+## 0.3.0 — 2026-12-25
 
 With OpenWorld Format 0.18.
 
