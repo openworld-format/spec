@@ -159,7 +159,7 @@ The `log` is a list of **actions**, in order. Each is a JSON object with:
 | Key | Value | Meaning |
 | --- | --- | --- |
 | `do` | string | REQUIRED. What the action is (§6). |
-| `party` | id | REQUIRED, except in `add-character` and `set-characteristics`. The party that acts: the one the action is **about**. In `form` it is the id of the new party. |
+| `party` | id | REQUIRED, except in `add-character` and `set-characteristics`, where it is forbidden. The party that acts: the one the action is **about**. In `form` it is the id of the new party. |
 | *others* | | The fields of the action (§6). |
 | `note` | string | OPTIONAL. For people. No tool reads it, and a tool that rewrites a log SHOULD keep it. |
 
@@ -199,12 +199,12 @@ A **place a party can be in** is a location that is not a template, not a group 
 
 | Action | Fields | What it does | Does not apply when |
 | --- | --- | --- | --- |
-| `go` | `to`, `minutes`? or `travel`?, `rolls`? | The party is now in `to`: its `place` is `to`, `to` is added to `visited` (with `travel`, after every location the route passes through, in route order, first those places that hold the cells of the route, each once, as in §8.1: `visited` gets them, then `to`), the clock moves, and with `travel` the leftover is the one the journey ends with. | `to` is not a place a party can be in; `minutes` and `travel` are both given; `rolls` is given without `travel`; with `travel`, there is no route (§8.1), its time is unknown (§8.1), or `rolls` does not match what the journey rolls (below). |
+| `go` | `to`, `minutes`? or `travel`?, `rolls`? | The party is now in `to`: its `place` is `to`, `to` is added to `visited` (with `travel`, after the locations of the route, below), the clock moves, and with `travel` the leftover is the one the journey ends with. | `to` is not a place a party can be in; `minutes` and `travel` are both given; `rolls` is given without `travel`; with `travel`, there is no route (§8.1), its time is unknown (§8.1), or `rolls` does not match what the journey rolls (below). |
 | `wait` | `minutes` (above 0) | The clock moves by `minutes`: a rest, a night's sleep, an hour of search. | |
 
 **`go` without `travel`** is a move between places that needs no route: through a passage, to a neighbour, up or down the hierarchy, or whatever the GM decides. The clock moves by `minutes` (default 0, a real number, never rounded). The leftover stays. `go` does not check that `to` can be reached from where the party is: it is a fact, and may be a jump.
 
-**`go` with `travel`** is a journey along the quickest route of a map (§8.1) from the party's place to `to`. Every **place the route passes through** is visited: the locations (§8.1, "Ends": a place is the location that holds a cell, or the one placed on the map that contains it) that hold the cells of the route, taken in route order, each once, and not already in `visited`, are added to `visited` before `to`. The cell the route starts on counts only if the party was not already there. Without `travel`, only `to` is added. `travel` is `{ pace, day, slow?, swim? }`:
+**`go` with `travel`** is a journey along the quickest route of a map (§8.1) from the party's place to `to`. The locations of the cells of the route are visited: take the cells of the route in order, **the start cell included**, and for each the location that holds it (§8.1, "Ends"); each is added to `visited` unless it is already there or was already added by this journey; then `to`. The start cell is in the party's place, which the party has visited, so it never adds anything. Without `travel`, only `to` is added. `travel` is `{ pace, day, slow?, swim? }`:
 
 | Key | Value | Meaning |
 | --- | --- | --- |
@@ -232,8 +232,8 @@ A host that does not know yet which rolls the journey makes asks a consumer firs
 | Action | Fields | What it does | Does not apply when |
 | --- | --- | --- | --- |
 | `open` | `passage` | `closure` becomes `open`. | `closure` is `locked` or `barred`. |
-| `close` | `passage` | `closure` becomes `closed`. | `closure` is `locked` or `barred`. |
-| `lock` | `passage` | `closure` becomes `locked`. | `closure` is `open` or `barred`. |
+| `close` | `passage` | `closure` becomes `closed`. | `closure` is `locked` or `barred`; the passage's `nature` is `opening` (SPEC §9.4). |
+| `lock` | `passage` | `closure` becomes `locked`. | `closure` is `open` or `barred`; the passage's `nature` is `opening`. |
 | `unlock` | `passage` | `closure` becomes `closed`: a lock opened, a bar lifted. When `closure` is not `locked` or `barred` it changes nothing (a state already so): it never closes an open door. | |
 | `light` | `source` | `light.lit` becomes `true`. | The object has no `light`, or it is `fixed` (SPEC §10.11). |
 | `put-out` | `source` | `light.lit` becomes `false`. | The same. |
@@ -255,14 +255,14 @@ These changes follow SPEC: for `closure`, §9.1; the traps, §10.5; the sources 
 | `set-attitude` | `target`, `attitude` | `attitude` takes the value: `hostile`, `wary`, `neutral`, `friendly` or `allied`. | The same. |
 | `capture` | `target` | `captured` becomes `true`. | The same. |
 | `release` | `target` | `captured` becomes `false`. | The same. |
-| `split-group` | `group`, `new` (id), `entries`, `away`? | Some members of a group part ways and become a new object (below). | See below. |
+| `split-group` | `group`, `new` (id), `entries`, `away`? | Some members of a group part ways and become a new object (below). | See below; `away: true` on a loot. |
 | `add` | `object` | Adds a new object to the copy. | See below. |
 | `place` | `object`, `parent` | `parent` of the object becomes `parent`. A loot that was taken is no longer: `taken` becomes `false`. | The object is a location, a passage or a template; `parent` is not an allowed parent for it (SPEC §6.3), or would make a cycle. |
 | `remove` | `object` | The object has no `parent` now: its whereabouts are unknown. What sits in it goes with it. | The object is not a mob or an npc. |
 
 **One object is one group in one condition.** A mob has one `alive`, one `attitude`, one `captured`, whatever its `creatures` are. So when the members of a group part ways, play splits it. `split-group` takes `group` (a mob, or a loot), `new` (the id of the new object) and `entries`: a list of `{ name, n }`, each naming an entry of the group's `creatures` (or `items`) by its `name`, and how many of it (`n` ≥ 1, at most its `count` or `quantity`) leave.
 
-- The new object is a copy of the group, apart from `id`, and from `creatures` (or `items`), which hold only what left, each with its `count` (or `quantity`) set to `n`. It has the group's `parent`, or none when `away` is `true`. It keeps the group's `alive`, `attitude` and `captured`. It has no `from`: the group is resolved first (SPEC §11), and both objects then say their `creatures` (or `items`) themselves. A new loot gets no `coins` and no `light`: they stay with the original.
+- The new object is a copy of the group, apart from `id`, and from `creatures` (or `items`), which hold only what left, each with its `count` (or `quantity`) set to `n`. It has the group's `parent`, or none when `away` is `true`, which only a mob may have (a loot with no parent breaks SPEC §15.2, rule 3). It keeps the group's `alive`, `attitude` and `captured`. It has no `from`: the group is resolved first (SPEC §11), and both objects then say their `creatures` (or `items`) themselves. A new loot gets no `coins` and no `light`: they stay with the original.
 - The group keeps the rest: its entries are reduced by `n`, and an entry that no one is left of is removed. It keeps its own `from`, if it has one, and now says its `creatures` (or `items`) itself, which replace the template's whole (SPEC §11).
 - What sits in the group (its loot, its clues) stays with it.
 - It does not apply when the object is not a mob or a loot, `new` is taken, an `entries` name is not in the group or is named twice, an `n` is above what there is, or the split would leave the group empty (nothing to keep, or nothing to part: someone must stay, someone must go).
@@ -279,7 +279,7 @@ Then the host says what became of each, with ordinary actions: `kill` the one, `
 
 | Action | Fields | What it does | Does not apply when |
 | --- | --- | --- | --- |
-| `find` | `target`, `side`? (`a` or `b`) | The party finds `target`, a hidden object or a trap with `detect`: its id joins `found`. With `side`, `target` is a passage, and `<passage>:<side>` joins `found`: the hidden side found from that end (SPEC §9.2). | `side` is given and `target` is not a passage, or `side` is missing and `target` is one; `target` is a location. |
+| `find` | `target`, `side`? (`a` or `b`) | The party finds `target`, a hidden object, a trap with `detect`, or a passage that is itself `visibility: hidden`: its id joins `found`. With `side`, `target` is a passage, and `<passage>:<side>` joins `found`: the hidden side found from that end (SPEC §9.2). | `side` is given and `target` is not a passage; `side` is missing and `target` is a passage that is not itself `hidden`; `target` is a location. |
 | `see` | `target` | The party has seen a clue or a place: its id joins `seen`. | `target` is neither a clue nor a location. |
 | `give` | `document` | The party was given the document, handed over by the GM: its id joins `given` (which holds documents only), and every clue whose parent is the document joins `seen` (SPEC §10.10): the party has seen what reading teaches. | The object is not a document. |
 
@@ -401,15 +401,15 @@ The **player view** of a party is what the players of that party see: one per pa
 
 A consumer that builds one MUST NOT show the players:
 
-- an object with `visibility: dm-only`, or one that is `hidden` and not in the party's `found` (a child of such an object, or of one that is not shown, is not shown either);
-- a side of a passage that is `hidden` from that end, until the party has found it from there (`<passage>:a` or `<passage>:b` in `found`) or the event that reveals it has `happened` (SPEC §9.2), or a passage with no side it can see;
+- an object with `visibility: dm-only`, or one that is `hidden` and not in the party's `found` (a hidden clue that is in its `seen` is shown) (a child of such an object, or of one that is not shown, is not shown either);
+- a passage that is `hidden` and not in `found` (a hidden side, below, is another matter), and a side of a passage that is `hidden` from that end, until the party has found it from there (`<passage>:a` or `<passage>:b` in `found`) or the event that reveals it has `happened` (SPEC §9.2), or a passage with no side it can see;
 - `notes` and `discovery`, and the `detect`, `disarm`, `save`, `effect` and `trigger` of a trap that is not in `found`;
 - a clue that is not in `seen`, and a document that is not in `given`, unless it lies in plain view (its `visibility`, `parent` and `presence` as the world gives them);
 - an `npc` or a `mob` that has no `parent`, and what sits in it: their whereabouts are unknown.
 
 It SHOULD show the places the party has `visited` and the exits of the place it is in, and it MAY show how things are now in them (the doors open, the creatures dead, the loot taken), since the copy says so. What the players know of the world beyond what they have visited is the host's to decide.
 
-In detail: a **trap** is shown only once it is in `found`. A document or clue that is not `hidden` and has no `presence` is shown where it lies; a document's `text` only once the document is in `given`. A **dead** mob (`alive: false`) stays in the view, where it fell; its loot appears under that place once the party has seen it or it is `taken`. The view gives the party's **`night`** (a boolean, §8.3) and **no clock** and no count of days: how long the game has gone on is not for the players to read.
+In detail: a **trap** is shown only once it is in `found`. A document or clue that is not `hidden` and has no `presence` is shown where it lies; a document's `text` only once the document is in `given`. A **dead** mob (`alive: false`) stays in the view, where it fell; its loot appears under that place once the party has found it, or when it is not `hidden`. A loot is never shown only because it is `taken`: that never reveals a hidden loot to a party that did not find it. The view gives the party's **`night`** (a boolean, §8.3) and **no clock** and no count of days: how long the game has gone on is not for the players to read.
 
 One **share** of a player view is one party's: a link, or a screen, for the players of that party. A game with two parties has two.
 
@@ -425,7 +425,7 @@ One **share** of a player view is one party's: a link, or a screen, for the play
 | Old state | Action |
 | --- | --- |
 | the list of visited places, in its order | `form` the party in the first one (or, when the list is empty, in the place SPEC §13.4's arrival rule gives for the root: its entry room when the root is a `passages` shell, §6.2), then `go` with `minutes: 0` to each of the others in turn. Then a `go` to the place the party is in now, when it is not the last. |
-| `<id>:found`, for a hidden object or a trap | `find` the object |
+| `<id>:found`, for a hidden object, a trap, or a passage that is itself `hidden` | `find` it, with no `side` |
 | `<id>:found`, for a clue | `see` the clue |
 | `<passage>:a:found`, `<passage>:b:found` | `find` the passage with `side` `a` or `b` |
 | `<id>:done`, for a trap | `trigger` the trap, unless `<id>:disarmed` is also so, when only `disarm` is written |
@@ -438,7 +438,7 @@ One **share** of a player view is one party's: a link, or a screen, for the play
 | `<passage>:open` = `true` | `unlock` when the passage's `closure` is `locked` or `barred`, then `open` |
 | `<passage>:open` = `false` | `close`, when the passage's `closure` is `open` (a closed door stays closed) |
 | `<id>:lit` | `light` or `put-out` the source, unless it is `fixed` (the old state ignored it) |
-| `<table>:seq:<i>` | `encounter` with `table` and `entry` `<i>`, without `add` |
+| `<table>:seq:<i>` | `encounter` with `table` and `entry` `<i>`, without `add`. PLAY has no action that only marks an entry used: when the entry brings a mob that is not a template, the conversion **places** that mob in the party's place, as `encounter` does (§6.3) |
 | `leftover` | none: the leftover of a journey is derived from the journeys of the log now, and what the old state kept of one is lost (less than one roll's worth of travel) |
 | `night` | `start`, above |
 
@@ -450,7 +450,7 @@ Play has its own version, `<major>.<minor>.<patch>`, in the header of this docum
 
 - A **patch** version only clarifies. A **minor** version only adds: new optional keys, new actions, new named characteristics. A log valid in `x.y` is valid in `x.(y+1)`. Before 1.0 this is not guaranteed: a `0.y` version MAY change or remove anything, and says so in [CHANGELOG-PLAY.md](CHANGELOG-PLAY.md).
 - A consumer MUST read a file of the version it implements. It SHOULD read one of the same major version and a higher minor, and then **stops at the first action it does not know** (§5.2): what an unknown action changes cannot be guessed, and what follows would rest on it. It MAY refuse a different major version, and SHOULD say why.
-- A play file applies to worlds of format 0.17 or later (the attributes it changes are 0.17's).
+- A play file applies to a world of any version this document's consumers read: a world of an earlier version is raised to 0.17 in the copy (§7), which is how a play of a 0.16 world is made (§10).
 
 ---
 
