@@ -2,6 +2,29 @@
 
 Changes to the format, version by version: the specification ([`SPEC.md`](SPEC.md)), its schemas and its validation rules. A minor version only adds; a file valid in one minor version is valid in the next (SPEC.md §16.1). Changes to the site and the viewer are not listed here.
 
+## 0.17 — unreleased
+
+The world says how things are **now**; what happened, and what each party knows, is play, which has its own document, [`PLAY.md`](PLAY.md), with its own version and [changelog](CHANGELOG-PLAY.md).
+
+### Added
+
+- **A world as prepared and a game's copy** (§5.3): a game never changes the world as prepared; it has a copy of it, in the same format, that says how things are now. Existing attributes read as "now": `closure`, `armed`, `lit`, `count`, `quantity` and `parent` (the words "its state at the start" become "how it is now"; in a world as prepared, now is the start, so no file changes meaning).
+- **`game`** on the world (§5.2): `{ of: { title, version, sha256 }, applied? }`, only in a game's copy, naming the world as prepared it was made from (the SHA-256 of the bytes of its `.owf` file) and how many actions of the log it has applied.
+- **Objects without a parent**, only in a game's copy: an `npc` or a `mob` MAY have no `parent`: its whereabouts are unknown (it fled), it is not drawn, not a root and not a template, and is listed for the GM (§5.3, §6.3, §15.2 rule 3).
+- **New state attributes**, one for each meaning: `taken` on a loot (§10.2); `alive` on a mob and an npc, default `true` (§10.1, §10.4); `happened` on an event with `repeat: once` (§10.7); `used` on an encounter table in `sequence` mode, the indexes of the entries that have happened (§10.8); `captured` on a mob and an npc, default `false`, apart from the attitude (§10.1, §10.4).
+- **`attitude`** on a mob, and two values more: `hostile`, `wary`, `neutral`, `friendly`, `allied`, one value for the whole object (§10.1, §10.4). An npc's was `friendly`, `neutral` or `hostile`, "at the start".
+- **One object is one group in one condition** (§10.1): when the members of a group part ways, play splits it into new objects, so that each says its own condition (PLAY.md §6.4).
+- **`day`** on the world: `{ dawn?, dusk? }` as times `"HH:MM"`, default `"06:00"` and `"18:00"`, on the world only (§5.2). Night follows from a party's clock (PLAY.md §8.3).
+- §15.2, rules 22 to 24: `dawn` before `dusk`; `game`, and parentless npcs and mobs, only in a game's copy; the attributes of 0.17 not under an earlier version, and `used` only in `sequence` mode, without repeats and within `entries`.
+- **`PLAY.md`**, play 0.1.0: the characters and parties of a game, the log of its actions (`add-character`, `set-characteristics`, `form`, `split`, `join`, `go`, `wait`, `open`, `close`, `lock`, `unlock`, `light`, `put-out`, `take`, `trigger`, `arm`, `disarm`, `kill`, `revive`, `set-attitude`, `capture`, `release`, `split-group`, `add`, `place`, `remove`, `happen`, `encounter`, `find`, `see`, `give`), the replay that makes the game's copy, the player view (one per party), and the conversion of the old play state into a log. [`schema/play.schema.json`](schema/play.schema.json) checks a play file; the example `examples/brackenford.play.json` plays on Brackenford.
+
+### Changed
+
+- **§13.10 to §13.12 moved to PLAY.md** (§8.1 to §8.4): measuring a route, encounters on a journey and light on a plan are computed on a game's copy, for a party, and are no longer informative. §13.10 keeps the cost of a kind of ground and the conversion of units; §13.11 and §13.12 are pointers. They depend on the party now: its leftover, whether it is day for it, what it has found, and the lights it carries.
+- **Appendix A is now a pointer.** The keys `<id>:found`, `<id>:done`, `<passage>:open`, `<id>:lit`, `<table>:seq:<i>`, `leftover` and `night` are converted once into a log (PLAY.md §10). A mob's loot is reachable when the mob is `alive: false`, not `<mob>:done`.
+- §1.3 (goal 7), §1.4 and §2: the format still holds no game system, and a world as prepared no play; it now says that a game's copy says how things are now.
+- The example worlds are at version 0.17; `scripts/play.mjs` checks the play example (schema, the world's SHA-256, ids).
+
 ## 0.16 — 2026-12-22
 
 ### Added
