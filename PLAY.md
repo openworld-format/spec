@@ -1,6 +1,6 @@
 # OpenWorld Play — specification
 
-Version 0.1.0 (draft) · for [OpenWorld Format](SPEC.md) 0.17 · [changes](CHANGELOG-PLAY.md) · machine-readable schema in [`schema/play.schema.json`](schema/play.schema.json) · reference implementation in [openworld-core](https://github.com/openworld-format/core) (`openworld-core/play`)
+Version 0.2.0 (draft) · for [OpenWorld Format](SPEC.md) 0.18 · [changes](CHANGELOG-PLAY.md) · machine-readable schema in [`schema/play.schema.json`](schema/play.schema.json) · reference implementation in [openworld-core](https://github.com/openworld-format/core) (`openworld-core/play`)
 
 ## Contents
 
@@ -46,7 +46,7 @@ Beside them stands the **host**: the application or the person that plays the ga
 | A trap set or not | The copy | `armed` (that it went off once is in the log) |
 | A light source burning or out | The copy | `light.lit` |
 | Loot taken | The copy | `taken` |
-| A mob or an npc alive, its attitude, captured | The copy | `alive`, `attitude`, `captured` |
+| A mob or an npc alive, awake, its attitude, captured | The copy | `alive`, `conscious`, `attitude`, `captured` |
 | How many of a group, how much of a loot | The copy | `count`, `quantity` |
 | Where a thing is, or that nobody knows | The copy | `parent`, possibly none |
 | An event that has happened; the entries used of a table | The copy | `happened`, `used` |
@@ -77,11 +77,11 @@ A consumer MAY support only part of play (for instance, only the log of the worl
 
 *Informative; the rules are SPEC §5.3.* A world as prepared is a `.owf` file. A game's copy is a `.owf` file as well, with `game` in its world info naming the world as prepared it was made from. The copy differs from the world as prepared only by what the actions of §6 change:
 
-- the state attributes: `closure`, `armed`, `light.lit`, `count`, `quantity`, `parent`, `taken`, `alive`, `happened`, `used`, `attitude`, `captured`;
+- the state attributes: `closure`, `armed`, `light.lit`, `count`, `quantity`, `parent`, `taken`, `alive`, `conscious`, `happened`, `used`, `attitude`, `captured`;
 - objects added by actions (§6.4): a group that split in two, a mob an encounter brought, an NPC the GM made up;
 - the absence of `parent` on an `npc` or a `mob` whose whereabouts nobody knows.
 
-Nothing else changes, and no object is ever removed: ids are never reused (SPEC §4.1). The copy's `version` is the later of the world's own and `"0.17"`, because it may hold attributes of 0.17.
+Nothing else changes, and no object is ever removed: ids are never reused (SPEC §4.1). The copy's `version` is the later of the world's own and `"0.18"`, because it may hold attributes of 0.18.
 
 A consumer that has the world as prepared and the log can always build the copy (§7). A saved copy says how many actions it applied (`game.applied`), so that a consumer can tell that it lags behind the log, and replay the rest.
 
@@ -94,8 +94,8 @@ A play file is one JSON document (RFC 8259), UTF-8, whose name SHOULD end in `.p
 ```json
 {
   "format": "openworld-play",
-  "play": "0.1",
-  "world": { "title": "Brackenford", "version": "0.17", "sha256": "2f0d…aa0" },
+  "play": "0.2",
+  "world": { "title": "Brackenford", "version": "0.18", "sha256": "2f0d…aa0" },
   "start": "08:00",
   "characters": [ { "id": "tamsin", "name": "Tamsin Reed", "characteristics": { "pace": { "size": 24, "unit": "mi" } } } ],
   "log": [ { "do": "form", "party": "company", "characters": ["tamsin"], "place": "bf-cave-mouth" } ]
@@ -139,7 +139,7 @@ A game has **parties**. A party is a group of characters that act, move and know
 | Part | Meaning |
 | --- | --- |
 | `id` | Its id (§3.2). |
-| `characters` | Its characters: one or more. A character is in at most one party. |
+| `characters` | Its characters: one or more. A character is in at most one party. A character that left the game (`remove-character`, §6.1) is in none. |
 | `place` | The location it is in now. |
 | `clock` | Minutes since the game started, for this party: a real number, never rounded. Each party has its own, and two parties' clocks need not agree. Only actions move it (§6.2). |
 | `visited` | The locations it has been in, in the order it first was. |
@@ -161,7 +161,7 @@ The `log` is a list of **actions**, in order. Each is a JSON object with:
 | Key | Value | Meaning |
 | --- | --- | --- |
 | `do` | string | REQUIRED. What the action is (§6). |
-| `party` | id | REQUIRED, except in `add-character` and `set-characteristics`, where it is forbidden. The party that acts: the one the action is **about**. In `form` it is the id of the new party. |
+| `party` | id | REQUIRED, except in `set-characteristics` and `remove-character`, where it is forbidden, and in `add-character`, where it is OPTIONAL (§6.1). The party that acts: the one the action is **about**. In `form` it is the id of the new party. |
 | *others* | | The fields of the action (§6). |
 | `note` | string | OPTIONAL. For people. No tool reads it, and a tool that rewrites a log SHOULD keep it. |
 
@@ -171,7 +171,7 @@ Time moves only through `go` and `wait` (§6.2), and for the party named in them
 
 ### 5.2 When an action does not apply
 
-An action **does not apply** when: its `do` is not one this version defines; a field is missing, unknown or of the wrong kind; an id it names does not exist in the game (the world, plus what earlier actions added) or is of the wrong type; the party it names has not been formed, or has ended in a `join`; or the precondition written with it in §6 does not hold.
+An action **does not apply** when: its `do` is not one this version defines; a field is missing, unknown or of the wrong kind; an id it names does not exist in the game (the world, plus what earlier actions added) or is of the wrong type; the party it names has not been formed, or has ended (in a `join`, or because its last character left); or the precondition written with it in §6 does not hold.
 
 A consumer replaying a log (§7) MUST **stop at the first action that does not apply**, keep the game as it stood before it, and report the **index** of the action (from 0) and the reason. It MUST NOT skip it and go on, ignore it, or guess what was meant: what follows would rest on something that did not happen. It MAY offer the actions after it, unapplied.
 
@@ -187,13 +187,14 @@ Each action below gives its fields, what it changes, and when it does not apply 
 
 | Action | Fields | What it does | Does not apply when |
 | --- | --- | --- | --- |
-| `add-character` | `character` (id), `name`, `characteristics`? | Adds a character to the game, in no party. | The id is already a character's or a party's. |
+| `add-character` | `character` (id), `name`, `characteristics`?, `party`? | Adds a character to the game. Without `party`, in no party; with it, the character joins that party (its `characters` gain it) at once, with what the party knows. | The id is already a character's or a party's, even of a character who left; `party` is not formed or has ended. |
+| `remove-character` | `character` | The character leaves its party and the game. Its id is never reused, and it can no longer be named. When it was the party's **last** character, the party **ends**, as in a `join` (below). `party` is forbidden: the character says which. | The character is unknown or has already left. |
 | `set-characteristics` | `character`, `set`? (map), `unset`? (list of keys); at least one | Changes the character's characteristics: each key of `set` takes its value (replacing the old whole), each key of `unset` is removed. | The character is unknown. |
 | `form` | `party` (the new id), `characters` (one or more), `place`, `clock`? (default 0) | Forms a party of those characters, in `place`, with that clock; its `visited` is `[place]`; the rest is empty. | The id is a character's or a party's, even of one that ended; a character is unknown or already in a party; `place` is not a location a party can be in (§6.2). |
 | `split` | `party`, `new` (id), `characters` (one or more) | These characters leave `party` and form the party `new`: same place, clock, leftover and knowledge (`visited`, `found`, `seen`, `given`, copied). | `new` is taken; a character is not in `party`; all of them are (a party keeps one character at least). |
 | `join` | `party`, `with` | The party `with` ends and its characters join `party`. The knowledge is merged (the union of `visited`, `found`, `seen` and `given`; `visited` in the order of `party`'s, then `with`'s new ones). The clock is the **later** of the two, and so is the leftover of the party with the later clock (`party`'s when equal). The id `with` is never reused. | The two are the same, or not in the same place. |
 
-A party that ended in a `join` can no longer be named.
+A party that ended, in a `join` or because its last character left, can no longer be named, and its id is never reused. A character that left can no longer be named in `form`, `split`, `set-characteristics` or `add-character` either; the characters of a `join` or a `split` are those still in the game. A party that ended has no player view (§9).
 
 ### 6.2 Moving and time
 
@@ -252,8 +253,10 @@ These changes follow SPEC: for `closure`, §9.1; the traps, §10.5; the sources 
 
 | Action | Fields | What it does | Does not apply when |
 | --- | --- | --- | --- |
-| `kill` | `target` | `alive` becomes `false`. The mob or npc stays where it fell, with what it carries (SPEC §6.3), which is reachable now. | The object is not a mob or an npc. |
+| `kill` | `target` | `alive` becomes `false`. The mob or npc stays where it fell, with what it carries (SPEC §6.3), which, for a mob, is reachable now: it is **defeated** (SPEC §10.1). | The object is not a mob or an npc. |
 | `revive` | `target` | `alive` becomes `true`. | The same. |
+| `knock-out` | `target` | `conscious` becomes `false`: knocked out and left behind, neither dead nor captured. It is **defeated** (SPEC §10.1): a mob's loot is reachable. | The same. |
+| `wake` | `target` | `conscious` becomes `true`. | The same. |
 | `set-attitude` | `target`, `attitude` | `attitude` takes the value: `hostile`, `wary`, `neutral`, `friendly` or `allied`. | The same. |
 | `capture` | `target` | `captured` becomes `true`. | The same. |
 | `release` | `target` | `captured` becomes `false`. | The same. |
@@ -262,9 +265,9 @@ These changes follow SPEC: for `closure`, §9.1; the traps, §10.5; the sources 
 | `place` | `object`, `parent` | `parent` of the object becomes `parent`. A loot that was taken is no longer: `taken` becomes `false`. | The object is a location, a passage or a template; `parent` is not an allowed parent for it (SPEC §6.3), or would make a cycle. |
 | `remove` | `object` | The object has no `parent` now: its whereabouts are unknown. What sits in it goes with it. | The object is not a mob or an npc. |
 
-**One object is one group in one condition.** A mob has one `alive`, one `attitude`, one `captured`, whatever its `creatures` are. So when the members of a group part ways, play splits it. `split-group` takes `group` (a mob, or a loot), `new` (the id of the new object) and `entries`: a list of `{ name, n }`, each naming an entry of the group's `creatures` (or `items`) by its `name`, and how many of it (`n` ≥ 1, at most its `count` or `quantity`) leave.
+**One object is one group in one condition.** A mob has one `alive`, one `conscious`, one `attitude`, one `captured`, whatever its `creatures` are. So when the members of a group part ways, play splits it. `split-group` takes `group` (a mob, or a loot), `new` (the id of the new object) and `entries`: a list of `{ name, n }`, each naming an entry of the group's `creatures` (or `items`) by its `name`, and how many of it (`n` ≥ 1, at most its `count` or `quantity`) leave.
 
-- The new object is a copy of the group, apart from `id`, and from `creatures` (or `items`), which hold only what left, each with its `count` (or `quantity`) set to `n`. It has the group's `parent`, or none when `away` is `true`, which only a mob may have (a loot with no parent breaks SPEC §15.2, rule 3). It keeps the group's `alive`, `attitude` and `captured`. It has no `from`: the group is resolved first (SPEC §11), and both objects then say their `creatures` (or `items`) themselves. A new loot gets no `coins` and no `light`: they stay with the original.
+- The new object is a copy of the group, apart from `id`, and from `creatures` (or `items`), which hold only what left, each with its `count` (or `quantity`) set to `n`. It has the group's `parent`, or none when `away` is `true`, which only a mob may have (a loot with no parent breaks SPEC §15.2, rule 3). It keeps the group's `alive`, `conscious`, `attitude` and `captured`. It has no `from`: the group is resolved first (SPEC §11), and both objects then say their `creatures` (or `items`) themselves. A new loot gets no `coins` and no `light`: they stay with the original.
 - The group keeps the rest: its entries are reduced by `n`, and an entry that no one is left of is removed. It keeps its own `from`, if it has one, and now says its `creatures` (or `items`) itself, which replace the template's whole (SPEC §11).
 - What sits in the group (its loot, its clues) stays with it.
 - It does not apply when the object is not a mob or a loot, `new` is taken, an `entries` name is not in the group or is named twice, an `n` is above what there is, or the split would leave the group empty (nothing to keep, or nothing to part: someone must stay, someone must go).
@@ -294,7 +297,7 @@ A hidden thing found by one party is still hidden for the next (§4). A hidden s
 **Replay.** From the world as prepared `W` and a play file `P`:
 
 1. Check that `P.world` is `W` (§3.1). If not, stop.
-2. Start a **copy** of `W`, with `game: { of: { title, version, sha256 }, applied: 0 }` in its world info (`of` is `P.world`) and the version raised to `"0.17"` when it was earlier. **Before raising it, every attribute whose default differs between the world's version and 0.17 is written explicitly in the copy**, so that nothing changes meaning: a door's `closure` in a world before 0.4 (`open` by default then, `closed` since), for instance. Resolve nothing else: the copy holds the objects as `W` does, templates included.
+2. Start a **copy** of `W`, with `game: { of: { title, version, sha256 }, applied: 0 }` in its world info (`of` is `P.world`) and the version raised to `"0.18"` when it was earlier. **Before raising it, every attribute whose default differs between the world's version and 0.18 is written explicitly in the copy**, so that nothing changes meaning: a door's `closure` in a world before 0.4 (`open` by default then, `closed` since), for instance. Resolve nothing else: the copy holds the objects as `W` does, templates included.
 3. Add the characters of `P.characters` as `add-character` actions, then apply each action of `P.log` in order (§6), counting `applied`.
 4. The result is the **game**: the copy, the characters, the parties (§4) and, when an action did not apply, the index and reason of the first one that did not (§5.2). The copy and the parties are those after the last action that applied.
 
@@ -411,7 +414,7 @@ A consumer that builds one MUST NOT show the players:
 
 It SHOULD show the places the party has `visited` and the exits of the place it is in, and it MAY show how things are now in them (the doors open, the creatures dead, the loot taken), since the copy says so. What the players know of the world beyond what they have visited is the host's to decide.
 
-In detail: a **trap** is shown only once it is in `found`. A document or clue that is not `hidden` and has no `presence` is shown where it lies; a document's `text` only once the document is in `given`. A **dead** mob (`alive: false`) stays in the view, where it fell; its loot appears under that place once the party has found it, or when it is not `hidden`. A loot is never shown only because it is `taken`: that never reveals a hidden loot to a party that did not find it. The view gives the party's **`night`** (a boolean, §8.3) and **no clock** and no count of days: how long the game has gone on is not for the players to read.
+In detail: a **trap** is shown only once it is in `found`. A document or clue that is not `hidden` and has no `presence` is shown where it lies; a document's `text` only once the document is in `given`. A **defeated** mob or npc (SPEC §10.1: dead, unconscious or captured) stays in the view, **where it is**, like a dead one, and its state is shown (`alive`, `conscious`, `captured`, and its `attitude`): a living creature knocked out or tied up is still there, and the players can see that it is. A defeated **mob's** loot appears under that place once the party has found it, or when it is not `hidden`. A loot is never shown only because it is `taken`: that never reveals a hidden loot to a party that did not find it. A party that has **ended** (§6.1) has no player view. The view gives the party's **`night`** (a boolean, §8.3) and **no clock** and no count of days: how long the game has gone on is not for the players to read.
 
 One **share** of a player view is one party's: a link, or a screen, for the players of that party. A game with two parties has two.
 
@@ -434,7 +437,7 @@ One **share** of a player view is one party's: a link, or a screen, for the play
 | `<id>:done`, for a clue | `see` it |
 | `<id>:done`, for a loot | `take` it |
 | `<id>:done`, for a document | `give` it |
-| `<id>:done`, for a mob or an npc | `kill` it |
+| `<id>:done`, for a mob or an npc | `kill` it (the old state knew only defeated, and kept no reason: it stays `kill`) |
 | `<id>:done`, for an event | `happen` it |
 | `<id>:disarmed` | `disarm` the trap |
 | `<passage>:open` = `true` | `unlock` when the passage's `closure` is `locked` or `barred`, then `open` |
@@ -448,11 +451,11 @@ A place that is a `passages` shell (§6.2) is replaced by the one SPEC §13.4 gi
 
 ## 11. Versioning
 
-Play has its own version, `<major>.<minor>.<patch>`, in the header of this document; it is **0.1.0**. It is not the version of the format (SPEC §16.1). A play file says `"play": "<major>.<minor>"`.
+Play has its own version, `<major>.<minor>.<patch>`, in the header of this document; it is **0.2.0**. It is not the version of the format (SPEC §16.1). A play file says `"play": "<major>.<minor>"`.
 
 - A **patch** version only clarifies. A **minor** version only adds: new optional keys, new actions, new named characteristics. A log valid in `x.y` is valid in `x.(y+1)`. Before 1.0 this is not guaranteed: a `0.y` version MAY change or remove anything, and says so in [CHANGELOG-PLAY.md](CHANGELOG-PLAY.md).
 - A consumer MUST read a file of the version it implements. It SHOULD read one of the same major version and a higher minor, and then **stops at the first action it does not know** (§5.2): what an unknown action changes cannot be guessed, and what follows would rest on it. It MAY refuse a different major version, and SHOULD say why.
-- A play file applies to a world of any version this document's consumers read: a world of an earlier version is raised to 0.17 in the copy (§7), which is how a play of a 0.16 world is made (§10).
+- A play file applies to a world of any version this document's consumers read: a world of an earlier version is raised to 0.18 in the copy (§7), which is how a play of a 0.16 world is made (§10).
 
 ---
 

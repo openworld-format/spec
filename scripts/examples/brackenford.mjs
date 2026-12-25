@@ -177,7 +177,7 @@ function emitShapes() {
 // =====================================================================================
 files.push(["world.yaml", {
   format: "openworld",
-  version: "0.17",
+  version: "0.18",
   world: {
     title: "Brackenford",
     system: "dnd5e-2024",

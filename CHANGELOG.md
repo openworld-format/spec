@@ -2,6 +2,20 @@
 
 Changes to the format, version by version: the specification ([`SPEC.md`](SPEC.md)), its schemas and its validation rules. A minor version only adds; a file valid in one minor version is valid in the next (SPEC.md §16.1). Changes to the site and the viewer are not listed here.
 
+## 0.18 — 2026-12-25
+
+Play 0.2.0 comes with it ([`CHANGELOG-PLAY.md`](CHANGELOG-PLAY.md)).
+
+### Added
+
+- **`conscious`** on a mob and an npc (§10.1, §10.4): boolean, default `true`; `false` for a creature knocked out and left behind, neither dead nor captured. State, like `alive` and `captured` (§5.3).
+- **Defeated** (§10.1) is a defined term: a mob or npc is defeated when `alive` is `false`, or `conscious` is `false`, or `captured` is `true`. What a mob carries is reachable once it is defeated (§6.3, §10.1), where it was reachable only once `alive` was `false`. Defeated is derived, never written.
+- §15.2, rule 25: `conscious` is not used under a version before 0.18.
+
+### Changed
+
+- The example worlds are at version 0.18.
+
 ## 0.17 — 2026-12-25
 
 The world says how things are **now**; what happened, and what each party knows, is play, which has its own document, [`PLAY.md`](PLAY.md), with its own version and [changelog](CHANGELOG-PLAY.md).

@@ -2,6 +2,17 @@
 
 Changes to play, version by version: [`PLAY.md`](PLAY.md) and [`schema/play.schema.json`](schema/play.schema.json). Play's version is not the format's (SPEC.md §16.1), but each version of play names the format it needs. Before 1.0 a minor version MAY change or remove anything (PLAY.md §11).
 
+## 0.2.0 — 2026-12-25
+
+With OpenWorld Format 0.18.
+
+### Added
+
+- **`add-character` takes `party`** (§6.1): the new character joins that party in one step; it fails when the party is not formed or has ended. Without `party` it is as before. `party` stays forbidden in `set-characteristics`.
+- **`remove-character`** (§6.1): a character leaves its party and the game, and its id is never reused. When it was the party's last character, the party ends, as in a `join`. A character that left can no longer be named in any action.
+- **`knock-out` and `wake`** (§6.4): `conscious` of a mob or npc becomes `false` or `true`, with the preconditions of `kill` and `revive`.
+- **Defeated** (SPEC §10.1) in §6.4 and §9: a defeated creature, dead or not, stays in the player view where it is, with its state shown; its loot appears once found or when it is not hidden.
+
 ## 0.1.0 — 2026-12-25
 
 The first version, with OpenWorld Format 0.17.

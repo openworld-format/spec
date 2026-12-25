@@ -19,7 +19,7 @@ const WORLD_IDS = {
   form: ["place"], go: ["to"], "split-group": ["group"], place: ["object", "parent"], remove: ["object"],
   open: ["passage"], close: ["passage"], lock: ["passage"], unlock: ["passage"], light: ["source"], "put-out": ["source"],
   take: ["loot"], trigger: ["trap"], arm: ["trap"], disarm: ["trap"], happen: ["event"], encounter: ["table", "parent"],
-  kill: ["target"], revive: ["target"], capture: ["target"], release: ["target"], "set-attitude": ["target"],
+  kill: ["target"], revive: ["target"], "knock-out": ["target"], wake: ["target"], capture: ["target"], release: ["target"], "set-attitude": ["target"],
   find: ["target"], see: ["target"], give: ["document"],
 };
 
@@ -64,10 +64,11 @@ for (const f of files) {
     if (a.do === "split-group") made.add(a.new);
     if (a.do === "add") made.add(a.object.id);
     if (a.do === "encounter" && a.add) made.add(a.add);
-    if (a.do === "add-character") characters.add(a.character);
+    if (a.do === "add-character") { characters.add(a.character); if (a.party !== undefined && !parties.has(a.party)) fail(file, `${at}: party "${a.party}" is not formed`); }
+    if (a.do === "remove-character") characters.delete(a.character);
     if (a.do === "form") { parties.add(a.party); for (const c of a.characters) if (!characters.has(c)) fail(file, `${at}: character "${c}" is not known`); }
     else if (a.do === "split") { for (const c of a.characters) if (!characters.has(c)) fail(file, `${at}: character "${c}" is not known`); if (!parties.has(a.party)) fail(file, `${at}: party "${a.party}" is not formed`); parties.add(a.new); }
-    else if (a.party !== undefined && !["add-character", "set-characteristics"].includes(a.do) && !parties.has(a.party)) fail(file, `${at}: party "${a.party}" is not formed`);
+    else if (a.party !== undefined && !["add-character", "remove-character", "set-characteristics"].includes(a.do) && !parties.has(a.party)) fail(file, `${at}: party "${a.party}" is not formed`);
   });
   if (!failed) console.log(`${file}: ${play.log.length} actions on ${world.world.title} ${world.version}`);
 }
