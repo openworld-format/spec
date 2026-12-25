@@ -171,7 +171,7 @@ Time moves only through `go` and `wait` (§6.2), and for the party named in them
 
 ### 5.2 When an action does not apply
 
-An action **does not apply** when: its `do` is not one this version defines; a field is missing, unknown or of the wrong kind; an id it names does not exist in the game (the world, plus what earlier actions added) or is of the wrong type; the party it names has not been formed, or has ended in a `join`; or the precondition written with it in §6 does not hold.
+An action **does not apply** when: its `do` is not one this version defines; a field is missing, unknown or of the wrong kind; an id it names does not exist in the game (the world, plus what earlier actions added) or is of the wrong type; the party it names has not been formed, or has ended (in a `join`, or because its last character left); or the precondition written with it in §6 does not hold.
 
 A consumer replaying a log (§7) MUST **stop at the first action that does not apply**, keep the game as it stood before it, and report the **index** of the action (from 0) and the reason. It MUST NOT skip it and go on, ignore it, or guess what was meant: what follows would rest on something that did not happen. It MAY offer the actions after it, unapplied.
 
@@ -253,9 +253,9 @@ These changes follow SPEC: for `closure`, §9.1; the traps, §10.5; the sources 
 
 | Action | Fields | What it does | Does not apply when |
 | --- | --- | --- | --- |
-| `kill` | `target` | `alive` becomes `false`. The mob or npc stays where it fell, with what it carries (SPEC §6.3), which is reachable now: it is **defeated** (SPEC §10.1). | The object is not a mob or an npc. |
+| `kill` | `target` | `alive` becomes `false`. The mob or npc stays where it fell, with what it carries (SPEC §6.3), which, for a mob, is reachable now: it is **defeated** (SPEC §10.1). | The object is not a mob or an npc. |
 | `revive` | `target` | `alive` becomes `true`. | The same. |
-| `knock-out` | `target` | `conscious` becomes `false`: knocked out and left behind, neither dead nor captured. It is **defeated** (SPEC §10.1), and what it carries is reachable. | The same. |
+| `knock-out` | `target` | `conscious` becomes `false`: knocked out and left behind, neither dead nor captured. It is **defeated** (SPEC §10.1): a mob's loot is reachable. | The same. |
 | `wake` | `target` | `conscious` becomes `true`. | The same. |
 | `set-attitude` | `target`, `attitude` | `attitude` takes the value: `hostile`, `wary`, `neutral`, `friendly` or `allied`. | The same. |
 | `capture` | `target` | `captured` becomes `true`. | The same. |
@@ -265,7 +265,7 @@ These changes follow SPEC: for `closure`, §9.1; the traps, §10.5; the sources 
 | `place` | `object`, `parent` | `parent` of the object becomes `parent`. A loot that was taken is no longer: `taken` becomes `false`. | The object is a location, a passage or a template; `parent` is not an allowed parent for it (SPEC §6.3), or would make a cycle. |
 | `remove` | `object` | The object has no `parent` now: its whereabouts are unknown. What sits in it goes with it. | The object is not a mob or an npc. |
 
-**One object is one group in one condition.** A mob has one `alive`, one `attitude`, one `captured`, whatever its `creatures` are. So when the members of a group part ways, play splits it. `split-group` takes `group` (a mob, or a loot), `new` (the id of the new object) and `entries`: a list of `{ name, n }`, each naming an entry of the group's `creatures` (or `items`) by its `name`, and how many of it (`n` ≥ 1, at most its `count` or `quantity`) leave.
+**One object is one group in one condition.** A mob has one `alive`, one `conscious`, one `attitude`, one `captured`, whatever its `creatures` are. So when the members of a group part ways, play splits it. `split-group` takes `group` (a mob, or a loot), `new` (the id of the new object) and `entries`: a list of `{ name, n }`, each naming an entry of the group's `creatures` (or `items`) by its `name`, and how many of it (`n` ≥ 1, at most its `count` or `quantity`) leave.
 
 - The new object is a copy of the group, apart from `id`, and from `creatures` (or `items`), which hold only what left, each with its `count` (or `quantity`) set to `n`. It has the group's `parent`, or none when `away` is `true`, which only a mob may have (a loot with no parent breaks SPEC §15.2, rule 3). It keeps the group's `alive`, `attitude` and `captured`. It has no `from`: the group is resolved first (SPEC §11), and both objects then say their `creatures` (or `items`) themselves. A new loot gets no `coins` and no `light`: they stay with the original.
 - The group keeps the rest: its entries are reduced by `n`, and an entry that no one is left of is removed. It keeps its own `from`, if it has one, and now says its `creatures` (or `items`) itself, which replace the template's whole (SPEC §11).
@@ -414,7 +414,7 @@ A consumer that builds one MUST NOT show the players:
 
 It SHOULD show the places the party has `visited` and the exits of the place it is in, and it MAY show how things are now in them (the doors open, the creatures dead, the loot taken), since the copy says so. What the players know of the world beyond what they have visited is the host's to decide.
 
-In detail: a **trap** is shown only once it is in `found`. A document or clue that is not `hidden` and has no `presence` is shown where it lies; a document's `text` only once the document is in `given`. A **defeated** mob or npc (SPEC §10.1: dead, unconscious or captured) stays in the view, **where it is**, like a dead one, and its state is shown (`alive`, `conscious`, `captured`, and its `attitude`): a living creature knocked out or tied up is still there, and the players can see that it is. Its loot appears under that place once the party has found it, or when it is not `hidden`. A loot is never shown only because it is `taken`: that never reveals a hidden loot to a party that did not find it. The view gives the party's **`night`** (a boolean, §8.3) and **no clock** and no count of days: how long the game has gone on is not for the players to read.
+In detail: a **trap** is shown only once it is in `found`. A document or clue that is not `hidden` and has no `presence` is shown where it lies; a document's `text` only once the document is in `given`. A **defeated** mob or npc (SPEC §10.1: dead, unconscious or captured) stays in the view, **where it is**, like a dead one, and its state is shown (`alive`, `conscious`, `captured`, and its `attitude`): a living creature knocked out or tied up is still there, and the players can see that it is. A defeated **mob's** loot appears under that place once the party has found it, or when it is not `hidden`. A loot is never shown only because it is `taken`: that never reveals a hidden loot to a party that did not find it. A party that has **ended** (§6.1) has no player view. The view gives the party's **`night`** (a boolean, §8.3) and **no clock** and no count of days: how long the game has gone on is not for the players to read.
 
 One **share** of a player view is one party's: a link, or a screen, for the players of that party. A game with two parties has two.
 

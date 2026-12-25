@@ -874,11 +874,11 @@ A **creature entry** is:
 
 Statistics come from the stat block the consumer resolves. Current hit points are the host's.
 
-**One object is one group in one condition.** A mob's `alive`, `attitude` and `captured` are those of all its creatures. When the members of a group part ways (four goblins, two killed, two fled), play splits it into two objects, the new one with an id the action gives, so that each says its own condition (PLAY.md §6.4). The ones that are dead stay a mob with `alive: false`; the count is kept, so `count: 2, alive: false` says that two lie dead.
+**One object is one group in one condition.** A mob's `alive`, `conscious`, `attitude` and `captured` are those of all its creatures. When the members of a group part ways (four goblins, two killed, two fled), play splits it into two objects, the new one with an id the action gives, so that each says its own condition (PLAY.md §6.4). The ones that are dead stay a mob with `alive: false`; the count is kept, so `count: 2, alive: false` says that two lie dead.
 
 A mob MAY hold the loot, documents and clues it carries, as its children (§6.3). The players get them once the mob is defeated.
 
-**Defeated** (from 0.18) is a term of its own, for a mob or an npc: it is defeated when `alive` is `false`, or `conscious` is `false`, or `captured` is `true`. A defeated creature is out of the fight, wherever it lies; what it carries is reachable once it is defeated. Defeated is derived, never written: the three attributes say why, and a creature that is dead and captured is defeated twice.
+**Defeated** (from 0.18) is a term of its own, for a mob or an npc: it is defeated when `alive` is `false`, or `conscious` is `false`, or `captured` is `true`. A defeated creature is out of the fight, wherever it lies. What a **mob** carries is reachable once it is defeated (§6.3). Defeated is derived, never written: the three attributes say why, and a creature that is dead and captured is defeated twice.
 
 ### 10.2 loot
 
@@ -1477,7 +1477,7 @@ A full example world, *Brackenford*, written for this format, is in [`examples/b
 | **Boundary** | The edge between two unbounded neighbours: crossed anywhere, drawn as a thin line (§8.3) |
 | **Contained object** | A mob, loot, clue, npc, trap, fixture, event, encounter table, service or document |
 | **Cylinder**, **sphere** | Hex maps that join up with themselves (§8.10) |
-| **Defeated** | A mob or npc that is dead, unconscious or captured; what it carries is reachable (§10.1) |
+| **Defeated** | A mob or npc that is dead, unconscious or captured; what a mob carries is then reachable (§10.1) |
 | **Document** | Something handed to the players, which they keep; the clues it holds are learned by reading it (§10.10) |
 | **Door** | A passage drawn on a cell with an outer edge, other than stairs and the like going up or down (§8.7) |
 | **Light** | How lit a place is (`bright`, `dim`, `dark`, `daylight`, §7.8), or what a source gives (§10.11, §13.12) |
