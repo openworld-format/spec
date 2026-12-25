@@ -116,6 +116,8 @@ No other key is allowed.
 
 **A log is not replayed on another world.** A consumer MUST NOT replay a log on a world whose `world.title` or `version` differs from `world` here, nor, when it can compute the SHA-256 of the file it read, whose hash differs. It says so, and does nothing else. (A consumer that only has the parsed world and cannot hash the bytes MAY skip the hash, and SHOULD say so.)
 
+**One exception to `sha256` being REQUIRED.** A converter that has neither the bytes of the world nor their hash (§10) leaves `world.sha256` out. Such a play is **incomplete** and does not pass the schema. The host MUST add `sha256` before it writes the play or passes it on. Everywhere else the key is required.
+
 ### 3.2 Characters
 
 A **character** is `{ id, name, characteristics? }`:
@@ -417,7 +419,7 @@ One **share** of a player view is one party's: a link, or a screen, for the play
 
 *Informative.* Up to 0.16 the viewer, the site's shares and L'Auberge kept play state under the keys of SPEC's Appendix A. Such a state is converted **once** into a log: one action for each key, at clock 0, into **one party**. A converter writes the play file as follows.
 
-- **The world** is the one the state was kept for; `world` takes its title, version and hash.
+- **The world** is the one the state was kept for; `world` takes its title, version and hash. A converter that has neither the bytes nor the hash leaves `sha256` out, and the host adds it before writing the play (§3.1).
 - **The characters.** The old state has none: one character, `{ id: "the-party", name: "The party" }`, for the host to rename, and one party, `{ id: "party" }` (characters and parties share one pool of ids, §3.2, so they differ).
 - **`start`.** The old `night` key said whether it was night: `true` gives `start` = the world's `dusk`, `false` (or absent) its `dawn` (the default: `start` is left out).
 - **The actions**, in this order:
