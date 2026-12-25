@@ -199,12 +199,12 @@ A **place a party can be in** is a location that is not a template, not a group 
 
 | Action | Fields | What it does | Does not apply when |
 | --- | --- | --- | --- |
-| `go` | `to`, `minutes`? or `travel`?, `rolls`? | The party is now in `to`: its `place` is `to`, `to` is added to `visited`, the clock moves, and with `travel` the leftover is the one the journey ends with. | `to` is not a place a party can be in; `minutes` and `travel` are both given; `rolls` is given without `travel`; with `travel`, there is no route (§8.1), its time is unknown (§8.1), or `rolls` does not match what the journey rolls (below). |
+| `go` | `to`, `minutes`? or `travel`?, `rolls`? | The party is now in `to`: its `place` is `to`, `to` is added to `visited` (with `travel`, after every location the route passes through, in route order, first those places that hold the cells of the route, each once, as in §8.1: `visited` gets them, then `to`), the clock moves, and with `travel` the leftover is the one the journey ends with. | `to` is not a place a party can be in; `minutes` and `travel` are both given; `rolls` is given without `travel`; with `travel`, there is no route (§8.1), its time is unknown (§8.1), or `rolls` does not match what the journey rolls (below). |
 | `wait` | `minutes` (above 0) | The clock moves by `minutes`: a rest, a night's sleep, an hour of search. | |
 
 **`go` without `travel`** is a move between places that needs no route: through a passage, to a neighbour, up or down the hierarchy, or whatever the GM decides. The clock moves by `minutes` (default 0, a real number, never rounded). The leftover stays. `go` does not check that `to` can be reached from where the party is: it is a fact, and may be a jump.
 
-**`go` with `travel`** is a journey along the quickest route of a map (§8.1) from the party's place to `to`. `travel` is `{ pace, day, slow?, swim? }`:
+**`go` with `travel`** is a journey along the quickest route of a map (§8.1) from the party's place to `to`. Every **place the route passes through** is visited: the locations (§8.1, "Ends": a place is the location that holds a cell, or the one placed on the map that contains it) that hold the cells of the route, taken in route order, each once, and not already in `visited`, are added to `visited` before `to`. The cell the route starts on counts only if the party was not already there. Without `travel`, only `to` is added. `travel` is `{ pace, day, slow?, swim? }`:
 
 | Key | Value | Meaning |
 | --- | --- | --- |
