@@ -1,6 +1,6 @@
 {
   "name": "openworld-spec",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "private": true,
   "description": "The OpenWorld Format: specification, JSON Schemas and example worlds",
   "license": "CC-BY-4.0 AND MIT",
@@ -23,7 +23,7 @@
     "example": "node scripts/examples/brackenford.mjs examples/brackenford && openworld-validator examples/brackenford --out examples/brackenford.owf"
   },
   "devDependencies": {
-    "openworld-validator": "^0.10.0",
+    "openworld-validator": "^0.11.0",
     "yaml": "^2.9.1"
   }
 }
