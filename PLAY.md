@@ -114,13 +114,14 @@ A play file is one JSON document (RFC 8259), UTF-8, whose name SHOULD end in `.p
 
 No other key is allowed.
 
-**A log is not replayed on another world.** A consumer MUST NOT replay a log on a world whose `world.title` or `version` differs from `world` here, nor, when it can compute the SHA-256 of the file it read, whose hash differs. It says so, and does nothing else. (A consumer that only has the parsed world and cannot hash the bytes MAY skip the hash, and SHOULD say so.)
+**A log is not replayed on another world.** Except a move by a host (below), a consumer MUST NOT replay a log on a world whose `world.title` or `version` differs from `world` here, nor, when it can compute the SHA-256 of the file it read, whose hash differs. It says so, and does nothing else. (A consumer that only has the parsed world and cannot hash the bytes MAY skip the hash, and SHOULD say so.)
 
-**Moving a log to another file of the world.** The rule above stands for every consumer. One kind of consumer is allowed more: a **host**, when the GM asks it to move a play to another file of the world, for instance to a new version of the same world. The host:
+**Moving a log to another file of the world.** The rule above stands for every consumer but one. One kind of consumer is allowed more: a **host**, when the GM asks it to move a play to another file of the world, for instance to a new version of the same world. The host:
 
 1. replays the log on the new world, action by action as §5.2 says, but **does not stop** at an action that does not apply: it leaves that action out and goes on, and reports each one it left out, with its **index** (from 0, in the old log) and the reason. Actions that depended on one left out may fail in turn (a `take` of an object that no longer exists, an `open` in a party that was never formed): they are left out and reported in the same way;
-2. writes the new `world` header (`title`, `version` and `sha256` of the new file) and the log of the actions that applied, in their order;
-3. **never moves silently**: the GM sees what was left out, before or as the new play is written.
+2. writes the new `world` header (`title`, `version` and `sha256` of the new file) and the log of the actions that applied, in their order. The header's `characters` are added to the new game as in §7; one that cannot be added is left out and reported, without a log index. `start` is kept. The moved play's `play` is the host's own version of this document (§11);
+3. **refuses a play of a higher minor version than the host reads** (§11): what follows an action it does not know cannot be trusted, so it moves nothing; and
+4. **never moves silently**: the GM sees what was left out, before or as the new play is written.
 
 The new world's `title` MAY differ from the old one, **when the GM asks for it**: the host cannot know that a renamed world is the same one, and the GM can. Without that request, a different `title` is refused as above. A consumer that is not such a host, or that has no request from the GM, keeps the rule: no replay on another world.
 
@@ -183,7 +184,7 @@ Time moves only through `go` and `wait` (§6.2), and for the party named in them
 
 An action **does not apply** when: its `do` is not one this version defines; a field is missing, unknown or of the wrong kind; an id it names does not exist in the game (the world, plus what earlier actions added) or is of the wrong type; the party it names has not been formed, or has ended (in a `join`, or because its last character left); or the precondition written with it in §6 does not hold.
 
-A consumer replaying a log (§7) MUST **stop at the first action that does not apply**, keep the game as it stood before it, and report the **index** of the action (from 0) and the reason. It MUST NOT skip it and go on, ignore it, or guess what was meant: what follows would rest on something that did not happen. It MAY offer the actions after it, unapplied.
+A consumer replaying a log (§7) MUST (except a move, §3.1) **stop at the first action that does not apply**, keep the game as it stood before it, and report the **index** of the action (from 0) and the reason. It MUST NOT (except a move, §3.1) skip it and go on, ignore it, or guess what was meant: what follows would rest on something that did not happen. It MAY offer the actions after it, unapplied.
 
 A host that writes an action SHOULD apply it first and write only what applies, so that a log always replays.
 

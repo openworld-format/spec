@@ -10,7 +10,7 @@ With OpenWorld Format 0.18.
 
 - **`forget`** (§6.5): the party forgets `target` (with `side`, as in `find`): its id leaves whichever of `visited`, `found`, `seen` and `given` hold it. It removes only that id (a forgotten document does not un-see its clues; a forgotten place does not forget what was found there), never changes the game's copy, and does not apply when the party knows none of it or when `target` is its current place. For the GM's mistakes older than the last action.
 - **`:shown` in the conversion** (§10): `<id>:shown` = `true` for a clue or a location becomes `see`; any other `true`, and every `false`, is not converted and is reported.
-- **Moving a log to another file of the world** (§3.1): a host may do it on the GM's request, leaving out and reporting the actions that no longer apply (and those that depended on them), writing the new `world` header, never silently.
+- **Moving a log to another file of the world** (§3.1): a host may do it on the GM's request, leaving out and reporting the actions that no longer apply (and those that depended on them), writing the new `world` header (the host's own `play` version; `start` kept; header characters that cannot be added are left out and reported), refusing a play of a higher minor version than it reads, never silently.
 
 ### Changed
 
