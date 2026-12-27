@@ -2,6 +2,32 @@
 
 Changes to the format, version by version: the specification ([`SPEC.md`](SPEC.md)), its schemas and its validation rules. A minor version only adds; a file valid in one minor version is valid in the next (SPEC.md §16.1). Changes to the site and the viewer are not listed here.
 
+## Unreleased (0.19)
+
+*Exploratory draft, on the branch `feature/rules-in-the-world`. Nothing here is released; the version of the document is still 0.18.* Everything is optional: every 0.18 world stays valid and means what it meant. Play 0.4.0 comes with it ([`CHANGELOG-PLAY.md`](CHANGELOG-PLAY.md)).
+
+A structured version of what the prose fields say, beside them, so that a program can run a world without a DM (§10.12 to §10.20). The prose stays, for people. The structure names places, passages, creatures, items and the party's knowledge, never a statistic (§1.3, goal 5): stat blocks, item rules, goals and endings, and dialogue stay out (§1.4).
+
+### Added
+
+- **Conditions** (§10.12): an object with one key: `all`, `any`, `not`, `object` with `is` (the state of a passage, a mob or npc, a trap, a light source, a loot, an event), `has_item`, `known`, `first_visit`, `at`, `light`, `night`.
+- **Effects** (§10.13): `do` and the fields of the play action of that name, without `party` (`open`, `close`, `lock`, `unlock`, `light`, `put-out`, `take`, `trigger`, `arm`, `disarm`, `happen`, `kill`, `revive`, `knock-out`, `wake`, `set-attitude`, `capture`, `release`, `place`, `remove`, `find`, `see`, `give`, `go`, `wait`), and two that are not actions: `show` (Markdown for the player) and `roll` (an encounter table). An effect MAY carry `ext`.
+- **Reactions** (§10.13): `if`, `check`, `then`, `fail`. On an **event** (with `when`) and a **trap** (with `when`; its `save` is the check). The prose `trigger` and `effect` stay.
+- **Triggers** (§10.14): `when`, a play action (or a list) with the values to match, or `enter` (a place), `blocked` (a passage) or `clock` (`after` minutes).
+- **Runnable checks** (§4.3, §10.15): a check can now also be a condition, passed or failed with no roll. A text check stays valid; a host asks the player or the DM. The `{ skill, dc }` form is as before; the format defines no skills.
+- **`on`** on a location (§10.16): reactions for `enter` and the four generic actions of a place, `search`, `listen`, `rest` and `look`, each with an optional `target`. How a search runs the `discovery` and `detect` checks of what is hidden, and what a host says when nothing is found.
+- **`actions`** on a fixture (§10.17): named reactions the players can choose. `interactions` stays.
+- **`variants`** on a location and on a side (§10.18): `{ when, text, append? }`. The first variant without `append` whose `when` holds replaces the `description`; those with `append` follow.
+- **`knows` and `may`** on an npc (§10.19): what it can reveal (a `fact`, or a `clue`, each with an optional `if`) and what it is allowed to cause (named reactions). The conversation itself is outside the format.
+- **Running them** (§10.20, PLAY.md §6.6): a host runs reactions; what they cause is written as ordinary actions of the log, and a replay runs none.
+- §15.2, rules 26 to 29: the 0.19 structure not under an earlier version; ids and types of what conditions, effects, triggers and `target` name; states that fit their object; `fail` next to a `check`, `target` of a reaction, unique action names.
+- The example `examples/crypt` shows a trigger on entering, a door unlocked by a fixture action, a description that depends on state, an npc with `knows` and `may`, and a place that answers `rest` and `search`.
+
+### Changed
+
+- §1.4: goals, endings, and win or lose, and dialogue, are named as out of scope. A condition or an effect never speaks of hit points or damage.
+- `schema/world.schema.json` changes: a release of the validator that carries the new schema is needed before `npm run check` can match it (`scripts/schemas.mjs`).
+
 ## 0.18 — 2026-12-25
 
 Play 0.2.0 comes with it ([`CHANGELOG-PLAY.md`](CHANGELOG-PLAY.md)).

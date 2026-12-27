@@ -123,8 +123,137 @@
             "note": { "type": "string" }
           },
           "additionalProperties": false
+        },
+        { "$ref": "#/$defs/condition" }
+      ]
+    },
+
+    "state": {
+      "enum": ["open", "closed", "locked", "barred", "alive", "dead", "conscious", "unconscious", "captured", "defeated", "hostile", "wary", "neutral", "friendly", "allied", "armed", "disarmed", "lit", "unlit", "taken", "happened"],
+      "description": "Since 0.19. A state an object can be in, for the condition object/is. Which states fit which type: SPEC.md §10.12."
+    },
+    "condition": {
+      "description": "Since 0.19. A test on the state of the world and of the party, with one key. As a check, it is automatic when it holds and failed when it does not. See SPEC.md §10.12 and §10.15.",
+      "oneOf": [
+        { "type": "object", "required": ["all"], "properties": { "all": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/condition" } } }, "additionalProperties": false },
+        { "type": "object", "required": ["any"], "properties": { "any": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/condition" } } }, "additionalProperties": false },
+        { "type": "object", "required": ["not"], "properties": { "not": { "$ref": "#/$defs/condition" } }, "additionalProperties": false },
+        {
+          "type": "object",
+          "required": ["object", "is"],
+          "properties": {
+            "object": { "$ref": "#/$defs/id" },
+            "is": { "oneOf": [{ "$ref": "#/$defs/state" }, { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/state" } }] }
+          },
+          "additionalProperties": false
+        },
+        { "type": "object", "required": ["has_item"], "properties": { "has_item": { "type": "string", "minLength": 1 } }, "additionalProperties": false },
+        { "type": "object", "required": ["known"], "properties": { "known": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+        { "type": "object", "required": ["first_visit"], "properties": { "first_visit": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+        { "type": "object", "required": ["at"], "properties": { "at": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+        {
+          "type": "object",
+          "required": ["light"],
+          "properties": { "light": { "oneOf": [{ "enum": ["dark", "dim", "bright"] }, { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["dark", "dim", "bright"] } }] } },
+          "additionalProperties": false
+        },
+        { "type": "object", "required": ["night"], "properties": { "night": { "type": "boolean" } }, "additionalProperties": false }
+      ]
+    },
+
+    "effect": {
+      "description": "Since 0.19. What a reaction does: a play action without its party (PLAY.md §6), or show, or roll. ext is data for the host. See SPEC.md §10.13.",
+      "oneOf": [
+        { "type": "object", "required": ["do", "passage"], "properties": { "do": { "enum": ["open", "close", "lock", "unlock"] }, "passage": { "$ref": "#/$defs/id" }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do", "source"], "properties": { "do": { "enum": ["light", "put-out"] }, "source": { "$ref": "#/$defs/id" }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do", "loot"], "properties": { "do": { "const": "take" }, "loot": { "$ref": "#/$defs/id" }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do", "trap"], "properties": { "do": { "enum": ["trigger", "arm", "disarm"] }, "trap": { "$ref": "#/$defs/id" }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do", "event"], "properties": { "do": { "const": "happen" }, "event": { "$ref": "#/$defs/id" }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do", "target"], "properties": { "do": { "enum": ["kill", "revive", "knock-out", "wake", "capture", "release", "remove"] }, "target": { "$ref": "#/$defs/id" }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do", "target", "attitude"], "properties": { "do": { "const": "set-attitude" }, "target": { "$ref": "#/$defs/id" }, "attitude": { "$ref": "#/$defs/attitude" }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do", "object", "parent"], "properties": { "do": { "const": "place" }, "object": { "$ref": "#/$defs/id" }, "parent": { "$ref": "#/$defs/id" }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do", "target"], "properties": { "do": { "const": "find" }, "target": { "$ref": "#/$defs/id" }, "side": { "enum": ["a", "b"] }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do", "target"], "properties": { "do": { "const": "see" }, "target": { "$ref": "#/$defs/id" }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do", "document"], "properties": { "do": { "const": "give" }, "document": { "$ref": "#/$defs/id" }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do", "to"], "properties": { "do": { "const": "go" }, "to": { "$ref": "#/$defs/id" }, "minutes": { "type": "number", "minimum": 0 }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do", "minutes"], "properties": { "do": { "const": "wait" }, "minutes": { "type": "number", "exclusiveMinimum": 0 }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do", "text"], "properties": { "do": { "const": "show" }, "text": { "$ref": "#/$defs/markdown" }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do", "table"], "properties": { "do": { "const": "roll" }, "table": { "$ref": "#/$defs/id" }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false }
+      ]
+    },
+    "effects": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/effect" } },
+
+    "trigger": {
+      "description": "Since 0.19. What sets an event or a trap off: a play action that was written, or one of three happenings (enter, blocked, clock). See SPEC.md §10.14.",
+      "oneOf": [
+        { "type": "object", "required": ["do", "place"], "properties": { "do": { "const": "enter" }, "place": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do", "passage"], "properties": { "do": { "const": "blocked" }, "passage": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do", "after"], "properties": { "do": { "const": "clock" }, "after": { "type": "number", "exclusiveMinimum": 0 } }, "additionalProperties": false },
+        {
+          "type": "object",
+          "required": ["do"],
+          "properties": {
+            "do": {
+              "description": "One play action, or several of which any will do.",
+              "oneOf": [{ "$ref": "#/$defs/logged" }, { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/logged" } }]
+            },
+            "passage": { "$ref": "#/$defs/id" },
+            "source": { "$ref": "#/$defs/id" },
+            "loot": { "$ref": "#/$defs/id" },
+            "trap": { "$ref": "#/$defs/id" },
+            "event": { "$ref": "#/$defs/id" },
+            "target": { "$ref": "#/$defs/id" },
+            "document": { "$ref": "#/$defs/id" },
+            "object": { "$ref": "#/$defs/id" },
+            "parent": { "$ref": "#/$defs/id" },
+            "to": { "$ref": "#/$defs/id" },
+            "table": { "$ref": "#/$defs/id" },
+            "attitude": { "$ref": "#/$defs/attitude" }
+          },
+          "additionalProperties": false
         }
       ]
+    },
+    "logged": {
+      "enum": ["open", "close", "lock", "unlock", "light", "put-out", "take", "trigger", "arm", "disarm", "happen", "encounter", "kill", "revive", "knock-out", "wake", "set-attitude", "capture", "release", "place", "remove", "find", "see", "give", "go", "wait"],
+      "description": "Since 0.19. The play actions (PLAY.md §6) a trigger can wait for."
+    },
+
+    "reaction-body": {
+      "description": "Since 0.19. The part every reaction has. See SPEC.md §10.13.",
+      "type": "object",
+      "properties": {
+        "if": { "$ref": "#/$defs/condition" },
+        "check": { "$ref": "#/$defs/check" },
+        "then": { "$ref": "#/$defs/effects" },
+        "fail": { "$ref": "#/$defs/effects" }
+      },
+      "dependentRequired": { "fail": ["check"] },
+      "anyOf": [{ "required": ["then"] }, { "required": ["fail"] }]
+    },
+    "reaction": {
+      "description": "Since 0.19. What a place does when something is done in it: an item of a key of on. See SPEC.md §10.16.",
+      "allOf": [{ "$ref": "#/$defs/reaction-body" }],
+      "properties": { "target": { "$ref": "#/$defs/id" } },
+      "unevaluatedProperties": false
+    },
+    "action": {
+      "description": "Since 0.19. A named thing a fixture offers, or an npc may do. See SPEC.md §10.17 and §10.19.",
+      "allOf": [{ "$ref": "#/$defs/reaction-body" }],
+      "required": ["name"],
+      "properties": { "name": { "type": "string", "minLength": 1 }, "about": { "$ref": "#/$defs/markdown" } },
+      "unevaluatedProperties": false
+    },
+    "variants": {
+      "description": "Since 0.19. Text that depends on state: the first variant that holds replaces the description. See SPEC.md §10.18.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["when", "text"],
+        "properties": { "when": { "$ref": "#/$defs/condition" }, "text": { "$ref": "#/$defs/markdown" }, "append": { "type": "boolean", "default": false } },
+        "additionalProperties": false
+      }
     },
     "visibility": { "enum": ["visible", "hidden", "dm-only"] },
     "ext": {
@@ -270,7 +399,20 @@
         "footprint": { "type": "string", "description": "Since 0.12. The cells a site covers on its parent's map, from its origin, written as a shape. See SPEC.md §7.4." },
         "ground": { "$ref": "#/$defs/kind-name", "description": "Since 0.10. The kind of ground of its whole area: how it is drawn and, from 0.11, how the party moves there. See SPEC.md §7.6." },
         "grid": { "$ref": "#/$defs/grid" },
-        "orientation": { "$ref": "#/$defs/orientation" }
+        "orientation": { "$ref": "#/$defs/orientation" },
+        "variants": { "$ref": "#/$defs/variants" },
+        "on": {
+          "type": "object",
+          "description": "Since 0.19. What the place does when the party enters it or does something generic in it. See SPEC.md §10.16.",
+          "properties": {
+            "enter": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/reaction" } },
+            "search": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/reaction" } },
+            "listen": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/reaction" } },
+            "rest": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/reaction" } },
+            "look": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/reaction" } }
+          },
+          "additionalProperties": false
+        }
       }
     },
 
@@ -284,7 +426,8 @@
         "description": { "$ref": "#/$defs/markdown" },
         "visibility": { "enum": ["visible", "hidden"], "default": "visible" },
         "discovery": { "$ref": "#/$defs/check" },
-        "revealed_by": { "$ref": "#/$defs/id", "description": "other-side, or the id of an event" }
+        "revealed_by": { "$ref": "#/$defs/id", "description": "other-side, or the id of an event" },
+        "variants": { "$ref": "#/$defs/variants" }
       },
       "additionalProperties": false
     },
@@ -415,7 +558,24 @@
         "attitude": { "$ref": "#/$defs/attitude", "default": "neutral" },
         "alive": { "type": "boolean", "default": true, "description": "Since 0.17." },
         "captured": { "type": "boolean", "default": false, "description": "Since 0.17. Held prisoner, apart from the attitude." },
-        "conscious": { "type": "boolean", "default": true, "description": "Since 0.18. False for a creature knocked out and left behind. Defeated: not alive, not conscious or captured (SPEC.md §10.1)." }
+        "conscious": { "type": "boolean", "default": true, "description": "Since 0.18. False for a creature knocked out and left behind. Defeated: not alive, not conscious or captured (SPEC.md §10.1)." },
+        "knows": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Since 0.19. What the npc can reveal, each with an optional condition. See SPEC.md §10.19.",
+          "items": {
+            "oneOf": [
+              { "type": "object", "required": ["fact"], "properties": { "fact": { "$ref": "#/$defs/markdown" }, "if": { "$ref": "#/$defs/condition" } }, "additionalProperties": false },
+              { "type": "object", "required": ["clue"], "properties": { "clue": { "$ref": "#/$defs/id" }, "if": { "$ref": "#/$defs/condition" } }, "additionalProperties": false }
+            ]
+          }
+        },
+        "may": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Since 0.19. What the npc is allowed to cause: named actions with effects, each with an optional condition. See SPEC.md §10.19.",
+          "items": { "$ref": "#/$defs/action" }
+        }
       }
     },
 
@@ -429,7 +589,11 @@
         "save": { "$ref": "#/$defs/check" },
         "effect": { "$ref": "#/$defs/markdown" },
         "armed": { "type": "boolean", "default": true },
-        "resets": { "type": "boolean", "default": false }
+        "resets": { "type": "boolean", "default": false },
+        "when": { "$ref": "#/$defs/trigger", "description": "Since 0.19. What sets it off, for a program. The prose trigger is for a person." },
+        "if": { "$ref": "#/$defs/condition", "description": "Since 0.19. It goes off only when this holds." },
+        "then": { "$ref": "#/$defs/effects", "description": "Since 0.19. What happens when it goes off and its save, if any, is passed." },
+        "fail": { "$ref": "#/$defs/effects", "description": "Since 0.19. What happens when its save is failed. Only with a save." }
       }
     },
 
@@ -438,19 +602,25 @@
       "properties": {
         "type": { "const": "fixture" },
         "interactions": { "$ref": "#/$defs/markdown" },
-        "light": { "$ref": "#/$defs/light-source" }
+        "light": { "$ref": "#/$defs/light-source" },
+        "actions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/action" }, "description": "Since 0.19. Named things the players can do with it, for a program. The prose interactions is for a person. See SPEC.md §10.17." }
       }
     },
 
     "event": {
       "allOf": [{ "$ref": "#/$defs/base" }],
-      "anyOf": [{ "required": ["trigger"] }, { "required": ["from"] }],
+      "anyOf": [{ "required": ["trigger"] }, { "required": ["from"] }, { "required": ["when"] }],
       "properties": {
         "type": { "const": "event" },
         "trigger": { "type": "string" },
         "effect": { "$ref": "#/$defs/markdown" },
         "repeat": { "enum": ["once", "each"], "default": "once" },
-        "happened": { "type": "boolean", "default": false, "description": "Since 0.17. Only an event with repeat once says it." }
+        "happened": { "type": "boolean", "default": false, "description": "Since 0.17. Only an event with repeat once says it." },
+        "when": { "$ref": "#/$defs/trigger", "description": "Since 0.19. What makes it happen, for a program. The prose trigger is for a person. Without it, it happens only when an effect or the GM makes it." },
+        "if": { "$ref": "#/$defs/condition", "description": "Since 0.19. It happens only when this holds." },
+        "check": { "$ref": "#/$defs/check", "description": "Since 0.19. A check that picks then or fail." },
+        "then": { "$ref": "#/$defs/effects", "description": "Since 0.19. What happens: the effects of the event." },
+        "fail": { "$ref": "#/$defs/effects", "description": "Since 0.19. What happens when the check fails. Only with a check." }
       }
     },
 
