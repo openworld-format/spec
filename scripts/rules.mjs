@@ -123,7 +123,7 @@ function checkWorld(world) {
       if (k === "source") {
         need(o, v, ["fixture", "loot"], "effect source");
         const src = byId.get(v);
-        if (src && !src.light) err(o, `effect source ${v} gives no light`);
+        if (src && ["fixture", "loot"].includes(src.type) && !src.light) err(o, `effect source ${v} gives no light`);
       }
       else if (k === "target") {
         const types = CREATURE_TARGETS.has(e.do) ? ["mob", "npc"] : e.do === "see" ? ["clue", "location"] : ["loot", "clue", "document", "fixture", "trap", "passage", "mob", "npc", "service", "event"];
@@ -205,6 +205,9 @@ for (const [what, w] of wrongs) {
 // an effect whose source is missing is reported once: no "gives no light" besides it
 const missing = checkWorld(patch("r", "on: { rest: [{ then: [{ do: light, source: nowhere }] }] }")).errors;
 if (missing.length !== 1) fail("scripts/rules.mjs", `reports ${missing.length} errors for a source that does not exist, not one`);
+// a source of the wrong type is reported once, by the type, and not also for its light
+const wrongType = checkWorld(patch("r", "on: { rest: [{ then: [{ do: light, source: ogre }] }] }")).errors;
+if (wrongType.length !== 1) fail("scripts/rules.mjs", `reports ${wrongType.length} errors for a source of the wrong type, not one`);
 // warning 11
 const w11 = checkWorld(patch("r", "on: { rest: [{ then: [{ do: lock, passage: arch }, { do: put-out, source: lamp }] }] }"));
 if (w11.warnings.length !== 2) fail("scripts/rules.mjs", "does not warn of an effect that can never apply (warning 11)");
