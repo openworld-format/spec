@@ -2,7 +2,7 @@
 
 Changes to the format, version by version: the specification ([`SPEC.md`](SPEC.md)), its schemas and its validation rules. A minor version only adds; a file valid in one minor version is valid in the next (SPEC.md §16.1). Changes to the site and the viewer are not listed here.
 
-## Unreleased (0.19)
+## 0.19 — 2026-12-27
 
 *Exploratory draft, on the branch `feature/rules-in-the-world`. Nothing here is released; the version of the document is still 0.18.* Everything is optional: every 0.18 world stays valid and means what it meant. Play 0.4.0 comes with it ([`CHANGELOG-PLAY.md`](CHANGELOG-PLAY.md)).
 
