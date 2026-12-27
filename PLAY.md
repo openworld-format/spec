@@ -79,7 +79,7 @@ A consumer MAY support only part of play (for instance, only the log of the worl
 
 - the state attributes: `closure`, `armed`, `light.lit`, `count`, `quantity`, `parent`, `taken`, `alive`, `conscious`, `happened`, `used`, `attitude`, `captured`;
 - objects added by actions (§6.4): a group that split in two, a mob an encounter brought, an NPC the GM made up;
-- the absence of `parent` on an `npc` or a `mob` whose whereabouts nobody knows.
+- the absence of `parent` on an `npc` or a `mob` whose whereabouts nobody knows, and on a `loot` that is gone.
 
 Nothing else changes, and no object is ever removed: ids are never reused (SPEC §4.1). The copy's `version` is the later of the world's own and `"0.18"`, because it may hold attributes of 0.18.
 
@@ -136,7 +136,7 @@ A **character** is `{ id, name, ext? }`:
 
 **Play agrees on no characteristics.** What a character can do (how far it travels in a day, what it sees in the dark, how it fights) depends on the game system and is the host's, as the statistics of a creature are: the world names the creature, a catalog says what it is. Play does not keep them. The host gives what a computation needs **with the action or the call that needs it**: the pace of a party with the `travel` of a `go` (§6.2), and the lights its party carries and what its characters can see in the dark when it works out the light of a place (§8.4).
 
-*Deprecated in 0.4.0.* `characteristics` (on a character and in `add-character`) and the action `set-characteristics` are still read, so that a play file of 0.3 stays valid: a minor version only adds. A host no longer writes them, and a tool ignores them: it MUST NOT take a pace or a darkvision from them. A host that stored its own link there (a character id of its own, say) moves it to `ext`.
+*Deprecated in 0.4.0.* `characteristics` (on a character and in `add-character`) and the action `set-characteristics` are still read, so that a play file of 0.3 stays valid: a minor version only adds. A host no longer writes them, and a tool ignores them: no computation uses them, and it MUST NOT take a pace or a darkvision from them. **Ignoring is not dropping**: a replay keeps `characteristics` on the characters that an `add-character` or a `set-characteristics` gave them, carried unread, as play always carried the keys it does not know. There is no action to set `ext` after the character is added. A host that stored its own link there (a character id of its own, say) moves it to `ext`.
 
 **Characters do not die in play.** Play keeps no life or death for a character: no action says that one died, and none brings one back. A character who dies stays in the game, in its party; the host keeps death on its side (a character sheet), as it keeps hit points. `remove-character` (§6.1) is for a character who **leaves for good**: retired, deleted, the player gone. A character who comes back after leaving (a player returns, a retired character is taken up again) is added again with `add-character` under a **new id**, since an id is never reused.
 
@@ -154,7 +154,7 @@ A game has **parties**. A party is a group of characters that act, move and know
 | `found` | What it has found: ids of hidden objects and of traps whose `detect` it has passed, and `<passage>:a` or `<passage>:b` for the hidden side of a passage found from that end (§6.5). |
 | `seen` | The ids of clues and places it has seen (§6.5). |
 | `given` | The ids of documents it was given (§6.5). |
-| `held` | The loot it took and still holds: a loot joins on its `take`, and leaves when any `place` moves it, or when **another party** takes it: a `take` moves the loot from the `held` of the party that held it to the taker's. For an **effect**, a `take` of a loot another party holds is impossible (§6.6); a `take` the GM writes (§6.3 allows it) moves it. It is what the condition `has` asks (SPEC §10.12). |
+| `held` | The loot it took and still holds: a loot joins on its `take`, and leaves when any `place` moves it, when a `remove` takes it away, or when **another party** takes it: a `take` moves the loot from the `held` of the party that held it to the taker's. For an **effect**, a `take` of a loot another party holds is impossible (§6.6); a `take` the GM writes (§6.3 allows it) moves it. It is what the condition `has` asks (SPEC §10.12). |
 | `first` | The locations it is on its **first visit** to: one joins when the party comes to be in it, or within it, and none of the party's `visited` (before this action) was in it or within it; it leaves when the party's place is outside it. Derived at replay, like the rest. It is what the condition `first_visit` asks (SPEC §10.12). |
 | `leftover` | What remains of the progress towards the next encounter roll when its last journey ended: a number, 0 ≤ r < 1 (§8.2). 0 at first. |
 
@@ -174,6 +174,7 @@ The `log` is a list of **actions**, in order. Each is a JSON object with:
 | `party` | id | REQUIRED, except in `set-characteristics` and `remove-character`, where it is forbidden, and in `add-character`, where it is OPTIONAL (§6.1). The party that acts: the one the action is **about**. In `form` it is the id of the new party. |
 | *others* | | The fields of the action (§6). |
 | `note` | string | OPTIONAL. For people. No tool reads it, and a tool that rewrites a log SHOULD keep it. |
+| `cause` | `{ chain, by }` | OPTIONAL. Why the action was written, when a reaction of the world wrote it (§6.6): `chain` is an id shared by all the actions one chain of reactions wrote, made by the host and unique in the log; `by` is a string saying what started it, such as `event:alarm`, `fixture:lever:Pull the lever`, `trap:bone-snare`, `npc:brother-alder:Give the iron key`, `on:search:hall`. A replay ignores it entirely (§7). It is for a host that shows why an action is there, or undoes a whole chain. |
 
 No other key is allowed. Each action is a **fact**: it says what is now so, not what was tried. A log has no "failed to open"; the host writes `open` when the door opened.
 
@@ -273,11 +274,11 @@ These changes follow SPEC: for `closure`, §9.1; the traps, §10.5; the sources 
 | `split-group` | `group`, `new` (id), `entries`, `away`? | Some members of a group part ways and become a new object (below). | See below; `away: true` on a loot. |
 | `add` | `object` | Adds a new object to the copy. | See below. |
 | `place` | `object`, `parent` | `parent` of the object becomes `parent`. A loot that was taken is no longer: `taken` becomes `false`. | The object is a location, a passage or a template; `parent` is not an allowed parent for it (SPEC §6.3), or would make a cycle. |
-| `remove` | `object` | The object has no `parent` now: its whereabouts are unknown. What sits in it goes with it. | The object is not a mob or an npc. |
+| `remove` | `object` | The object has no `parent` now: a mob or an npc is nowhere, its whereabouts unknown; a loot is **gone** (sold, lost, given away, used up) and leaves every party's `held`. What sits in it goes with it. | The object is not a mob, an npc or a loot. |
 
 **One object is one group in one condition.** A mob has one `alive`, one `conscious`, one `attitude`, one `captured`, whatever its `creatures` are. So when the members of a group part ways, play splits it. `split-group` takes `group` (a mob, or a loot), `new` (the id of the new object) and `entries`: a list of `{ name, n }`, each naming an entry of the group's `creatures` (or `items`) by its `name`, and how many of it (`n` ≥ 1, at most its `count` or `quantity`) leave.
 
-- The new object is a copy of the group, apart from `id`, and from `creatures` (or `items`), which hold only what left, each with its `count` (or `quantity`) set to `n`. It has the group's `parent`, or none when `away` is `true`, which only a mob may have (a loot with no parent breaks SPEC §15.2, rule 3). It keeps the group's `alive`, `conscious`, `attitude` and `captured`. It has no `from`: the group is resolved first (SPEC §11), and both objects then say their `creatures` (or `items`) themselves. A new loot gets no `coins` and no `light`: they stay with the original.
+- The new object is a copy of the group, apart from `id`, and from `creatures` (or `items`), which hold only what left, each with its `count` (or `quantity`) set to `n`. It has the group's `parent`, or none when `away` is `true`, which only a mob may have (a loot that is gone is `remove`d, which leaves it without a parent, SPEC §5.3). It keeps the group's `alive`, `conscious`, `attitude` and `captured`. It has no `from`: the group is resolved first (SPEC §11), and both objects then say their `creatures` (or `items`) themselves. A new loot gets no `coins` and no `light`: they stay with the original.
 - The group keeps the rest: its entries are reduced by `n`, and an entry that no one is left of is removed. It keeps its own `from`, if it has one, and now says its `creatures` (or `items`) itself, which replace the template's whole (SPEC §11).
 - What sits in the group (its loot, its clues) stays with it.
 - It does not apply when the object is not a mob or a loot, `new` is taken, an `entries` name is not in the group or is named twice, an `n` is above what there is, or the split would leave the group empty (nothing to keep, or nothing to part: someone must stay, someone must go).
@@ -288,7 +289,7 @@ Then the host says what became of each, with ordinary actions: `kill` the one, `
 
 **`add`** puts an object that did not exist in the copy, such as a mob an encounter brought that is not an instance of a template, or an NPC the GM improvises. `object` is an object as SPEC §6 defines it, complete, with its own `id` and attributes, which MUST follow the world schema, SPEC §15.2, and be a contained object (SPEC §6.1): not a location, not a passage, not a template. It may have `from`. Its `parent`, when it has one, follows SPEC §6.3; an `npc` or a `mob` MAY have none. It does not apply when the id is taken, the object breaks one of those rules, or its `parent` or `from` does not exist. What sits in it is added by the actions after: `add` again, with this object as `parent`.
 
-**`place` and `remove`** move what moves. A mob that fled has no `parent`: it is listed for the GM, not drawn, not a root, not a template; a later `place` puts it in a location again, when the GM decides it comes back. The same goes for an NPC who has gone nobody knows where.
+**`place` and `remove`** move what moves. A mob that fled has no `parent`: it is listed for the GM, not drawn, not a root, not a template; a later `place` puts it in a location again, when the GM decides it comes back. The same goes for an NPC who has gone nobody knows where. A loot with no `parent` is gone: it is not drawn, gives no light and is in no `held`; a later `place` brings it back, no longer `taken`.
 
 ### 6.5 Knowledge
 
@@ -344,7 +345,7 @@ A hidden thing found by one party is still hidden for the next (§4). A hidden s
 | `arm`, `disarm` | the trap is already so | |
 | `happen` | the event has `repeat: once` and `happened` | |
 | `kill`, `revive`, `knock-out`, `wake`, `capture`, `release`, `set-attitude` | it is already so | the object is not a mob or an npc |
-| `remove` | the object has no `parent` | the object is not a mob or an npc |
+| `remove` | the object has no `parent` | the object is not a mob, an npc or a loot |
 | `place` | its `parent` is already that | the `parent` is not allowed for it (SPEC §6.3), it would make a cycle, or the object is a location, a passage or a template |
 | `find` | the id is already in `found` | the target is a location, or, without `side`, a passage that is not itself hidden (§6.5) |
 | `see` | the id is already in `seen` | the target is neither a clue nor a location |
@@ -368,6 +369,8 @@ An id that does not exist, or that is of the wrong type for the effect, is impos
 **Searching.** The host works out a search as SPEC §10.16 says, rolling the `discovery` and `detect` checks as step 3 does.
 
 **The npc.** The conversation is not the log's (SPEC §10.19). The host MAY write `set-attitude` for an npc **on that npc's own attitude** as the conversation goes, on the word of the DM or the program that plays it; any other change comes only through its `may`, which runs as a reaction.
+
+**`cause`.** A host SHOULD write `cause` (§5.1) on every action a reaction writes, with one `chain` for the whole chain (the queue above) and, in `by`, what started it. A replay does not read it, so it never changes a game.
 
 **Not in the log.** The texts shown, the rolls of checks, and what is said to an npc. A host MAY keep them elsewhere, as a transcript.
 
@@ -495,7 +498,7 @@ A consumer that builds one MUST NOT show the players:
 - the structure a program runs (SPEC §10.12 to §10.19), which tells how the world works: the `when`, `if`, `check`, `then` and `fail` of events and traps, `on`, the `knows` and `may` of an npc, and the conditions and effects of the `actions` of a fixture. The players see the `name` and `about` of the actions offered to them (SPEC §10.17), not what they do or when they are offered. They see the **resolved text** of a place or a side for their party (SPEC §10.18), never the `variants`, nor the `description` it replaces;
 - the text of a `show`, which is shown only when it runs;
 - a clue that is not in `seen`, and a document that is not in `given`, unless it lies in plain view (its `visibility`, `parent` and `presence` as the world gives them);
-- an `npc` or a `mob` that has no `parent`, and what sits in it: their whereabouts are unknown.
+- an `npc`, a `mob` or a `loot` that has no `parent`, and what sits in it: their whereabouts are unknown, or the loot is gone.
 
 It SHOULD show the places the party has `visited` and the exits of the place it is in, and it MAY show how things are now in them (the doors open, the creatures dead, the loot taken), since the copy says so. What the players know of the world beyond what they have visited is the host's to decide.
 

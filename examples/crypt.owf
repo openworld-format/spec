@@ -241,8 +241,14 @@
         "dc": 12
       },
       "save": {
-        "skill": "Dexterity",
+        "skill": "Constitution",
         "dc": 10
+      },
+      "ext": {
+        "dnd5e": {
+          "condition": "poisoned",
+          "ability": "con"
+        }
       },
       "then": [
         {
@@ -253,12 +259,7 @@
       "fail": [
         {
           "do": "show",
-          "text": "A needle in the grip pricks your palm, and the palm goes numb.",
-          "ext": {
-            "dnd5e": {
-              "condition": "poisoned"
-            }
-          }
+          "text": "A needle in the grip pricks your palm, and the palm goes numb."
         }
       ],
       "parent": "lever"
@@ -578,6 +579,13 @@
         "skill": "Dexterity",
         "dc": 12
       },
+      "ext": {
+        "dnd5e": {
+          "damage": "1d6 piercing",
+          "on_save": "none",
+          "ability": "dex"
+        }
+      },
       "then": [
         {
           "do": "show",
@@ -587,12 +595,7 @@
       "fail": [
         {
           "do": "show",
-          "text": "A loop of bone and sinew snaps tight around your ankle.",
-          "ext": {
-            "dnd5e": {
-              "damage": "1d6 piercing"
-            }
-          }
+          "text": "A loop of bone and sinew snaps tight around your ankle."
         }
       ],
       "parent": "ossuary-arch"

@@ -34,6 +34,8 @@ const bad = [
   ["an action without its party", { do: "open", passage: "x" }],
   ["forget without its target", { do: "forget", party: "p" }],
   ["add-character with a badly named ext namespace", { do: "add-character", character: "c", name: "C", ext: { "My Host": {} } }],
+  ["a cause without its by", { do: "open", party: "p", passage: "x", cause: { chain: "c1" } }],
+  ["a cause with a chain that is not an id", { do: "open", party: "p", passage: "x", cause: { chain: "Chain 1", by: "event:alarm" } }],
   ["an unknown attitude", { do: "set-attitude", party: "p", target: "x", attitude: "cross" }],
 ];
 const base = { format: "openworld-play", play: "0.3", world: { title: "t", version: "0.17", sha256: "0".repeat(64) } };

@@ -110,7 +110,7 @@ function checkWorld(world) {
         const t = byId.get(v);
         if (e.do === "find" && t && t.type !== "passage" && t.type !== "trap" && t.visibility !== "hidden") err(o, `effect find names ${v}, which is not hidden`);
       }
-      else if (k === "object") need(o, v, e.do === "remove" ? ["mob", "npc"] : CONTAINED, `effect ${e.do}`);
+      else if (k === "object") need(o, v, e.do === "remove" ? ["mob", "npc", "loot"] : CONTAINED, `effect ${e.do}`);
       else if (k === "parent") need(o, v, ["location", "passage", "npc", "fixture", "loot", "event", "mob"], "effect place");
       else if (TYPES[k]) need(o, v, TYPES[k], `effect ${k}`);
     }
@@ -179,7 +179,7 @@ const wrongs = [
   ["rule 27: an id of the wrong type", { ...world([]), objects: loc({ on: { rest: [{ then: [{ do: "unlock", passage: "key" }] }] } }) }],
   ["rule 27: has names something that is not loot", { ...world([]), objects: loc({ variants: [{ if: { has: "ogre" }, text: "t" }] }) }],
   ["rule 27: find of something not hidden", { ...world([]), objects: loc({ on: { search: [{ then: [{ do: "find", target: "key" }] }] } }) }],
-  ["rule 27: remove of a loot", { ...world([]), objects: loc({ on: { rest: [{ then: [{ do: "remove", object: "key" }] }] } }) }],
+  ["rule 27: remove of a fixture", { ...world([]), objects: loc({ on: { rest: [{ then: [{ do: "remove", object: "lamp" }] }] } }) }],
   ["rule 28: a state that does not fit", { ...world([]), objects: loc({ variants: [{ if: { object: "door", alive: true }, text: "t" }] }) }],
   ["rule 28: happened of an event that repeats", { ...world([]), objects: loc({ variants: [{ if: { object: "tick", happened: true }, text: "t" }] }) }],
   ["rule 29: a target outside the place", { ...world([]), objects: good.map((g) => (g.id === "s" ? { ...g, on: { search: [{ target: "key", then: [show] }] } } : g)) }],

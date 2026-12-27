@@ -21,6 +21,8 @@ A structured version of what the prose fields say, beside them, so that a progra
 - **`variants`** on a location and on a side (§10.18): `{ if, text, append? }`. The first variant without `append` whose `if` holds replaces the `description`; those with `append` follow.
 - **`knows` and `may`** on an npc (§10.19): what it can reveal (a `fact`, or a `clue`, each with an optional `if`) and what it is allowed to cause (named reactions). The conversation itself is outside the format.
 - **Running them** (PLAY.md §6.6, pointed to by §10.20): a host runs reactions; what they cause is written as ordinary actions of the log, an effect that changes nothing is skipped and an impossible one voids the branch, and a replay runs none. A locked passage is tried through its `key` and `lock` before `blocked` is raised; a trap through its `disarm`.
+- **A loot may have no `parent` in a game's copy** (§5.3, §6.3, §15.2 rules 3 and 23): it is gone, after the effect or action `remove`, which now also takes a loot (§10.13). It gives no light.
+- **`ext.<system>`** (§16.2, informative): the keys inside are not defined by this format; whoever writes them documents them.
 - An npc's conversation may change the npc's own `attitude`; anything else only through `may` (§10.19).
 - §15.3, warning 11: an effect that can never apply.
 - §15.2, rules 26 to 29: the 0.19 structure not under an earlier version; the object form of `light` too; ids and types of what conditions, effects, triggers and `target` name; attributes that fit their object's type; `fail` next to a `check`, `target` of a reaction, unique action names.

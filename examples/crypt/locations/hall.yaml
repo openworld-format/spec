@@ -98,11 +98,12 @@ contents:
       # no `when`: the lever's action sets it off, if it is still armed
       detect: { skill: Perception, dc: 14 }
       disarm: { skill: Dexterity, dc: 12 }
-      save: { skill: Dexterity, dc: 10 }
+      save: { skill: Constitution, dc: 10 }
+      ext: { dnd5e: { condition: poisoned, ability: con } }
       then:
         - { do: show, text: "A needle in the grip pricks your palm, but you let go in time." }
       fail:
-        - { do: show, text: "A needle in the grip pricks your palm, and the palm goes numb.", ext: { dnd5e: { condition: poisoned } } }
+        - { do: show, text: "A needle in the grip pricks your palm, and the palm goes numb." }
 
   - id: lost-purse
     type: loot

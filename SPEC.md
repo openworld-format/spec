@@ -240,7 +240,7 @@ No other key is allowed.
 - A game's copy has `game` in its world info (§5.2); a world without it is a world as prepared.
 - The attributes that tell a state say how the object is **now**: `closure` (§9.1), `armed` (§10.5), `lit` in a light source (§10.11), `count` (§10.1), `quantity` (§10.2), `parent` (§6.2), and the attributes added in 0.17: `taken` (§10.2), `alive` (§10.1, §10.4), `happened` (§10.7), `used` (§10.8), `attitude` (§10.1, §10.4), `captured` (§10.1, §10.4) and, from 0.18, `conscious` (§10.1, §10.4). In a world as prepared, now is the start, so a file written before 0.17 means what it meant.
 - A game's copy says nothing of the past: a trap that went off and was set again is armed, and that is all the copy says; the log says the rest. One attribute, one meaning: no attribute is a history.
-- Only in a game's copy, an `npc` or a `mob` MAY have no `parent`: its whereabouts are unknown, to the GM too, perhaps because it fled. It is not drawn, not shown in any location, not a root and not a template; consumers list it for the GM, and a `place` action (PLAY.md §6.4) may put it somewhere again. What sits in it (§6.3) goes with it. A world as prepared MUST NOT have one (§15.2, rule 3).
+- Only in a game's copy, an `npc`, a `mob` or (from 0.19) a `loot` MAY have no `parent`: the npc or mob's whereabouts are unknown, to the GM too, perhaps because it fled; a loot is gone (sold, lost, given away, used up). It is not drawn, not shown in any location, not a root and not a template; consumers list it for the GM, and a `place` action (PLAY.md §6.4) may put it somewhere again (a loot that comes back is no longer `taken`). What sits in it (§6.3) goes with it. A world as prepared MUST NOT have one (§15.2, rule 3).
 - A game's copy has the objects of the world as prepared and the ones play has added (a group split in two, a creature an encounter brought, an NPC the GM made up); none is removed. It follows every rule of §15.
 - What a party has visited, found and seen, where it is and its clock are not in the copy: they are play, per party.
 
@@ -274,7 +274,7 @@ Every object MAY carry these attributes. `id` and `type` are REQUIRED.
 | `id` | id | Stable unique id (§4.1) |
 | `type` | one of §6.1 | What the object is |
 | `name` | string | Display name. When absent, consumers show a stand-in (§13.9). |
-| `parent` | id | The one object it sits in (§6.3). In a game's copy it is where the object is **now**, and an `npc` or `mob` MAY have none (§5.3) |
+| `parent` | id | The one object it sits in (§6.3). In a game's copy it is where the object is **now**, and an `npc`, a `mob` or a `loot` MAY have none (§5.3) |
 | `description` | Markdown | What it is like, as the players would perceive it |
 | `notes` | Markdown | For the DM only: tactics, reminders, background |
 | `tags` | list of strings | Free grouping and search |
@@ -303,7 +303,7 @@ Each type adds its own attributes (§7 to §11). An object MUST NOT carry an att
 Rules:
 
 - A world has **exactly one root location**: one non-template location without `parent`.
-- Following `parent` from any object MUST end at the root location, without a cycle. Passages and templates have no parent and are exempt, and so are, in a game's copy, the `npc` and `mob` that have none (§5.3).
+- Following `parent` from any object MUST end at the root location, without a cycle. Passages and templates have no parent and are exempt, and so are, in a game's copy, the `npc`, `mob` and `loot` that have none (§5.3).
 - **Inside means child.** A clue in a chest is a child of the chest (a fixture or a loot), not a field of it. A guard at a door is a child of the passage.
 - An object whose parent is an **event** appears when the event happens: the creatures it summons, the item it leaves behind.
 - An object whose parent is an **npc** is something the NPC carries or knows: a key in their pocket, a rumour they tell.
@@ -1083,7 +1083,7 @@ A fixture or a loot with a `light` (from 0.15) is a **light source**: a candle, 
 - Usual reaches are in feet; on a plan whose grid is in metres they are converted (§13.10).
 - `lit` says whether it burns, now, like the `closure` of a door (§5.3): in a world as prepared, at the start. A consumer SHOULD let the DM light and put out a source that is not `fixed` (PLAY.md §6.3); a `fixed` source always burns as its `lit` says.
 - A `light` object is inherited through `from` like any attribute (§11): replaced whole. An instance that only wants to be unlit writes its `source` again.
-- A source that has been put out, or a loot that has been taken (`taken`, §10.2), gives no light.
+- A source that has been put out, a loot that has been taken (`taken`, §10.2), and a loot that is gone (no `parent`, §5.3), give no light.
 
 ```yaml
 id: guard-brazier
@@ -1158,7 +1158,7 @@ if:
 | `happen` | `event` | `happen`; the event then runs (PLAY.md §6.6) |
 | `kill`, `revive`, `knock-out`, `wake`, `capture`, `release` | `target` (a mob or an npc) | the action of that name |
 | `set-attitude` | `target`, `attitude` | `set-attitude` |
-| `remove` | `object` (a mob or an npc) | `remove`: it is gone, nobody knows where |
+| `remove` | `object` (a mob, an npc or a loot) | `remove`: a creature is gone, nobody knows where; a loot is gone (sold, lost, given away, used up) and is no longer held |
 | `place` | `object` (a contained object), `parent` | `place`: it is moved, with what it carries. A loot moved away is no longer held |
 | `find` | `target` (a hidden object, a trap or a passage), `side`? | `find`: reveal a hidden thing to the party |
 | `see` | `target` (a clue or a location) | `see` |
@@ -1461,7 +1461,7 @@ These rules need the whole world. A document that breaks one is not conforming.
 
 1. Ids are unique.
 2. Every referenced id exists: `parent`, `a`, `b`, `from`, `entry` (from 0.9), `targets`, `key`, encounter entry `mob`, `revealed_by` (unless `other-side`), every id of the `legend` values.
-3. Exactly one non-template location has no parent (the root). Every other non-template object without a parent is a passage, or, in a game's copy (from 0.17, §5.3), an `npc` or a `mob`.
+3. Exactly one non-template location has no parent (the root). Every other non-template object without a parent is a passage, or, in a game's copy (from 0.17, §5.3), an `npc` or a `mob`, or (from 0.19) a `loot`.
 4. Parents follow §6.3, and no `parent` chain loops.
 5. Passage ends are locations, and `a` ≠ `b`. A passage has no parent. `revealed_by`, when not `other-side`, is an event.
 6. `from` points to a template of the same type. Templates have no `parent` and no `from`.
@@ -1481,11 +1481,11 @@ These rules need the whole world. A document that breaks one is not conforming.
 20. The `travel` of an encounter table (from 0.15, §10.8) has `chance` as `"<n> in <m>"` with integers 1 ≤ n ≤ m. (The schema checks the form, and `hours` above 0; it cannot compare n with m.)
 21. The `light` of a fixture or loot (from 0.15, §10.11) has, once the usual reaches of its `source` are applied, a `dim` at least its `bright`. (The schema checks that a `source`, a `bright` or a `dim` is there, and the types; it cannot compare the two reaches or know the usual ones.)
 22. `day` (from 0.17, §5.2): `dawn` is before `dusk`, once the defaults are applied. (The schema checks the form `"HH:MM"`, hours 00 to 23 and minutes 00 to 59.)
-23. `game` (from 0.17, §5.3) is on the world, not on a location, and a world as prepared (without `game`) has no `npc` or `mob` without a `parent`. In a game's copy, `game.of.sha256` is 64 lowercase hexadecimal digits.
+23. `game` (from 0.17, §5.3) is on the world, not on a location, and a world as prepared (without `game`) has no `npc`, `mob` or `loot` without a `parent`. In a game's copy, `game.of.sha256` is 64 lowercase hexadecimal digits.
 24. The attributes added in 0.17 (`taken`, `alive`, `captured`, `happened`, `used`, `day`, `game`, and `attitude` on a mob, or `wary` or `allied` as a value) are not used in a world that declares an earlier version. The `used` of an encounter table (§10.8) is only in `sequence` mode, has no index repeated and none at or above the number of its entries once `from` is resolved (§11).
 25. `conscious` (from 0.18) is not used in a world that declares an earlier version.
 26. The structure of §10.12 to §10.19 and the object form of `light` (§7.8) (from 0.19: `when`, `if`, `check`, `then` and `fail` on an event or a trap, `on`, `variants`, `actions`, `knows`, `may`, and a check that is a condition) is not used in a world that declares an earlier version.
-27. Every id in a condition, an effect, a trigger, a `target` of a reaction and a `clue` of `knows` exists, and is of a type the key needs (from 0.19, once `from` is resolved): `passage` a passage; `source` a fixture or a loot with a `light`; `loot` and `has` a loot; `trap` a trap; `event` an event; `document` a document; `table` an encounter table; `place`, `first_visit`, `at` and `to` a location that is not a template; `clue` a clue; the `target` of `kill`, `revive`, `knock-out`, `wake`, `capture`, `release` and `set-attitude` a mob or an npc, that of `find` a hidden object, a trap or a passage, and that of `see` a clue or a location; the `object` of `remove` a mob or an npc, that of `place` a contained object, and the `parent` of `place` as PLAY.md §6.4 asks. In a trigger, each key belongs to the action named by `do`.
+27. Every id in a condition, an effect, a trigger, a `target` of a reaction and a `clue` of `knows` exists, and is of a type the key needs (from 0.19, once `from` is resolved): `passage` a passage; `source` a fixture or a loot with a `light`; `loot` and `has` a loot; `trap` a trap; `event` an event; `document` a document; `table` an encounter table; `place`, `first_visit`, `at` and `to` a location that is not a template; `clue` a clue; the `target` of `kill`, `revive`, `knock-out`, `wake`, `capture`, `release` and `set-attitude` a mob or an npc, that of `find` a hidden object, a trap or a passage, and that of `see` a clue or a location; the `object` of `remove` a mob, an npc or a loot, that of `place` a contained object, and the `parent` of `place` as PLAY.md §6.4 asks. In a trigger, each key belongs to the action named by `do`.
 28. Each attribute of an `object` condition exists on the type of that object, with a value of its kind (§10.12, from 0.19); `happened` names an event with `repeat: once`, and `lit` an object with a `light`.
 29. A `fail` is next to a `check`, and the `fail` of a trap next to a `save` (from 0.19). The `target` of a reaction in `on` (§10.16) is an object whose `parent` chain reaches the location, or a passage with the location as an end, and is not under `rest`. The `name` of an action of a fixture or of an npc's `may` is unique within that object. (The schema checks that `fail` has a `check` in an event or an action, that `on` is on a location, that a trigger's keys belong to its `do`, and that each effect has the fields of its `do`. It cannot see a trap's `save`.)
 
@@ -1546,6 +1546,7 @@ Anything the core does not define goes in `ext`, under a namespace:
 
 - Readers MUST ignore namespaces they don't know. Producers MUST keep, unchanged, the namespaces they read and don't know.
 - `dnd5e` is reserved for Dungeons & Dragons 5th edition data under the 2014 rules, and `dnd5e-2024` for data under the 2024 rules. A world whose `system` is `dnd5e-2024` SHOULD put its game data under `ext.dnd5e-2024`. A namespace for a game system SHOULD match the world's `system`. A namespace for one tool SHOULD be the tool's name.
+- *Informative.* The keys inside `ext.<system>` are not defined by this format. Whoever writes them documents them: a converter documents the `ext.dnd5e` keys it writes in its own guide, and a host that reads them follows that guide.
 - An extension MUST NOT change the meaning of core attributes; a reader that ignores it MUST still read the world correctly.
 - An extension that proves useful to several tools is a candidate for the core in a later minor version.
 

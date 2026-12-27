@@ -84,6 +84,13 @@
     },
 
     "note": { "type": "string", "description": "For people. Never read by a tool." },
+    "cause": {
+      "description": "Since 0.4.0. Why a reaction of the world wrote the action: the chain it belongs to (an id, unique in the log, shared by the actions of one chain) and what started it. Ignored by a replay. PLAY.md §5.1.",
+      "type": "object",
+      "required": ["chain", "by"],
+      "properties": { "chain": { "$ref": "#/$defs/id" }, "by": { "type": "string", "minLength": 1 } },
+      "additionalProperties": false
+    },
 
     "action": {
       "description": "One action: a fact, never an attempt. `do` names it. PLAY.md §6.",
@@ -125,6 +132,7 @@
         "ext": { "$ref": "#/$defs/ext" },
         "characteristics": { "$ref": "#/$defs/characteristics" },
         "party": { "$ref": "#/$defs/id", "description": "Since 0.2. The character joins this party at once." },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
@@ -136,6 +144,7 @@
       "properties": {
         "do": { "const": "remove-character" },
         "character": { "$ref": "#/$defs/id" },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
@@ -150,6 +159,7 @@
         "character": { "$ref": "#/$defs/id" },
         "set": { "$ref": "#/$defs/characteristics" },
         "unset": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
@@ -164,6 +174,7 @@
         "characters": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
         "place": { "$ref": "#/$defs/id" },
         "clock": { "$ref": "#/$defs/minutes", "default": 0 },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
@@ -177,6 +188,7 @@
         "party": { "$ref": "#/$defs/id" },
         "new": { "$ref": "#/$defs/id" },
         "characters": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
@@ -189,6 +201,7 @@
         "do": { "const": "join" },
         "party": { "$ref": "#/$defs/id" },
         "with": { "$ref": "#/$defs/id" },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
@@ -216,6 +229,7 @@
           "additionalProperties": false
         },
         "rolls": { "type": "array", "items": { "$ref": "#/$defs/roll" } },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "dependentRequired": { "rolls": ["travel"] },
@@ -228,6 +242,7 @@
         "do": { "const": "wait" },
         "party": { "$ref": "#/$defs/id" },
         "minutes": { "type": "number", "exclusiveMinimum": 0 },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
@@ -240,6 +255,7 @@
         "do": { "enum": ["open", "close", "lock", "unlock"] },
         "party": { "$ref": "#/$defs/id" },
         "passage": { "$ref": "#/$defs/id" },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
@@ -251,6 +267,7 @@
         "do": { "enum": ["light", "put-out"] },
         "party": { "$ref": "#/$defs/id" },
         "source": { "$ref": "#/$defs/id" },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
@@ -262,6 +279,7 @@
         "do": { "const": "take" },
         "party": { "$ref": "#/$defs/id" },
         "loot": { "$ref": "#/$defs/id" },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
@@ -273,6 +291,7 @@
         "do": { "enum": ["trigger", "arm", "disarm"] },
         "party": { "$ref": "#/$defs/id" },
         "trap": { "$ref": "#/$defs/id" },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
@@ -284,6 +303,7 @@
         "do": { "const": "happen" },
         "party": { "$ref": "#/$defs/id" },
         "event": { "$ref": "#/$defs/id" },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
@@ -299,6 +319,7 @@
         "entry": { "type": "integer", "minimum": 0 },
         "add": { "$ref": "#/$defs/id" },
         "parent": { "$ref": "#/$defs/id" },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
@@ -311,6 +332,7 @@
         "do": { "enum": ["kill", "revive", "knock-out", "wake", "capture", "release"] },
         "party": { "$ref": "#/$defs/id" },
         "target": { "$ref": "#/$defs/id" },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
@@ -323,6 +345,7 @@
         "party": { "$ref": "#/$defs/id" },
         "target": { "$ref": "#/$defs/id" },
         "attitude": { "enum": ["hostile", "wary", "neutral", "friendly", "allied"] },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
@@ -350,6 +373,7 @@
           }
         },
         "away": { "type": "boolean", "default": false },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
@@ -366,6 +390,7 @@
           "properties": { "type": { "not": { "enum": ["location", "passage"] } }, "template": { "const": false } },
           "unevaluatedProperties": false
         },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
@@ -378,18 +403,20 @@
         "party": { "$ref": "#/$defs/id" },
         "object": { "$ref": "#/$defs/id" },
         "parent": { "$ref": "#/$defs/id" },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
     },
     "remove": {
-      "description": "A mob or an npc is nowhere any more: no parent.",
+      "description": "A mob or an npc is nowhere any more: no parent. A loot is gone (sold, lost, given away, used up) and leaves every held.",
       "type": "object",
       "required": ["do", "party", "object"],
       "properties": {
         "do": { "const": "remove" },
         "party": { "$ref": "#/$defs/id" },
         "object": { "$ref": "#/$defs/id" },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
@@ -404,6 +431,7 @@
         "party": { "$ref": "#/$defs/id" },
         "target": { "$ref": "#/$defs/id" },
         "side": { "enum": ["a", "b"] },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
@@ -415,6 +443,7 @@
         "do": { "const": "see" },
         "party": { "$ref": "#/$defs/id" },
         "target": { "$ref": "#/$defs/id" },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
@@ -428,6 +457,7 @@
         "party": { "$ref": "#/$defs/id" },
         "target": { "$ref": "#/$defs/id" },
         "side": { "enum": ["a", "b"] },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
@@ -439,6 +469,7 @@
         "do": { "const": "give" },
         "party": { "$ref": "#/$defs/id" },
         "document": { "$ref": "#/$defs/id" },
+        "cause": { "$ref": "#/$defs/cause" },
         "note": { "$ref": "#/$defs/note" }
       },
       "additionalProperties": false
