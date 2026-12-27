@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="650" viewBox="0 0 680 650" role="img">
+<title>OpenWorld Format architecture</title>
+<desc>Converter and editor write the world (SPEC). The host reads the world and the game's copy, and writes actions to the play file's log (PLAY). Core replays world plus log into the game's copy and each party's player view.</desc>
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; dominant-baseline: central; }
+.th { font-size: 14px; font-weight: 600; }
+.ts { font-size: 12px; }
+.mid { text-anchor: middle; }
+.arr { fill: none; stroke: #878787; stroke-width: 1.5; }
+.head { fill: none; stroke: #878787; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.teal rect { fill: #E1F5EE; stroke: #0F6E56; } .teal .th { fill: #085041; } .teal .ts { fill: #0F6E56; }
+.purple rect { fill: #EEEDFE; stroke: #534AB7; } .purple .th { fill: #3C3489; } .purple .ts { fill: #534AB7; }
+.gray rect { fill: #EFEFEF; stroke: #5E5E5E; } .gray .th { fill: #444444; } .gray .ts { fill: #5E5E5E; }
+.legend { fill: #5E5E5E; }
+@media (prefers-color-scheme: dark) {
+  .teal rect { fill: #085041; stroke: #5DCAA5; } .teal .th { fill: #E1F5EE; } .teal .ts { fill: #9FE1CB; }
+  .purple rect { fill: #3C3489; stroke: #AFA9EC; } .purple .th { fill: #EEEDFE; } .purple .ts { fill: #CECBF6; }
+  .gray rect { fill: #444444; stroke: #B3B3B3; } .gray .th { fill: #EFEFEF; } .gray .ts { fill: #D1D1D1; }
+  .legend { fill: #D1D1D1; }
+}
+</style>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path class="head" d="M2 1 L8 5 L2 9"/>
+</marker>
+</defs>
+<g class="purple">
+<rect x="60" y="40" width="260" height="56" rx="8" stroke-width="0.5"/>
+<text class="th mid" x="190" y="60">Converter, editor</text>
+<text class="ts mid" x="190" y="78">Write worlds</text>
+</g>
+<g class="purple">
+<rect x="360" y="40" width="260" height="56" rx="8" stroke-width="0.5"/>
+<text class="th mid" x="490" y="60">Validator</text>
+<text class="ts mid" x="490" y="78">Checks world and play file</text>
+</g>
+<line class="arr" x1="190" y1="96" x2="190" y2="138" marker-end="url(#arrow)"/>
+<g class="teal">
+<rect x="60" y="140" width="260" height="96" rx="8" stroke-width="0.5"/>
+<text class="th mid" x="190" y="164">World (SPEC)</text>
+<text class="ts mid" x="190" y="188">Places, passages, objects</text>
+<text class="ts mid" x="190" y="208">Reactions, conditions, light</text>
+</g>
+<g class="teal">
+<rect x="360" y="140" width="260" height="96" rx="8" stroke-width="0.5"/>
+<text class="th mid" x="490" y="164">Play file (PLAY)</text>
+<text class="ts mid" x="490" y="188">Parties, characters, the log</text>
+<text class="ts mid" x="490" y="208">What each party knows</text>
+</g>
+<path class="arr" d="M190 236 L190 262 L260 262 L260 288" marker-end="url(#arrow)"/>
+<path class="arr" d="M490 236 L490 262 L420 262 L420 288" marker-end="url(#arrow)"/>
+<g class="purple">
+<rect x="200" y="290" width="280" height="56" rx="8" stroke-width="0.5"/>
+<text class="th mid" x="340" y="310">Replay (core)</text>
+<text class="ts mid" x="340" y="328">World + log, no reactions</text>
+</g>
+<path class="arr" d="M260 346 L260 372 L190 372 L190 398" marker-end="url(#arrow)"/>
+<path class="arr" d="M420 346 L420 372 L490 372 L490 398" marker-end="url(#arrow)"/>
+<g class="gray">
+<rect x="60" y="400" width="260" height="56" rx="8" stroke-width="0.5"/>
+<text class="th mid" x="190" y="420">Game's copy</text>
+<text class="ts mid" x="190" y="438">The world as it is now</text>
+</g>
+<g class="gray">
+<rect x="360" y="400" width="260" height="56" rx="8" stroke-width="0.5"/>
+<text class="th mid" x="490" y="420">Player view</text>
+<text class="ts mid" x="490" y="438">Only what a party knows</text>
+</g>
+<line class="arr" x1="190" y1="456" x2="190" y2="488" marker-end="url(#arrow)"/>
+<g class="purple">
+<rect x="60" y="490" width="560" height="100" rx="8" stroke-width="0.5"/>
+<text class="th mid" x="340" y="512">Host: the game</text>
+<text class="ts mid" x="340" y="534">A viewer, a virtual tabletop, a solo crawler</text>
+<text class="ts mid" x="340" y="554">Rules, dice, stat blocks, character sheets, NPC talk</text>
+<text class="ts mid" x="340" y="574">Runs reactions, writes their outcomes as actions</text>
+</g>
+<path class="arr" d="M60 188 L30 188 L30 540 L58 540" marker-end="url(#arrow)"/>
+<path class="arr" d="M620 540 L650 540 L650 188 L622 188" marker-end="url(#arrow)"/>
+<g class="teal"><rect x="60" y="616" width="14" height="14" rx="3" stroke-width="0.5"/></g>
+<text class="ts legend" x="82" y="623">Format files</text>
+<g class="purple"><rect x="200" y="616" width="14" height="14" rx="3" stroke-width="0.5"/></g>
+<text class="ts legend" x="222" y="623">Programs</text>
+<g class="gray"><rect x="320" y="616" width="14" height="14" rx="3" stroke-width="0.5"/></g>
+<text class="ts legend" x="342" y="623">Derived by replay</text>
+</svg>

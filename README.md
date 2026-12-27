@@ -13,6 +13,12 @@ An open, text-based file format for the worlds of tabletop role-playing games, a
 
 Open the examples in the [viewer](https://openworld.observer/example), or edit a world in the [editor](https://openworld.observer/edit).
 
+## How the pieces fit
+
+![The world (SPEC) and the play file (PLAY) are the two files of the format. The host reads the world and the game's copy, and writes only actions to the play file's log; core replays the world and the log into the game's copy and each party's player view.](architecture.svg)
+
+The format is two files. The **world** ([SPEC.md](SPEC.md)) is what an author prepares, with the converter or the editor. The **play file** ([PLAY.md](PLAY.md)) is one game played from it: its characters and parties, the log of what they did, and what each party knows. The **host** is the game that uses them: a viewer, a virtual tabletop, a solo crawler. It keeps the rules, the dice, the stat blocks and the character sheets, and runs the reactions of the world (draft 0.19). It reads the world and the game's copy, and **writes only actions to the log**: it never edits the world or the game's copy. The game's copy and each party's player view are always rebuilt by replaying the log on the world, so a replay gives the same game.
+
 ## Tools
 
 | | Repository | npm |
