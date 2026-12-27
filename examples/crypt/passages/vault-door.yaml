@@ -6,16 +6,15 @@ nature: door
 a: hall
 b: vault
 closure: locked
-# a check that is a condition: passed, with no roll, once the party has taken the key
-lock: { object: vault-key, is: taken }
+# no `lock`: the party opens it with the key, or the lever does
 key: [vault-key]
 side_a:
   direction: e
   label: the iron door by the lever
   description: A door of iron bars set in the stone.
   variants:
-    - when: { object: vault-door, is: locked }
+    - if: { object: vault-door, is: locked }
       text: The iron door is bolted from the other side.
-    - when: { object: vault-door, is: [open, closed] }
+    - if: { object: vault-door, is: [open, closed] }
       text: The iron door stands free of its bolt.
 side_b: { direction: w }

@@ -24,13 +24,13 @@
       "description": "> [!read]\n> A low hall. A brazier burns by an altar, and an old man sits beside it.\n",
       "variants": [
         {
-          "when": {
+          "if": {
             "first_visit": "hall"
           },
           "text": "> [!read]\n> The stair ends in a low hall. Cold air, a brazier burning by a stone altar, and an old man in a monk's robe who looks up and does not seem surprised.\n"
         },
         {
-          "when": {
+          "if": {
             "object": "ogre",
             "is": "dead"
           },
@@ -39,19 +39,6 @@
         }
       ],
       "on": {
-        "enter": [
-          {
-            "if": {
-              "first_visit": "hall"
-            },
-            "then": [
-              {
-                "do": "show",
-                "text": "*Somewhere below, stone grinds against stone, once, and stops.*"
-              }
-            ]
-          }
-        ],
         "listen": [
           {
             "target": "ossuary-arch",
@@ -257,7 +244,7 @@
       "role": "the warden, last of the chapel's monks",
       "attitude": "neutral",
       "description": "An old monk with ink on his fingers.",
-      "personality": "Dry, careful, afraid of the ogre and ashamed of it.",
+      "personality": "Dry, careful, afraid of the ogre and ashamed of it. He warms to anyone who speaks kindly of the dead, and turns cold to those who mock them.",
       "goals": "He wants the ogre gone and the crypt left alone.",
       "knows": [
         {
@@ -344,6 +331,27 @@
       "parent": "brother-alder"
     },
     {
+      "id": "crypt-groan",
+      "type": "event",
+      "name": "Stone grinds below",
+      "trigger": "The party first enters the hall",
+      "effect": "Somewhere below, stone grinds against stone.",
+      "when": {
+        "do": "enter",
+        "place": "hall"
+      },
+      "if": {
+        "first_visit": "hall"
+      },
+      "then": [
+        {
+          "do": "show",
+          "text": "*Somewhere below, stone grinds against stone, once, and stops.*"
+        }
+      ],
+      "parent": "hall"
+    },
+    {
       "id": "altars-curse",
       "type": "event",
       "name": "The altar's curse",
@@ -352,12 +360,7 @@
       "then": [
         {
           "do": "show",
-          "text": "*A cold weight settles on you. It will not lift while you stay in the crypt.*",
-          "ext": {
-            "dnd5e": {
-              "condition": "cursed"
-            }
-          }
+          "text": "*A cold weight settles on you. It will not lift while you stay in the crypt.*"
         },
         {
           "do": "set-attitude",
@@ -414,7 +417,7 @@
       "description": "> [!read]\n> Shelves of bones climb the walls. In the middle, a heap of rags and straw breathes.\n",
       "variants": [
         {
-          "when": {
+          "if": {
             "light": "dark"
           },
           "text": "> [!read]\n> Darkness. You smell dust and something heavy, and hear it breathe.\n"
@@ -434,48 +437,6 @@
         }
       ],
       "behavior": "Sleeps. Wakes angry if disturbed, and flees the brazier's light.",
-      "parent": "ossuary"
-    },
-    {
-      "id": "bone-snare",
-      "type": "trap",
-      "name": "Snare of bones",
-      "trigger": "Stepping through the arch",
-      "effect": "A loop of bone and sinew snaps tight around the ankle.",
-      "detect": {
-        "skill": "Perception",
-        "dc": 13
-      },
-      "when": {
-        "do": "enter",
-        "place": "ossuary"
-      },
-      "if": {
-        "not": {
-          "known": "bone-snare"
-        }
-      },
-      "save": {
-        "skill": "Agility",
-        "dc": 12
-      },
-      "then": [
-        {
-          "do": "show",
-          "text": "Your foot comes down on a loop of sinew, and you step out of it in time."
-        }
-      ],
-      "fail": [
-        {
-          "do": "show",
-          "text": "A loop of bone and sinew snaps tight around your ankle.",
-          "ext": {
-            "dnd5e": {
-              "damage": "1d6 piercing"
-            }
-          }
-        }
-      ],
       "parent": "ossuary"
     },
     {
@@ -550,6 +511,47 @@
       }
     },
     {
+      "id": "bone-snare",
+      "type": "trap",
+      "name": "Snare of bones",
+      "trigger": "Stepping through the arch",
+      "effect": "A loop of bone and sinew snaps tight around the ankle.",
+      "detect": {
+        "skill": "Perception",
+        "dc": 13
+      },
+      "disarm": {
+        "skill": "Dexterity",
+        "dc": 12
+      },
+      "when": {
+        "do": "enter",
+        "place": "ossuary"
+      },
+      "save": {
+        "skill": "Dexterity",
+        "dc": 12
+      },
+      "then": [
+        {
+          "do": "show",
+          "text": "Your foot comes down on a loop of sinew, and you step out of it in time."
+        }
+      ],
+      "fail": [
+        {
+          "do": "show",
+          "text": "A loop of bone and sinew snaps tight around your ankle.",
+          "ext": {
+            "dnd5e": {
+              "damage": "1d6 piercing"
+            }
+          }
+        }
+      ],
+      "parent": "ossuary-arch"
+    },
+    {
       "id": "vault-door",
       "type": "passage",
       "name": "Iron door",
@@ -557,10 +559,6 @@
       "a": "hall",
       "b": "vault",
       "closure": "locked",
-      "lock": {
-        "object": "vault-key",
-        "is": "taken"
-      },
       "key": [
         "vault-key"
       ],
@@ -570,14 +568,14 @@
         "description": "A door of iron bars set in the stone.",
         "variants": [
           {
-            "when": {
+            "if": {
               "object": "vault-door",
               "is": "locked"
             },
             "text": "The iron door is bolted from the other side."
           },
           {
-            "when": {
+            "if": {
               "object": "vault-door",
               "is": [
                 "open",

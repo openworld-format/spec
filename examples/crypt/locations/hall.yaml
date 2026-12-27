@@ -9,18 +9,14 @@ description: |
   > A low hall. A brazier burns by an altar, and an old man sits beside it.
 variants:
   # the first visit replaces the description; once the ogre is dead a line follows it
-  - when: { first_visit: hall }
+  - if: { first_visit: hall }
     text: |
       > [!read]
       > The stair ends in a low hall. Cold air, a brazier burning by a stone altar, and an old man in a monk's robe who looks up and does not seem surprised.
-  - when: { object: ogre, is: dead }
+  - if: { object: ogre, is: dead }
     append: true
     text: The silence is a different silence now.
 on:
-  enter:
-    - if: { first_visit: hall }
-      then:
-        - { do: show, text: "*Somewhere below, stone grinds against stone, once, and stops.*" }
   listen:
     # listening at the arch to the ossuary shows what sleeps there
     - target: ossuary-arch
@@ -107,7 +103,7 @@ contents:
     role: the warden, last of the chapel's monks
     attitude: neutral
     description: An old monk with ink on his fingers.
-    personality: Dry, careful, afraid of the ogre and ashamed of it.
+    personality: Dry, careful, afraid of the ogre and ashamed of it. He warms to anyone who speaks kindly of the dead, and turns cold to those who mock them.
     goals: He wants the ogre gone and the crypt left alone.
     knows:
       - fact: The crypt was sealed a generation ago. The ogre came after, by the old drain.
@@ -140,6 +136,16 @@ contents:
         content: The ogre sleeps in the ossuary and hates bright light.
         targets: [ossuary]
 
+  - id: crypt-groan
+    type: event
+    name: Stone grinds below
+    trigger: The party first enters the hall
+    effect: Somewhere below, stone grinds against stone.
+    when: { do: enter, place: hall }
+    if: { first_visit: hall }
+    then:
+      - { do: show, text: "*Somewhere below, stone grinds against stone, once, and stops.*" }
+
   - id: altars-curse
     type: event
     name: The altar's curse
@@ -147,7 +153,7 @@ contents:
     effect: A cold weight settles on whoever touched it.
     # no `when`: it happens only when an effect says so (the search of the altar)
     then:
-      - { do: show, text: "*A cold weight settles on you. It will not lift while you stay in the crypt.*", ext: { dnd5e: { condition: cursed } } }
+      - { do: show, text: "*A cold weight settles on you. It will not lift while you stay in the crypt.*" }
       - { do: set-attitude, target: brother-alder, attitude: wary }
 
   - id: door-stuck

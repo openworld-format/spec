@@ -24,20 +24,27 @@ const bad = [
   ["a key of on that is not a generic action", wrap({ ...room, on: { dance: [{ then: [{ do: "show", text: "x" }] }] } })],
   ["an effect that is not allowed (add)", wrap({ ...room, on: { rest: [{ then: [{ do: "add", object: {} }] }] } })],
   ["an effect with a field of another action", wrap({ ...room, on: { rest: [{ then: [{ do: "open", loot: "x" }] }] } })],
-  ["a condition with two keys", wrap({ ...room, variants: [{ when: { night: true, known: "x" }, text: "t" }] })],
-  ["a state that does not exist", wrap({ ...room, variants: [{ when: { object: "x", is: "sleepy" }, text: "t" }] })],
-  ["a variant without text", wrap({ ...room, variants: [{ when: { night: true } }] })],
+  ["a condition with two keys", wrap({ ...room, variants: [{ if: { night: true, known: "x" }, text: "t" }] })],
+  ["a variant with when instead of if", wrap({ ...room, variants: [{ when: { night: true }, text: "t" }] })],
+  ["on.enter, which no longer exists", wrap({ ...room, on: { enter: [{ then: [{ do: "show", text: "x" }] }] } })],
+  ["has_item, which no longer exists", wrap({ ...room, variants: [{ if: { has_item: "Lantern" }, text: "t" }] })],
+  ["remove with target", wrap({ ...room, on: { rest: [{ then: [{ do: "remove", target: "x" }] }] } })],
+  ["a trigger with a key that is not its action's", wrap({ id: "e", type: "event", when: { do: "open", loot: "x" } })],
+  ["a state that does not exist", wrap({ ...room, variants: [{ if: { object: "x", is: "sleepy" }, text: "t" }] })],
+  ["a variant without text", wrap({ ...room, variants: [{ if: { night: true } }] })],
   ["a knows entry with a fact and a clue", wrap({ id: "n", type: "npc", knows: [{ fact: "f", clue: "c" }] })],
   ["a trigger that is not an action", wrap({ id: "e", type: "event", when: { do: "teleport" } })],
+  ["a fail without a check in an event", wrap({ id: "e", type: "event", when: { do: "enter", place: "r" }, fail: [{ do: "show", text: "x" }] })],
 ];
 for (const [what, doc] of bad) if (validate(doc)) fail("schema/world.schema.json", `accepts ${what}`);
 
 // the types an id must have, by the key that names it in a condition, an effect or a trigger
 const TYPES = {
-  passage: ["passage"], loot: ["loot"], trap: ["trap"], event: ["event"], document: ["document"], table: ["encounter-table"],
+  passage: ["passage"], loot: ["loot"], has: ["loot"], trap: ["trap"], event: ["event"], document: ["document"], table: ["encounter-table"],
   place: ["location"], first_visit: ["location"], at: ["location"], to: ["location"], clue: ["clue"],
 };
-const CREATURE_TARGETS = new Set(["kill", "revive", "knock-out", "wake", "capture", "release", "remove", "set-attitude"]);
+const CREATURE_TARGETS = new Set(["kill", "revive", "knock-out", "wake", "capture", "release", "set-attitude"]);
+const CONTAINED = ["mob", "loot", "clue", "npc", "trap", "fixture", "event", "encounter-table", "service", "document"];
 const STATES = {
   passage: ["open", "closed", "locked", "barred"],
   mob: ["alive", "dead", "conscious", "unconscious", "captured", "defeated", "hostile", "wary", "neutral", "friendly", "allied"],
@@ -45,15 +52,28 @@ const STATES = {
 };
 STATES.npc = STATES.mob;
 
-function checkWorld(file, world) {
+// returns { errors, warnings } for the rules of §15.2 (26 to 29) and the warning 11 of §15.3
+function checkWorld(world) {
+  const errors = [], warnings = [];
   const byId = new Map(world.objects.map((o) => [o.id, o]));
-  const err = (o, m) => fail(file, `${o.id}: ${m}`);
+  const err = (o, m) => errors.push(`${o.id}: ${m}`);
   const need = (o, id, types, what) => {
     const t = byId.get(id);
     if (!t) return err(o, `${what} names ${id}, which does not exist`);
     if (!types.includes(t.type)) err(o, `${what} names ${id}, a ${t.type}, where a ${types.join(" or ")} is needed`);
   };
   const within = (id, place) => { for (let o = byId.get(id); o; o = byId.get(o.parent)) if (o.id === place) return true; return false; };
+  const isCondition = (c) => c && typeof c === "object" && !("skill" in c);
+
+  // rule 26: nothing of 0.19 under an earlier version
+  const uses = (o) => ["on", "variants", "actions", "knows", "may"].some((k) => k in o)
+    || ((o.type === "event" || o.type === "trap") && ["when", "if", "check", "then", "fail"].some((k) => typeof o[k] === "object"))
+    || [o.side_a, o.side_b].some((s) => s?.variants)
+    || ["discovery", "detect", "disarm", "save", "lock"].some((f) => isCondition(o[f]));
+  if (Number(world.version) < 0.19) {
+    for (const o of world.objects) if (uses(o)) err(o, `uses the structure of 0.19 under version ${world.version}`);
+    return { errors, warnings };
+  }
 
   const condition = (o, c) => {
     for (const [k, v] of Object.entries(c)) {
@@ -73,18 +93,27 @@ function checkWorld(file, world) {
   };
   const effect = (o, e) => {
     for (const [k, v] of Object.entries(e)) {
-      if (k === "do" || k === "text" || k === "minutes" || k === "side" || k === "attitude" || k === "ext") continue;
+      if (["do", "text", "minutes", "side", "attitude", "ext"].includes(k)) continue;
       if (k === "source") { need(o, v, ["fixture", "loot"], "effect source"); if (!byId.get(v)?.light) err(o, `effect source ${v} gives no light`); }
-      else if (k === "target") need(o, v, CREATURE_TARGETS.has(e.do) ? ["mob", "npc"] : e.do === "see" ? ["clue", "location"] : ["mob", "npc", "loot", "clue", "document", "fixture", "trap", "passage", "event"], `effect ${e.do}`);
-      else if (k === "object") need(o, v, ["mob", "npc"], "effect place");
-      else if (k === "parent") need(o, v, ["location", "passage", "npc", "fixture", "loot", "event"], "effect place");
+      else if (k === "target") {
+        const types = CREATURE_TARGETS.has(e.do) ? ["mob", "npc"] : e.do === "see" ? ["clue", "location"] : ["loot", "clue", "document", "fixture", "trap", "passage", "mob", "npc", "service", "event"];
+        need(o, v, types, `effect ${e.do}`);
+        const t = byId.get(v);
+        if (e.do === "find" && t && t.type !== "passage" && t.type !== "trap" && t.visibility !== "hidden") err(o, `effect find names ${v}, which is not hidden`);
+      }
+      else if (k === "object") need(o, v, e.do === "remove" ? ["mob", "npc"] : CONTAINED, `effect ${e.do}`);
+      else if (k === "parent") need(o, v, ["location", "passage", "npc", "fixture", "loot", "event", "mob"], "effect place");
       else if (TYPES[k]) need(o, v, TYPES[k], `effect ${k}`);
     }
+    // warning 11: an effect that can never apply
+    const t = byId.get(e.passage ?? e.source);
+    if ((e.do === "lock" || e.do === "close") && t?.nature === "opening") warnings.push(`${o.id}: ${e.do} of ${t.id}, an opening, can never apply`);
+    if ((e.do === "light" || e.do === "put-out") && t?.light?.fixed) warnings.push(`${o.id}: ${e.do} of ${t.id}, a fixed source, can never apply`);
   };
   const reaction = (o, r, where) => {
     if (r.if) condition(o, r.if);
     for (const e of [...(r.then ?? []), ...(r.fail ?? [])]) effect(o, e);
-    if (r.check && typeof r.check === "object" && !("skill" in r.check)) condition(o, r.check);
+    if (isCondition(r.check)) condition(o, r.check);
     if (r.fail && !r.check && !(o.type === "trap" && o.save)) err(o, `${where}: a fail without a check`);
   };
   const names = (o, list, what) => {
@@ -93,11 +122,14 @@ function checkWorld(file, world) {
   };
 
   for (const o of world.objects) {
-    for (const f of ["discovery", "detect", "disarm", "save", "lock"]) if (o[f] && typeof o[f] === "object" && !("skill" in o[f])) condition(o, o[f]);
-    for (const v of o.variants ?? []) condition(o, v.when);
-    for (const s of [o.side_a, o.side_b]) for (const v of s?.variants ?? []) condition(o, v.when);
+    for (const f of ["discovery", "detect", "disarm", "save", "lock"]) if (isCondition(o[f])) condition(o, o[f]);
+    for (const v of o.variants ?? []) condition(o, v.if);
+    for (const s of [o.side_a, o.side_b]) for (const v of s?.variants ?? []) condition(o, v.if);
     if (o.when && typeof o.when === "object") { // the `when` of an encounter table is a text
-      for (const [k, v] of Object.entries(o.when)) { if (TYPES[k]) need(o, v, TYPES[k], `trigger ${k}`); else if (!["do", "after", "attitude"].includes(k)) if (!byId.has(v)) err(o, `trigger names ${v}, which does not exist`); }
+      for (const [k, v] of Object.entries(o.when)) {
+        if (TYPES[k]) need(o, v, TYPES[k], `trigger ${k}`);
+        else if (!["do", "after", "attitude", "side"].includes(k) && !byId.has(v)) err(o, `trigger names ${v}, which does not exist`);
+      }
     }
     if (o.type === "event" || o.type === "trap") reaction(o, o, "reaction");
     for (const [key, list] of Object.entries(o.on ?? {})) {
@@ -105,7 +137,7 @@ function checkWorld(file, world) {
         reaction(o, r, `on.${key}`);
         if (r.target) {
           const t = byId.get(r.target);
-          if (key === "enter" || key === "rest") err(o, `on.${key} has no target`);
+          if (key === "rest") err(o, "on.rest has no target");
           else if (!t) err(o, `target ${r.target} does not exist`);
           else if (!(within(r.target, o.id) || (t.type === "passage" && (t.a === o.id || t.b === o.id)))) err(o, `target ${r.target} is not in the place`);
         }
@@ -115,15 +147,52 @@ function checkWorld(file, world) {
     names(o, o.actions, "actions"); names(o, o.may, "may actions");
     for (const k of o.knows ?? []) { if (k.clue) need(o, k.clue, ["clue"], "knows"); if (k.if) condition(o, k.if); }
   }
+  return { errors, warnings };
 }
+
+// documents that break rules 26 to 29, and must be reported: each is a good world with one thing wrong
+const good = [
+  { id: "r", type: "location" }, { id: "s", type: "location", parent: "r" },
+  { id: "door", type: "passage", a: "r", b: "s", nature: "door" }, { id: "arch", type: "passage", a: "r", b: "s", nature: "opening" },
+  { id: "ogre", type: "mob", parent: "s", creatures: [{ name: "Ogre" }], visibility: "hidden" }, { id: "key", type: "loot", parent: "r" },
+  { id: "lamp", type: "fixture", parent: "r", light: { source: "lamp", fixed: true } }, { id: "tick", type: "event", parent: "r", repeat: "each", trigger: "t" },
+  { id: "snare", type: "trap", parent: "r", save: { skill: "Dexterity", dc: 10 } },
+];
+const show = { do: "show", text: "x" };
+const world = (extra, version = "0.19") => ({ format: "openworld", version, world: { title: "t" }, objects: [...good, ...extra] });
+const loc = (o) => good.map((g) => (g.id === "r" ? { ...g, ...o } : g));
+const wrongs = [
+  ["rule 26: variants under 0.18", { ...world([]), version: "0.18", objects: loc({ variants: [{ if: { night: true }, text: "t" }] }) }],
+  ["rule 26: a condition as a check under 0.18", { ...world([]), version: "0.18", objects: good.map((g) => (g.id === "door" ? { ...g, lock: { has: "key" } } : g)) }],
+  ["rule 27: an id that does not exist", { ...world([]), objects: loc({ on: { rest: [{ then: [{ do: "unlock", passage: "nowhere" }] }] } }) }],
+  ["rule 27: an id of the wrong type", { ...world([]), objects: loc({ on: { rest: [{ then: [{ do: "unlock", passage: "key" }] }] } }) }],
+  ["rule 27: has names something that is not loot", { ...world([]), objects: loc({ variants: [{ if: { has: "ogre" }, text: "t" }] }) }],
+  ["rule 27: find of something not hidden", { ...world([]), objects: loc({ on: { search: [{ then: [{ do: "find", target: "key" }] }] } }) }],
+  ["rule 27: remove of a loot", { ...world([]), objects: loc({ on: { rest: [{ then: [{ do: "remove", object: "key" }] }] } }) }],
+  ["rule 28: a state that does not fit", { ...world([]), objects: loc({ variants: [{ if: { object: "door", is: "alive" }, text: "t" }] }) }],
+  ["rule 28: happened of an event that repeats", { ...world([]), objects: loc({ variants: [{ if: { object: "tick", is: "happened" }, text: "t" }] }) }],
+  ["rule 29: a target outside the place", { ...world([]), objects: good.map((g) => (g.id === "s" ? { ...g, on: { search: [{ target: "key", then: [show] }] } } : g)) }],
+  ["rule 29: a target of rest", { ...world([]), objects: loc({ on: { rest: [{ target: "key", then: [show] }] } }) }],
+  ["rule 29: a fail with no save on a trap", { ...world([]), objects: good.map((g) => (g.id === "snare" ? { id: "snare", type: "trap", fail: [show] } : g)) }],
+  ["rule 29: two actions of one name", { ...world([]), objects: good.map((g) => (g.id === "lamp" ? { ...g, actions: [{ name: "a", then: [show] }, { name: "a", then: [show] }] } : g)) }],
+];
+for (const [what, w] of wrongs) {
+  if (!validate(w)) { fail("scripts/rules.mjs", `the test "${what}" is not valid by the schema, so it tests nothing: ${validate.errors[0]?.message}`); continue; }
+  if (!checkWorld(w).errors.length) fail("scripts/rules.mjs", `does not report ${what}`);
+}
+// warning 11
+const w11 = checkWorld({ ...world([]), objects: loc({ on: { rest: [{ then: [{ do: "lock", passage: "arch" }, { do: "put-out", source: "lamp" }] }] } }) });
+if (w11.warnings.length !== 2) fail("scripts/rules.mjs", "does not warn of an effect that can never apply (warning 11)");
+if (checkWorld(world([])).errors.length) fail("scripts/rules.mjs", "reports an error in the good world used by the tests");
 
 const dir = new URL("../examples/", import.meta.url);
 for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".owf"))) {
   const world = read(`examples/${f}`);
-  if (Number(world.version) < 0.19) continue; // the structure is from 0.19
   const file = `examples/${f}`;
-  if (!validate(world)) { fail(file, validate.errors.map((e) => `${e.instancePath} ${e.message}`).join("; ")); continue; }
-  checkWorld(file, world);
+  if (Number(world.version) >= 0.19 && !validate(world)) { fail(file, validate.errors.map((e) => `${e.instancePath} ${e.message}`).join("; ")); continue; }
+  const { errors, warnings } = checkWorld(world);
+  for (const e of errors) fail(file, e);
+  for (const w of warnings) console.warn(`${file}: warning ${w}`);
 }
-if (!failed) console.log("structure of 0.19 ok in the examples that use it");
+if (!failed) console.log("structure of 0.19 ok in the examples, and the tests of rules 26 to 29 pass");
 process.exit(failed ? 1 : 0);
