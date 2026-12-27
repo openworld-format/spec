@@ -81,7 +81,7 @@ A consumer MAY support only part of play (for instance, only the log of the worl
 - objects added by actions (§6.4): a group that split in two, a mob an encounter brought, an NPC the GM made up;
 - the absence of `parent` on an `npc` or a `mob` whose whereabouts nobody knows, and on a `loot` that is gone.
 
-Nothing else changes, and no object is ever removed: ids are never reused (SPEC §4.1). The copy's `version` is the later of the world's own and `"0.18"`, because it may hold attributes of 0.18.
+Nothing else changes, and no object is ever removed: ids are never reused (SPEC §4.1). The copy's `version` is the later of the world's own and `"0.19"`, because it may hold attributes of 0.18 and 0.19 (a parentless loot, SPEC §5.3, is allowed only from 0.19).
 
 A consumer that has the world as prepared and the log can always build the copy (§7). A saved copy says how many actions it applied (`game.applied`), so that a consumer can tell that it lags behind the log, and replay the rest.
 
@@ -174,7 +174,7 @@ The `log` is a list of **actions**, in order. Each is a JSON object with:
 | `party` | id | REQUIRED, except in `set-characteristics` and `remove-character`, where it is forbidden, and in `add-character`, where it is OPTIONAL (§6.1). The party that acts: the one the action is **about**. In `form` it is the id of the new party. |
 | *others* | | The fields of the action (§6). |
 | `note` | string | OPTIONAL. For people. No tool reads it, and a tool that rewrites a log SHOULD keep it. |
-| `cause` | `{ chain, by }` | OPTIONAL. Why the action was written, when a reaction of the world wrote it (§6.6): `chain` is an id shared by all the actions one chain of reactions wrote, made by the host and unique in the log; `by` is a string saying what started it, such as `event:alarm`, `fixture:lever:Pull the lever`, `trap:bone-snare`, `npc:brother-alder:Give the iron key`, `on:search:hall`. A replay ignores it entirely (§7). It is for a host that shows why an action is there, or undoes a whole chain. |
+| `cause` | `{ chain, by }` | OPTIONAL. Why the action was written, when a reaction of the world wrote it (§6.6): `chain` is an id shared by all the actions one chain of reactions wrote, made by the host and unique in the log; `by` is a string saying what started it, such as `event:alarm`, `fixture:lever:Pull the lever`, `trap:bone-snare`, `npc:brother-alder:Give the iron key`, `on:search:hall`. A replay ignores it entirely (§7). It is meant for the actions a reaction wrote, but **any action may carry it** (a GM may tag one). `by` is free text for people and tools: the forms above are examples, not a grammar. It is for a host that shows why an action is there, or undoes a whole chain. |
 
 No other key is allowed. Each action is a **fact**: it says what is now so, not what was tried. A log has no "failed to open"; the host writes `open` when the door opened.
 
@@ -381,11 +381,11 @@ An id that does not exist, or that is of the wrong type for the effect, is impos
 **Replay.** From the world as prepared `W` and a play file `P`:
 
 1. Check that `P.world` is `W` (§3.1). If not, stop.
-2. Start a **copy** of `W`, with `game: { of: { title, version, sha256 }, applied: 0 }` in its world info (`of` is `P.world`) and the version raised to `"0.18"` when it was earlier. **Before raising it, every attribute whose default differs between the world's version and 0.18 is written explicitly in the copy**, so that nothing changes meaning: a door's `closure` in a world before 0.4 (`open` by default then, `closed` since), for instance. Resolve nothing else: the copy holds the objects as `W` does, templates included.
+2. Start a **copy** of `W`, with `game: { of: { title, version, sha256 }, applied: 0 }` in its world info (`of` is `P.world`) and the version raised to `"0.19"` when it was earlier. **Before raising it, every attribute whose default differs between the world's version and 0.18 is written explicitly in the copy**, so that nothing changes meaning: a door's `closure` in a world before 0.4 (`open` by default then, `closed` since), for instance. Resolve nothing else: the copy holds the objects as `W` does, templates included.
 3. Add the characters of `P.characters` as `add-character` actions, then apply each action of `P.log` in order (§6), counting `applied`.
 4. The result is the **game**: the copy, the characters, the parties (§4) and, when an action did not apply, the index and reason of the first one that did not (§5.2). The copy and the parties are those after the last action that applied.
 
-Replaying is deterministic: the same world and the same log give the same copy and the same parties, bit for bit, since no action asks for chance (§6.2) and the clock is added in the order of the log, as IEEE 754 double-precision numbers. A replay runs **no reaction** of the world (§6.6): what they caused is already in the log.
+Replaying is deterministic: the same world and the same log give the same copy and the same parties, bit for bit, since no action asks for chance (§6.2) and the clock is added in the order of the log, as IEEE 754 double-precision numbers. A replay runs **no reaction** of the world (§6.6): what they caused is already in the log. It reads neither `cause` nor `note`.
 
 **What a consumer offers a host**, beyond replay:
 
@@ -544,7 +544,7 @@ Play has its own version, `<major>.<minor>.<patch>`, in the header of this docum
 
 - A **patch** version only clarifies. A **minor** version only adds: new optional keys, new actions, new named characteristics. A log valid in `x.y` is valid in `x.(y+1)`. Before 1.0 this is not guaranteed: a `0.y` version MAY change or remove anything, and says so in [CHANGELOG-PLAY.md](CHANGELOG-PLAY.md).
 - A consumer MUST read a file of the version it implements. It SHOULD read one of the same major version and a higher minor, and then **stops at the first action it does not know** (§5.2): what an unknown action changes cannot be guessed, and what follows would rest on it. It MAY refuse a different major version, and SHOULD say why.
-- A play file applies to a world of any version this document's consumers read: a world of an earlier version is raised to 0.18 in the copy (§7), which is how a play of a 0.16 world is made (§10).
+- A play file applies to a world of any version this document's consumers read: a world of an earlier version is raised to 0.19 in the copy (§7), which is how a play of a 0.16 world is made (§10).
 
 ---
 
