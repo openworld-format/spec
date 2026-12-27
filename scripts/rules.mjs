@@ -4,6 +4,7 @@
 // its check, a `target` is in the place, action names are unique. A few documents that must NOT pass keep the schema honest.
 // It does not resolve `from` (the example has no template that carries such structure).
 import fs from "node:fs";
+import YAML from "yaml";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -17,31 +18,47 @@ const minor = (v) => Number(String(v).split(".")[1]);
 let failed = 0;
 const fail = (file, msg) => { console.error(`${file}: ${msg}`); failed++; };
 
-// documents that must not pass
-const wrap = (...objects) => ({ format: "openworld", version: "0.19", world: { title: "t" }, objects });
-const room = { id: "r", type: "location" };
+// The test worlds are written as YAML text and parsed, as a world arrives. `good` is a small world that follows
+// every rule; a case is that world with one thing changed (`patch`, or `add` for new objects).
+const good = YAML.parse(`
+- { id: r, type: location }
+- { id: s, type: location, parent: r }
+- { id: door, type: passage, a: r, b: s, nature: door }
+- { id: arch, type: passage, a: r, b: s, nature: opening }
+- { id: ogre, type: mob, parent: s, creatures: [{ name: Ogre }], visibility: hidden }
+- { id: key, type: loot, parent: r }
+- { id: lamp, type: fixture, parent: r, light: { source: lamp, fixed: true } }
+- { id: tick, type: event, parent: r, repeat: each, trigger: t }
+- { id: snare, type: trap, parent: r, save: { skill: Dexterity, dc: 10 } }
+`);
+const worldOf = (objects, version = "0.19") => ({ format: "openworld", version, world: { title: "t" }, objects });
+const patch = (id, text, version) => worldOf(good.map((g) => (g.id === id ? { ...g, ...YAML.parse(text) } : g)), version);
+const add = (text, version) => worldOf([...good, ...YAML.parse(text)], version);
+
+// documents that must not pass the schema
 const bad = [
-  ["a fail without a check", wrap({ ...room, on: { rest: [{ fail: [{ do: "show", text: "x" }] }] } })],
-  ["a reaction with nothing to do", wrap({ ...room, on: { rest: [{ if: { night: true } }] } })],
-  ["a key of on that is not a generic action", wrap({ ...room, on: { dance: [{ then: [{ do: "show", text: "x" }] }] } })],
-  ["an effect that is not allowed (add)", wrap({ ...room, on: { rest: [{ then: [{ do: "add", object: {} }] }] } })],
-  ["an effect with a field of another action", wrap({ ...room, on: { rest: [{ then: [{ do: "open", loot: "x" }] }] } })],
-  ["a condition with two keys", wrap({ ...room, variants: [{ if: { night: true, known: "x" }, text: "t" }] })],
-  ["a variant with when instead of if", wrap({ ...room, variants: [{ when: { night: true }, text: "t" }] })],
-  ["on.enter, which no longer exists", wrap({ ...room, on: { enter: [{ then: [{ do: "show", text: "x" }] }] } })],
-  ["has_item, which no longer exists", wrap({ ...room, variants: [{ if: { has_item: "Lantern" }, text: "t" }] })],
-  ["remove with target", wrap({ ...room, on: { rest: [{ then: [{ do: "remove", target: "x" }] }] } })],
-  ["a trigger with a key that is not its action's", wrap({ id: "e", type: "event", when: { do: "open", loot: "x" } })],
-  ["the old is word list", wrap({ ...room, variants: [{ if: { object: "x", is: "dead" }, text: "t" }] })],
-  ["an object condition with no attribute", wrap({ ...room, variants: [{ if: { object: "x" }, text: "t" }] })],
-  ["an attribute that does not exist", wrap({ ...room, variants: [{ if: { object: "x", sleepy: true }, text: "t" }] })],
-  ["alive as a word", wrap({ ...room, variants: [{ if: { object: "x", alive: "yes" }, text: "t" }] })],
-  ["a light with a half that is not a level", wrap({ ...room, light: { day: "blazing" } })],
-  ["an empty light object", wrap({ ...room, light: {} })],
-  ["a variant without text", wrap({ ...room, variants: [{ if: { night: true } }] })],
-  ["a knows entry with a fact and a clue", wrap({ id: "n", type: "npc", knows: [{ fact: "f", clue: "c" }] })],
-  ["a trigger that is not an action", wrap({ id: "e", type: "event", when: { do: "teleport" } })],
-  ["a fail without a check in an event", wrap({ id: "e", type: "event", when: { do: "enter", place: "r" }, fail: [{ do: "show", text: "x" }] })],
+  ["a fail without a check", patch("r", "on: { rest: [{ fail: [{ do: show, text: x }] }] }")],
+  ["a reaction with nothing to do", patch("r", "on: { rest: [{ if: { night: true } }] }")],
+  ["a key of on that is not a generic action", patch("r", "on: { dance: [{ then: [{ do: show, text: x }] }] }")],
+  ["an effect that is not allowed (add)", patch("r", "on: { rest: [{ then: [{ do: add, object: {} }] }] }")],
+  ["an effect with a field of another action", patch("r", "on: { rest: [{ then: [{ do: open, loot: x }] }] }")],
+  ["a condition with two keys", patch("r", "variants: [{ if: { night: true, known: x }, text: t }]")],
+  ["a variant with when instead of if", patch("r", "variants: [{ when: { night: true }, text: t }]")],
+  ["on.enter, which no longer exists", patch("r", "on: { enter: [{ then: [{ do: show, text: x }] }] }")],
+  ["has_item, which no longer exists", patch("r", "variants: [{ if: { has_item: Lantern }, text: t }]")],
+  ["remove with target", patch("r", "on: { rest: [{ then: [{ do: remove, target: x }] }] }")],
+  ["a trigger with a key that is not its action's", add("- { id: e1, type: event, when: { do: open, loot: x } }")],
+  ["the old is word list", patch("r", "variants: [{ if: { object: x, is: dead }, text: t }]")],
+  ["an object condition with no attribute", patch("r", "variants: [{ if: { object: x }, text: t }]")],
+  ["an attribute that does not exist", patch("r", "variants: [{ if: { object: x, sleepy: true }, text: t }]")],
+  ["alive as a word", patch("r", "variants: [{ if: { object: x, alive: yes-sir }, text: t }]")],
+  ["a light with a half that is not a level", patch("r", "light: { day: blazing }")],
+  ["an empty light object", patch("r", "light: {}")],
+  ["a variant without text", patch("r", "variants: [{ if: { night: true } }]")],
+  ["a knows entry with a fact and a clue", add("- { id: n1, type: npc, knows: [{ fact: f, clue: c }] }")],
+  ["a trigger that is not an action", add("- { id: e1, type: event, when: { do: teleport } }")],
+  ["a fail without a check in an event", add("- { id: e1, type: event, when: { do: enter, place: r }, fail: [{ do: show, text: x }] }")],
+  ["a fail without a save in a trap", add("- { id: snare2, type: trap, parent: r, fail: [{ do: show, text: x }] }")],
 ];
 for (const [what, doc] of bad) if (validate(doc)) fail("schema/world.schema.json", `accepts ${what}`);
 
@@ -103,7 +120,11 @@ function checkWorld(world) {
   const effect = (o, e) => {
     for (const [k, v] of Object.entries(e)) {
       if (["do", "text", "minutes", "side", "attitude", "ext"].includes(k)) continue;
-      if (k === "source") { need(o, v, ["fixture", "loot"], "effect source"); if (!byId.get(v)?.light) err(o, `effect source ${v} gives no light`); }
+      if (k === "source") {
+        need(o, v, ["fixture", "loot"], "effect source");
+        const src = byId.get(v);
+        if (src && !src.light) err(o, `effect source ${v} gives no light`);
+      }
       else if (k === "target") {
         const types = CREATURE_TARGETS.has(e.do) ? ["mob", "npc"] : e.do === "see" ? ["clue", "location"] : ["loot", "clue", "document", "fixture", "trap", "passage", "mob", "npc", "service", "event"];
         need(o, v, types, `effect ${e.do}`);
@@ -159,42 +180,35 @@ function checkWorld(world) {
   return { errors, warnings };
 }
 
-// documents that break rules 26 to 29, and must be reported: each is a good world with one thing wrong
-const good = [
-  { id: "r", type: "location" }, { id: "s", type: "location", parent: "r" },
-  { id: "door", type: "passage", a: "r", b: "s", nature: "door" }, { id: "arch", type: "passage", a: "r", b: "s", nature: "opening" },
-  { id: "ogre", type: "mob", parent: "s", creatures: [{ name: "Ogre" }], visibility: "hidden" }, { id: "key", type: "loot", parent: "r" },
-  { id: "lamp", type: "fixture", parent: "r", light: { source: "lamp", fixed: true } }, { id: "tick", type: "event", parent: "r", repeat: "each", trigger: "t" },
-  { id: "snare", type: "trap", parent: "r", save: { skill: "Dexterity", dc: 10 } },
-];
-const show = { do: "show", text: "x" };
-const world = (extra, version = "0.19") => ({ format: "openworld", version, world: { title: "t" }, objects: [...good, ...extra] });
-const loc = (o) => good.map((g) => (g.id === "r" ? { ...g, ...o } : g));
+// documents that break rules 26 to 29, and must be reported: each is the good world with one thing wrong
 const wrongs = [
-  ["rule 26: a light by day and night under 0.18", { ...world([]), version: "0.18", objects: loc({ light: { night: "dim" } }) }],
-  ["rule 28: lit of something that gives no light", { ...world([]), objects: loc({ variants: [{ if: { object: "key", lit: true }, text: "t" }] }) }],
-  ["rule 26: variants under 0.18", { ...world([]), version: "0.18", objects: loc({ variants: [{ if: { night: true }, text: "t" }] }) }],
-  ["rule 26: a condition as a check under 0.18", { ...world([]), version: "0.18", objects: good.map((g) => (g.id === "door" ? { ...g, lock: { has: "key" } } : g)) }],
-  ["rule 27: an id that does not exist", { ...world([]), objects: loc({ on: { rest: [{ then: [{ do: "unlock", passage: "nowhere" }] }] } }) }],
-  ["rule 27: an id of the wrong type", { ...world([]), objects: loc({ on: { rest: [{ then: [{ do: "unlock", passage: "key" }] }] } }) }],
-  ["rule 27: has names something that is not loot", { ...world([]), objects: loc({ variants: [{ if: { has: "ogre" }, text: "t" }] }) }],
-  ["rule 27: find of something not hidden", { ...world([]), objects: loc({ on: { search: [{ then: [{ do: "find", target: "key" }] }] } }) }],
-  ["rule 27: remove of a fixture", { ...world([]), objects: loc({ on: { rest: [{ then: [{ do: "remove", object: "lamp" }] }] } }) }],
-  ["rule 28: a state that does not fit", { ...world([]), objects: loc({ variants: [{ if: { object: "door", alive: true }, text: "t" }] }) }],
-  ["rule 28: happened of an event that repeats", { ...world([]), objects: loc({ variants: [{ if: { object: "tick", happened: true }, text: "t" }] }) }],
-  ["rule 29: a target outside the place", { ...world([]), objects: good.map((g) => (g.id === "s" ? { ...g, on: { search: [{ target: "key", then: [show] }] } } : g)) }],
-  ["rule 29: a target of rest", { ...world([]), objects: loc({ on: { rest: [{ target: "key", then: [show] }] } }) }],
-  ["rule 29: a fail with no save on a trap", { ...world([]), objects: good.map((g) => (g.id === "snare" ? { id: "snare", type: "trap", fail: [show] } : g)) }],
-  ["rule 29: two actions of one name", { ...world([]), objects: good.map((g) => (g.id === "lamp" ? { ...g, actions: [{ name: "a", then: [show] }, { name: "a", then: [show] }] } : g)) }],
+  ["rule 26: a light by day and night under 0.18", patch("r", "light: { night: dim }", "0.18")],
+  ["rule 26: variants under 0.18", patch("r", "variants: [{ if: { night: true }, text: t }]", "0.18")],
+  ["rule 26: a condition as a check under 0.18", patch("door", "lock: { has: key }", "0.18")],
+  ["rule 27: an id that does not exist", patch("r", "on: { rest: [{ then: [{ do: unlock, passage: nowhere }] }] }")],
+  ["rule 27: an id of the wrong type", patch("r", "on: { rest: [{ then: [{ do: unlock, passage: key }] }] }")],
+  ["rule 27: a source that does not exist", patch("r", "on: { rest: [{ then: [{ do: light, source: nowhere }] }] }")],
+  ["rule 27: has names something that is not loot", patch("r", "variants: [{ if: { has: ogre }, text: t }]")],
+  ["rule 27: find of something not hidden", patch("r", "on: { search: [{ then: [{ do: find, target: key }] }] }")],
+  ["rule 27: remove of a fixture", patch("r", "on: { rest: [{ then: [{ do: remove, object: lamp }] }] }")],
+  ["rule 28: lit of something that gives no light", patch("r", "variants: [{ if: { object: key, lit: true }, text: t }]")],
+  ["rule 28: an attribute that does not fit", patch("r", "variants: [{ if: { object: door, alive: true }, text: t }]")],
+  ["rule 28: happened of an event that repeats", patch("r", "variants: [{ if: { object: tick, happened: true }, text: t }]")],
+  ["rule 29: a target outside the place", patch("s", "on: { search: [{ target: key, then: [{ do: show, text: x }] }] }")],
+  ["rule 29: a target of rest", patch("r", "on: { rest: [{ target: key, then: [{ do: show, text: x }] }] }")],
+  ["rule 29: two actions of one name", patch("lamp", "actions: [{ name: a, then: [{ do: show, text: x }] }, { name: a, then: [{ do: show, text: x }] }]")],
 ];
 for (const [what, w] of wrongs) {
   if (!validate(w)) { fail("scripts/rules.mjs", `the test "${what}" is not valid by the schema, so it tests nothing: ${validate.errors[0]?.message}`); continue; }
   if (!checkWorld(w).errors.length) fail("scripts/rules.mjs", `does not report ${what}`);
 }
+// an effect whose source is missing is reported once: no "gives no light" besides it
+const missing = checkWorld(patch("r", "on: { rest: [{ then: [{ do: light, source: nowhere }] }] }")).errors;
+if (missing.length !== 1) fail("scripts/rules.mjs", `reports ${missing.length} errors for a source that does not exist, not one`);
 // warning 11
-const w11 = checkWorld({ ...world([]), objects: loc({ on: { rest: [{ then: [{ do: "lock", passage: "arch" }, { do: "put-out", source: "lamp" }] }] } }) });
+const w11 = checkWorld(patch("r", "on: { rest: [{ then: [{ do: lock, passage: arch }, { do: put-out, source: lamp }] }] }"));
 if (w11.warnings.length !== 2) fail("scripts/rules.mjs", "does not warn of an effect that can never apply (warning 11)");
-if (checkWorld(world([])).errors.length) fail("scripts/rules.mjs", "reports an error in the good world used by the tests");
+if (checkWorld(worldOf(good)).errors.length) fail("scripts/rules.mjs", "reports an error in the good world used by the tests");
 
 const dir = new URL("../examples/", import.meta.url);
 for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".owf"))) {
