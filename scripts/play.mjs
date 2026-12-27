@@ -38,7 +38,7 @@ const bad = [
   ["a cause with a chain that is not an id", { do: "open", party: "p", passage: "x", cause: { chain: "Chain 1", by: "event:alarm" } }],
   ["an unknown attitude", { do: "set-attitude", party: "p", target: "x", attitude: "cross" }],
 ];
-const base = { format: "openworld-play", play: "0.3", world: { title: "t", version: "0.17", sha256: "0".repeat(64) } };
+const base = { format: "openworld-play", play: "0.4", world: { title: "t", version: "0.17", sha256: "0".repeat(64) } };
 for (const [what, action] of bad) if (validate({ ...base, log: [action] })) fail("schema/play.schema.json", `accepts ${what}`);
 if (!validate({ ...base, log: [] })) fail("schema/play.schema.json", "refuses an empty log");
 

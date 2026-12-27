@@ -1,6 +1,6 @@
 # OpenWorld Play — specification
 
-Version 0.3.0 (draft) · for [OpenWorld Format](SPEC.md) 0.18 · [changes](CHANGELOG-PLAY.md) · machine-readable schema in [`schema/play.schema.json`](schema/play.schema.json) · reference implementation in [openworld-core](https://github.com/openworld-format/core) (`openworld-core/play`)
+Version 0.4.0 (draft) · for [OpenWorld Format](SPEC.md) 0.19 · [changes](CHANGELOG-PLAY.md) · machine-readable schema in [`schema/play.schema.json`](schema/play.schema.json) · reference implementation in [openworld-core](https://github.com/openworld-format/core) (`openworld-core/play`)
 
 ## Contents
 
@@ -94,8 +94,8 @@ A play file is one JSON document (RFC 8259), UTF-8, whose name SHOULD end in `.p
 ```json
 {
   "format": "openworld-play",
-  "play": "0.3",
-  "world": { "title": "Brackenford", "version": "0.18", "sha256": "2f0d…aa0" },
+  "play": "0.4",
+  "world": { "title": "Brackenford", "version": "0.19", "sha256": "2f0d…aa0" },
   "start": "08:00",
   "characters": [ { "id": "tamsin", "name": "Tamsin Reed", "ext": { "my-host": { "sheet": "c-17" } } } ],
   "log": [ { "do": "form", "party": "company", "characters": ["tamsin"], "place": "bf-cave-mouth" } ]
@@ -540,7 +540,7 @@ A place that is a `passages` shell (§6.2) is replaced by the one SPEC §13.4 gi
 
 ## 11. Versioning
 
-Play has its own version, `<major>.<minor>.<patch>`, in the header of this document; it is **0.3.0**. It is not the version of the format (SPEC §16.1). A play file says `"play": "<major>.<minor>"`.
+Play has its own version, `<major>.<minor>.<patch>`, in the header of this document; it is **0.4.0**. It is not the version of the format (SPEC §16.1). A play file says `"play": "<major>.<minor>"`.
 
 - A **patch** version only clarifies. A **minor** version only adds: new optional keys, new actions, new named characteristics. A log valid in `x.y` is valid in `x.(y+1)`. Before 1.0 this is not guaranteed: a `0.y` version MAY change or remove anything, and says so in [CHANGELOG-PLAY.md](CHANGELOG-PLAY.md).
 - A consumer MUST read a file of the version it implements. It SHOULD read one of the same major version and a higher minor, and then **stops at the first action it does not know** (§5.2): what an unknown action changes cannot be guessed, and what follows would rest on it. It MAY refuse a different major version, and SHOULD say why.
