@@ -148,7 +148,7 @@ A **check** says how something is found, opened, avoided or resisted. It is eith
 
 - an object `{ skill, dc, note? }`: `skill` is a non-empty string in the author's language, `dc` an integer ≥ 0, `note` a string. Example: `{ skill: Investigation, dc: 15 }`;
 - or a non-empty string when the structure does not fit. Example: `"automatic if the party carries a light"`;
-- or, from 0.19, a **condition** (§10.12), which is passed when it holds and failed when it does not, with no roll. Example: `{ object: iron-key, is: taken }`.
+- or, from 0.19, a **condition** (§10.12), which is passed when it holds and failed when it does not, with no roll. Example: `{ has: iron-key }`.
 
 A program can run the object form and the condition form, and not the text (§10.15).
 
@@ -340,8 +340,8 @@ A location is any place that can be visited.
 | `surface` | surface (§8.10) | How the hex map its places are drawn on joins up with itself: a cylinder, or a sphere. Without one, the map is flat. Since 0.14. |
 | `grid` | grid (§4.8) | Cell size. Inherited (§7.3). |
 | `orientation` | orientation (§4.8) | Which way is up in the drawings. Inherited (§7.3). |
-| `variants` | list of `{ when, text, append? }` | Text that depends on state, in place of the `description` (§10.18). Since 0.19. |
-| `on` | map: `enter`, `search`, `listen`, `rest`, `look` → list of reactions | What the place does when the party enters it or does a generic action there (§10.16). Since 0.19. |
+| `variants` | list of `{ if, text, append? }` | Text that depends on state, in place of the `description` (§10.18). Since 0.19. |
+| `on` | map: `search`, `listen`, `rest`, `look` → list of reactions | What the place does when the players do a generic action there (§10.16). Since 0.19. |
 
 `legend` MUST NOT appear without `shape`, `origin` without `shape` or (from 0.9) `site` (§7.4), `level` without `origin`, and `footprint` without `site` and `origin`, or with `shape`. A group (§7.7) has no `shape` and no `origin`.
 
@@ -825,7 +825,7 @@ The passage's `description` says what it is ("a narrow, damp tunnel"). A side's 
 | `visibility` | `visible` (default), `hidden` | Hidden from this end only |
 | `discovery` | check | How it is found from this end |
 | `revealed_by` | `other-side`, or the id of an event | What reveals a hidden side: opening it from the other end, or the event |
-| `variants` | list of `{ when, text, append? }` | Text that depends on state, in place of this side's `description` (§10.18). Since 0.19. |
+| `variants` | list of `{ if, text, append? }` | Text that depends on state, in place of this side's `description` (§10.18). Since 0.19. |
 
 - Use a compass direction when the exit is in a wall or an edge (a door in the south wall), `up`/`down` for stairs, ladders and trapdoors, and `in`/`out` only when no compass direction applies.
 - Each side has its own direction. The two are often opposite but need not be: a corridor that bends, stairs that go `down` from one end and leave `e` at the other.
@@ -1093,10 +1093,10 @@ light: { source: brazier }
 
 ### 10.12 Conditions
 
-*Since 0.19.* The prose fields of this section (`trigger`, `effect`, `interactions`, `behavior`, a check written as text) are for a person: a DM who reads them and decides. An author MAY write, **beside** the prose, a structured version that a program can run without a DM: conditions (this section), effects and reactions (§10.13), triggers (§10.14), checks (§10.15), the generic actions of a place (§10.16), the actions of a fixture (§10.17), text that depends on state (§10.18), and what an npc knows and may do (§10.19). How a host runs them is §10.20.
+*Since 0.19.* The prose fields of this section (`trigger`, `effect`, `interactions`, `behavior`, a check written as text) are for a person: a DM who reads them and decides. An author MAY write, **beside** the prose, a structured version that a program can run without a DM: conditions (this section), effects and reactions (§10.13), triggers (§10.14), checks (§10.15), the generic actions of a place (§10.16), the actions of a fixture (§10.17), text that depends on state (§10.18), and what an npc knows and may do (§10.19). How a host runs them is in PLAY.md §6.6 (§10.20).
 
 - **The prose stays.** When both are there, the structured version is what a program runs and the prose is what a person reads. They SHOULD say the same thing. A program never reads the prose to decide anything. A world with none of this means what it meant before, and a consumer that does not know it ignores it (§16.1) and shows the prose.
-- **Names, not rules** (§1.3, goal 5). Conditions and effects speak only of what the format already names: places, passages, loot, creatures, traps, events, light, and what the party knows. None speaks of hit points, damage, armour or any other statistic, so a world for a game that tracks sanity instead is written the same way. What the game system decides stays with the host and the system: how a check is rolled, what a failed save costs. The author names it in a check (`{ skill, dc }`, in the system's own words), in the text of a `show` effect, or in `ext` (§16.2), which an effect MAY carry for the host.
+- **Names, not rules** (§1.3, goal 5). Conditions and effects speak only of what the format already names: places, passages, loot, creatures, traps, events, light, and what the party knows. None speaks of hit points, damage, armour or any other statistic, so a world for a game that tracks sanity instead is written the same way. What the game system decides stays with the host and the system: how a check is rolled, what a failed save costs. The author names it in a check (`{ skill, dc }`, in the system's own words), in the text of a `show` effect, or in `ext` (§16.2), which an effect MAY carry for the host. A world is therefore fully runnable only by a host that knows the system whose data it carries (the skills of its checks, its `ext.<system>`); any other host runs the structure and asks a person for the rest.
 - **Out of scope.** Stat blocks and item rules (§1.4), goals, endings and win or lose, and dialogue trees. Nothing here says that the game is won or lost.
 
 A **condition** is an object with one key. (It has nothing to do with the `conditions` of a location, which are free text: fog, silence.)
@@ -1107,14 +1107,14 @@ A **condition** is an object with one key. (It has nothing to do with the `condi
 | `any` | list of conditions | at least one is true |
 | `not` | condition | it is false |
 | `object`, with `is` | an id, and a state or a list of states | the object is in that state, or in one of them |
-| `has_item` | string | the party has an item with that name or catalog hint |
+| `has` | loot id | the party took the loot and still holds it |
 | `known` | id | the party has visited, found, seen or been given it |
 | `first_visit` | location id | the party is on its first visit there |
 | `at` | location id | the party's place is that location or is within it |
 | `light` | `dark`, `dim`, `bright`, or a list of them | the light at the party's place is one of them |
 | `night` | boolean | it is night for the party (`true`), or day (`false`) |
 
-States, by type of object. Each is how the object is **now** (§5.3):
+States, by type of object. Each is how the object is **now** (§5.3), for the whole game:
 
 | Object | States |
 | --- | --- |
@@ -1125,17 +1125,17 @@ States, by type of object. Each is how the object is **now** (§5.3):
 | loot | `taken` |
 | event | `happened`, only for an event with `repeat: once` (§10.7) |
 
-- `has_item` is true when the party took (`taken`) a loot with an item entry (§10.2) whose `name` or `catalog` equals the string, ignoring case. A host that keeps its own inventory MAY answer from it: an item used up or given away is the host's.
+- **`has` and `taken`.** `{ object: key, is: taken }` is the world's flag: some party took it, and it says nothing of which. `{ has: key }` is the party's: **this party** took it (a `take` of its in the log) and **still holds** it (no later `place` of it moved it away). It is derived from the log, like the rest of what a party knows (PLAY.md §4, `held`), and names an id, never an item name. Use `has` for a key, a lantern, a letter.
 - `known` is true when the id is in the party's `visited`, `found`, `seen` or `given` (PLAY.md §4). For a passage, finding one of its hidden sides counts.
 - `first_visit` is true from the time the party first comes to be in the location, or within it, until its place is outside it. It is a fact of the party's log, not of the world (PLAY.md §4, `first`).
-- `light` is the level of light at the middle cell of the party's place, as PLAY.md §8.4 works it out, with `daylight` made `bright` or `dark` by the party's time of day. A place whose light is unstated matches none.
-- What needs a party (`has_item`, `known`, `first_visit`, `at`, `light`, `night`) is false for a consumer that has none, such as a viewer of a world as prepared.
+- `light` is the level of light at the party's place: its own `light` (§7.8), `daylight` made `bright` or `dark` by the party's time of day (PLAY.md §8.3). On a plan, PLAY.md §8.4 raises it at the middle cell of the place by the sources that burn and the lights the party carries; **a place with no cells has only its own `light`**. The lights a party carries count only when the host gives them, as §8.4 says. A place whose light is unstated matches none.
+- What needs a party (`has`, `known`, `first_visit`, `at`, `light`, `night`) is false for a consumer that has none, such as a viewer of a world as prepared.
 
 ```yaml
 if:
   all:
     - { object: ogre, is: dead }
-    - not: { has_item: Lantern }
+    - not: { has: lantern }
 ```
 
 ### 10.13 Effects and reactions
@@ -1147,19 +1147,19 @@ if:
 | `open`, `close`, `lock`, `unlock` | `passage` | the action of that name |
 | `light`, `put-out` | `source` | the action of that name |
 | `take` | `loot` | `take`: the party takes it. A loot an npc gives is taken the same way |
-| `trigger`, `arm`, `disarm` | `trap` | the action of that name (`trigger` runs the trap, §10.20) |
-| `happen` | `event` | `happen` (it runs the event, §10.20) |
+| `trigger`, `arm`, `disarm` | `trap` | the action of that name |
+| `happen` | `event` | `happen`; the event then runs (PLAY.md §6.6) |
 | `kill`, `revive`, `knock-out`, `wake`, `capture`, `release` | `target` (a mob or an npc) | the action of that name |
-| `remove` | `target` (a mob or an npc) | `remove`: it is gone, nobody knows where |
 | `set-attitude` | `target`, `attitude` | `set-attitude` |
-| `place` | `object`, `parent` | `place`: it is moved. This puts a mob or npc, and what they carry, where it is |
-| `find` | `target`, `side`? | `find`: reveal a hidden thing to the party |
-| `see` | `target` | `see`: the party sees a clue or a place |
+| `remove` | `object` (a mob or an npc) | `remove`: it is gone, nobody knows where |
+| `place` | `object` (a contained object), `parent` | `place`: it is moved, with what it carries. A loot moved away is no longer held |
+| `find` | `target` (a hidden object, a trap or a passage), `side`? | `find`: reveal a hidden thing to the party |
+| `see` | `target` (a clue or a location) | `see` |
 | `give` | `document` | `give` |
 | `go` | `to`, `minutes`? | `go`, with no `travel`: the party is moved (a pit, a portal) |
 | `wait` | `minutes` | `wait`: time passes |
 | `show` | `text` (Markdown) | nothing. The host shows the text to the party (§4.2) |
-| `roll` | `table` | `encounter`, for the entry the roll gives, if any. The host rolls (PLAY.md §6.3) |
+| `roll` | `table` | the roll of PLAY.md §8.2 on that table, with its `chance` if it has one, and the `encounter` action for the entry it gives, if any (PLAY.md §6.3) |
 
 No other action is an effect: not those of characters and parties, nor `forget`, `split-group` and `add`, nor `encounter` (use `roll`). An effect never changes a number the format does not have: damage, healing and the like are said in a `show` and, for the host, in its `ext`.
 
@@ -1172,13 +1172,13 @@ A **reaction** is what holds effects. All of its keys are optional but one of `t
 | `then` | list of effects | Run when `if` holds and the check, if any, is passed. |
 | `fail` | list of effects | Run when `if` holds and the check is failed. Only with a `check`. |
 
-The effects of a list run in order. Where a reaction sits:
+The effects of a list run in order. **The play actions of a branch are all or nothing**: the host checks that every one of them applies, each after the ones before it, before it writes any (PLAY.md §6.6). When one does not, none is written, no `show` of the branch is shown, and nothing happens: `fail` is for a failed check and is not run in its place. Where a reaction sits:
 
 | Where | Fields | It runs when |
 | --- | --- | --- |
-| event (§10.7) | `when`, `if`, `check`, `then`, `fail` | its trigger happens (§10.14), or an effect makes it happen |
-| trap (§10.5) | `when`, `if`, `then`, `fail` | its trigger happens. Its `save` is the check. |
-| location (§10.16) | `on` | the party enters, or does a generic action there |
+| event (§10.7) | `when`, `if`, `check`, `then`, `fail` | its trigger happens (§10.14), or an effect or the GM makes it happen |
+| trap (§10.5) | `when`, `if`, `then`, `fail` | its trigger happens, or an effect or the GM triggers it. Its `save` is the check. |
+| location (§10.16) | `on` | the players do a generic action there |
 | fixture (§10.17) | `actions` | the players choose that action |
 | npc (§10.19) | `may` | the host has the npc do it |
 
@@ -1186,16 +1186,16 @@ A `then` that shows the text of an outcome is how a door that will not open, a t
 
 ### 10.14 Triggers
 
-*Since 0.19.* The `when` of an event or a trap says what makes it happen. It is an object with `do`, and what else it needs:
+*Since 0.19.* The `when` of an event or a trap says what makes it happen. It is an object with `do`, and what else it needs. **A key left out matches any value.**
 
 | `do` | Other keys | Happens when |
 | --- | --- | --- |
-| a play action (PLAY.md §6), or a list of them | fields of that action, each an id | that action is written, for any party, with those values. Not named, not compared. |
-| `enter` | `place` | the party comes to be in the location, or within it, when it was neither before. Also when a party is formed there. When it comes into a place within several that it was outside, each is entered, from the outermost in. |
-| `blocked` | `passage` | the party tries to open or cross the passage and cannot: it is `locked` or `barred`, or `flow` is the other way. No action is written. |
+| a play action (PLAY.md §6), or a list of them | the fields of that action, as §10.13 gives them, each an id (`attitude` a value, `side` `a` or `b`); with a list, fields that belong to every action of it | that action is written, for any party, with those values |
+| `enter` | `place` | the party comes to be in the location, or within it, when it was neither before. Also when a party is formed there. When it comes into a place within several that it was outside, each is entered, from the outermost in. A `go` with `travel` enters only its destination: the places along the way are visited, not entered. |
+| `blocked` | `passage` | the party tries to open or cross the passage and cannot (PLAY.md §6.6): no way past is left once its `key` and `lock` have had their say, it is `barred`, or `flow` is the other way. No action is written. |
 | `clock` | `after` (minutes above 0) | an action (`go`, `wait`) moves the party's clock from before `after` to `after` or later (PLAY.md §4). |
 
-Examples: `{ do: take, loot: iron-key }`; `{ do: [kill, knock-out, capture], target: ogre }` (the ogre is defeated); `{ do: open, passage: vault-door }`; `{ do: enter, place: crypt }`. The first time the party enters a place is a condition (`first_visit`, §10.12), not a trigger of its own.
+Examples: `{ do: take, loot: iron-key }`; `{ do: [kill, knock-out, capture], target: ogre }` (the ogre is defeated); `{ do: open, passage: vault-door }`; `{ do: enter, place: crypt }`. An event that tells the first visit is `when: { do: enter, place: crypt }` with `if: { first_visit: crypt }`. Its `repeat` and `happened` say whether it can happen again. A place that tells something each time is an event with `repeat: each`.
 
 A trap that goes off on entering a room has `when: { do: enter, place: room }`. A trap on a chest is set off by an effect: `{ do: trigger, trap: chest-trap }`, in the action that opens the chest. The prose `trigger` of an event or a trap stays, for people.
 
@@ -1204,12 +1204,12 @@ A trap that goes off on entering a room has `when: { do: enter, place: room }`. 
 *Since 0.19.* A check (§4.3) is now one of three forms:
 
 1. a **text**, such as `"automatic if the party carries a light"`. A program cannot run it;
-2. an **object** `{ skill, dc, note? }`. The host rolls it, by the rules of its game system. `skill` is the author's word, `dc` the difficulty, both as the system says them; this format has no list of skills and does not say how a roll is made. A host that does not know the skill treats it as a text;
-3. a **condition** (§10.12), such as `{ object: iron-key, is: taken }`. It needs no roll: it is passed when it holds and failed when it does not.
+2. an **object** `{ skill, dc, note? }`. The host rolls it, by the rules of its game system. `skill` is the author's word, `dc` the difficulty, both as the system says them; this format has no list of skills and does not say how a roll is made, or who rolls it for a party: that is the host's. A host that does not know the skill treats it as a text;
+3. a **condition** (§10.12), such as `{ has: iron-key }`. It needs no roll: it is passed when it holds and failed when it does not.
 
 Forms 2 and 3 are **runnable**. For a check of form 1 the host asks the player, or the DM, whether it was passed, and goes on with the answer. It is not an error, and a world may keep all its checks as text.
 
-Where checks are: `discovery`, `detect`, `disarm`, `save`, `lock`, and the `check` of a reaction. The result of a roll is not written in the log, only what follows from it: the effects of `then` or `fail`. Whether a failed check may be tried again is the game system's, or the author's: guard the reaction with an event that happens once.
+Where checks are: `discovery`, `detect`, `disarm`, `save`, `lock`, and the `check` of a reaction. The result of a roll is not written in the log, only what follows from it: the effects of `then` or `fail`. A failed `discovery` or `detect` may be tried again by another search (§10.16), which takes time; for a check of a reaction, guard it with an event that happens once if it must not be tried again. How a locked passage and a trap's `disarm` are tried is in PLAY.md §6.6.
 
 ### 10.16 Generic actions of a place
 
@@ -1222,15 +1222,15 @@ Where checks are: `discovery`, `detect`, `disarm`, `save`, `lock`, and the `chec
 | `rest` | rests or camps. How long, and what it restores, is the host's (it writes `wait`) |
 | `look` | takes the place in again: the host shows its text (§10.18) |
 
-A location MAY have `on`, an object whose keys are `enter` (what happens when the party enters the place, §10.14) and these four. Each value is a list of **reactions** (§10.13), each with an optional `target`: the id of an object in the place, or of a passage that has the place as an end (§15.2, rule 8), which the party aims the action at: "listen at the north door", "search the altar". A reaction with a `target` answers only an action aimed at it; one without answers an action aimed at the place as a whole. `enter` and `rest` have no `target`. Every reaction of the key whose `target` fits and whose `if` holds runs, in order.
+A location MAY have `on`, an object whose keys are these four. Each value is a list of **reactions** (§10.13), each with an optional `target`: the id of an object in the place, or of a passage that has the place as an end (§15.2, rule 8), which the party aims the action at: "listen at the north door", "search the altar". A reaction with a `target` answers only an action aimed at it; one without answers an action aimed at the place as a whole. `rest` has no `target`. Every reaction of the key whose `target` fits and whose `if` holds runs, in order. (What happens when the party **enters** a place is an event with `when: { do: enter, … }`, §10.14.)
 
-**Search and the checks of what is hidden.** When the party searches a place, the host does these, in order:
+**Search and the checks of what is hidden.** When the party searches, the host writes the `wait` that the search took (the game's, §10.15), then:
 
-1. For each hidden thing the party has not found, in the place (objects whose parent is the place, and what is inside them, but not in another location; the hidden sides, from this place, of its passages; with a `target`, only what is in the target), the host runs its check: the `discovery` of an object or a side, the `detect` of a trap (§10.15). Passed: it writes `find` (with the `side`, for a side of a passage). A hidden thing with no check is not found by searching: it needs a `revealed_by` or an effect. A `dm-only` thing is never found.
+1. For each hidden thing the party has not found, in range, it runs its check: the `discovery` of an object or a side, the `detect` of a trap (§10.15). Passed: it writes `find` (with the `side`, for a side of a passage). A hidden thing with no check is not found by searching: it needs a `revealed_by` or an effect. A `dm-only` thing is never found. **In range** for a search of the place: the objects whose parent is the place, and what is inside them (but not in another location), and the hidden sides, from this place, of its passages. For a search with a `target`: the target itself, what is inside it, and, when it is a passage, the traps and objects whose parent is that passage and its hidden side from this place. A trap that sits on a passage is therefore found by searching that passage, and not by searching the room.
 2. It runs the reactions of `on.search` that answer.
-3. If nothing was found and no reaction ran, the host says that nothing was found, in its own words.
+3. If nothing was found and no reaction ran (none whose `if` held), the host says that nothing was found, in its own words.
 
-A place with nothing hidden and no `on.search` therefore needs nothing written. `listen`, `rest` and `look` run only their reactions: a `listen` that reveals the ogre behind a door is `{ target: north-door, then: [{ do: see, target: ogre-behind-door }] }`.
+A place with nothing hidden and no `on.search` therefore needs nothing written. `listen`, `rest` and `look` run only their reactions: a `listen` that reveals the ogre behind a door is `{ target: north-door, then: [{ do: find, target: ogre }] }`. A search that failed may be tried again; each try is a new search, with its own `wait`.
 
 ### 10.17 Fixture actions
 
@@ -1241,16 +1241,16 @@ A place with nothing hidden and no `on.search` therefore needs nothing written. 
 | `name` | string | REQUIRED. What the players see. Unique among the actions of the fixture. |
 | `about` | Markdown | What it is, for people (and for a program that has to explain it). |
 
-A host offers the actions of a fixture the party can see (it is not hidden, or the party found it) in the party's place or at the fixture's, when the action's `if` holds, or has none. When the players choose one, the host runs it. An action that is always allowed has no `if`. The prose `interactions` stays, for people.
+A host offers the actions of a fixture when the fixture is **in the party's place**, or **at a passage of it**: its `parent` is the place, or an object inside the place (not in another location), or a passage that has the place as an end; and the party can see it (it is not hidden and unfound, nor `dm-only`, nor in a creature that is not defeated; PLAY.md §9). It offers an action when its `if` holds, or has none. An action that is always allowed has no `if`. When the players choose one, the host runs it. The prose `interactions` stays, for people.
 
 ### 10.18 Text that depends on state
 
-*Since 0.19.* A location, and a side of a passage, MAY have `variants`: a list of `{ when, text, append? }`, `when` a condition (§10.12), `text` Markdown (§4.2). They say what the players read when it depends on state: the first visit and the later ones, after the ogre is dead, with the chest opened, in the dark.
+*Since 0.19.* A location, and a side of a passage, MAY have `variants`: a list of `{ if, text, append? }`, `if` a condition (§10.12), `text` Markdown (§4.2). They say what the players read when it depends on state: the first visit and the later ones, after the ogre is dead, with the chest opened, in the dark.
 
 The text of a location is worked out each time the host shows it, for the party that sees it:
 
-1. The **base** is the `text` of the first variant, in order, that has no `append` and whose `when` holds. When none does, it is the `description`.
-2. Then each variant with `append: true` whose `when` holds follows, in order, after the base.
+1. The **base** is the `text` of the first variant, in order, that has no `append` and whose `if` holds. When none does, it is the `description`.
+2. Then each variant with `append: true` whose `if` holds follows, in order, after the base.
 
 For a side, the same with the side's `description`. A variant replaces the `description` whole, read-aloud callout included, so it brings its own `> [!read]` (§4.2); the callout in a `text` is read aloud like any. `notes` do not change. Because a consumer from before 0.19 shows only the `description`, the `description` SHOULD be a text that stands alone.
 
@@ -1259,11 +1259,11 @@ description: |
   > [!read]
   > A low crypt. Dust, and the smell of old stone.
 variants:
-  - when: { first_visit: crypt }
+  - if: { first_visit: crypt }
     text: |
       > [!read]
       > Your torches shiver as you step down. Something has scratched the walls from the inside.
-  - when: { object: ogre, is: dead }
+  - if: { object: ogre, is: dead }
     append: true
     text: The ogre lies where it fell.
 ```
@@ -1274,22 +1274,18 @@ variants:
 
 **`knows`** is a list of what the npc can reveal. Each entry has exactly one of `fact` (Markdown: something the npc can say, which is not an object) or `clue` (the id of a clue, usually one the npc carries, §6.3), and an optional `if` (condition): "only if friendly" is `{ object: innkeeper, is: [friendly, allied] }`. Without `if`, it can always be revealed. When the npc reveals a clue, the host writes `see`. A clue that is the child of the npc, and is in no entry, is something it can reveal with no condition.
 
-**`may`** is a list of what the npc is allowed to cause, each a reaction (§10.13) with a `name` and an `about`, as a fixture action has (§10.17): "give the key" with `if` friendly and `then: [{ do: take, loot: cellar-key }]`; "turn hostile" with `then: [{ do: set-attitude, target: innkeeper, attitude: hostile }]`; "open the vault" (`unlock`); "raise the alarm" (`happen`). Each runs only when the host has the npc do it, and then as any reaction does (§10.20).
+**`may`** is a list of what the npc is allowed to cause, each a reaction (§10.13) with a `name` and an `about`, as a fixture action has (§10.17): "give the key" with `if` friendly and `then: [{ do: take, loot: cellar-key }]`; "turn hostile" with `then: [{ do: set-attitude, target: innkeeper, attitude: hostile }]`; "open the vault" (`unlock`); "raise the alarm" (`happen`). Each runs only when the host has the npc do it, and then as any reaction does (PLAY.md §6.6).
 
-**The conversation itself is outside this format.** A human DM plays the npc, or a program does, such as a language model given the npc's `description`, `personality`, `goals`, `knows` and `may`. The format holds no dialogue, no tree of replies, no prompt, and does not say how a reply is chosen. It says only what the npc can reveal and what it may cause. What a model *says* is not in the log. What it *does* to the world is applied as one of the effects of `may` (or a log action the host writes on its own authority): an effect the world knows about. A host that plays without a DM SHOULD NOT let the npc change the world in any other way.
+**The conversation itself is outside this format.** A human DM plays the npc, or a program does, such as a language model given the npc's `description`, `personality`, `goals`, `knows` and `may`. The format holds no dialogue, no tree of replies, no prompt, and does not say how a reply is chosen. It says only what the npc can reveal and what it may cause. What a model *says* is not in the log. What the conversation may change is limited:
+
+- the npc's **own `attitude`**: the DM or the model may have the host write `set-attitude` for that npc as the conversation goes (it warms to the party, it takes offence), with no entry in `may`;
+- anything else only through an entry of `may` (or a log action the host writes on its own authority, as the GM can).
+
+A host that plays without a DM SHOULD NOT let the npc change the world in any other way.
 
 ### 10.20 Running reactions
 
-*Since 0.19.* A **host** runs reactions: a consumer that plays a game (PLAY.md). A replay never does (PLAY.md §7): the effects of a reaction are written in the log as the actions they are, and replaying the log applies them like any other. So a reaction needs no dice in a replay, and the game stays the same on every replay.
-
-In short; PLAY.md §6.6 gives it exactly.
-
-1. Something happens for a party: an action is written, the party enters a place or finds a passage blocked, its clock passes a time, or the players choose a generic action, a fixture action, or the host has an npc act.
-2. The host collects the reactions that answer: events and traps whose `when` matches, the `on` of the places, the chosen action. It runs them one after another, in the order of the world.
-3. For each: it tests `if`; for an event it writes `happen` first (once, if `repeat: once`), for a trap `trigger` (only if `armed`); it runs the `check`, if any, and takes `then` or `fail`; it writes each effect as an action for the party, in order, and shows the `show` texts.
-4. What it wrote can set off more reactions. Each reaction runs at most once for one happening.
-
-A host that runs `then` does not also show the prose `effect`; a host with a DM to read it shows the prose and leaves the effects to the DM.
+*Since 0.19.* A **host** runs reactions: a consumer that plays a game (PLAY.md). How, exactly, is PLAY.md §6.6: what a happening is, which reactions answer, in what order they run, and how their effects become the actions of the log. A replay runs no reaction (PLAY.md §7), so a game replays the same each time.
 
 ## 11. Templates and instances
 
@@ -1482,9 +1478,9 @@ These rules need the whole world. A document that breaks one is not conforming.
 24. The attributes added in 0.17 (`taken`, `alive`, `captured`, `happened`, `used`, `day`, `game`, and `attitude` on a mob, or `wary` or `allied` as a value) are not used in a world that declares an earlier version. The `used` of an encounter table (§10.8) is only in `sequence` mode, has no index repeated and none at or above the number of its entries once `from` is resolved (§11).
 25. `conscious` (from 0.18) is not used in a world that declares an earlier version.
 26. The structure of §10.12 to §10.19 (from 0.19: `when`, `if`, `check`, `then` and `fail` on an event or a trap, `on`, `variants`, `actions`, `knows`, `may`, and a check that is a condition) is not used in a world that declares an earlier version.
-27. Every id in a condition, an effect, a trigger, a `target` of a reaction and a `clue` of `knows` exists, and is of a type the key needs (from 0.19, once `from` is resolved): `passage` a passage; `source` a fixture or a loot with a `light`; `loot` a loot; `trap` a trap; `event` an event; `document` a document; `table` an encounter table; `place`, `first_visit`, `at` and `to` a location that is not a template; `clue` a clue; the `target` of `kill`, `revive`, `knock-out`, `wake`, `capture`, `release`, `remove` and `set-attitude` a mob or an npc, that of `find` a hidden object, a trap or a passage, and that of `see` a clue or a location; the `object` and `parent` of `place` as PLAY.md §6.4 asks. The `object` of a condition has a type that has the state (§10.12).
+27. Every id in a condition, an effect, a trigger, a `target` of a reaction and a `clue` of `knows` exists, and is of a type the key needs (from 0.19, once `from` is resolved): `passage` a passage; `source` a fixture or a loot with a `light`; `loot` and `has` a loot; `trap` a trap; `event` an event; `document` a document; `table` an encounter table; `place`, `first_visit`, `at` and `to` a location that is not a template; `clue` a clue; the `target` of `kill`, `revive`, `knock-out`, `wake`, `capture`, `release` and `set-attitude` a mob or an npc, that of `find` a hidden object, a trap or a passage, and that of `see` a clue or a location; the `object` of `remove` a mob or an npc, that of `place` a contained object, and the `parent` of `place` as PLAY.md §6.4 asks. The `object` of a condition has a type that has the state (§10.12). In a trigger, each key belongs to the action named by `do`.
 28. The state of `is` fits the type of the object (§10.12, from 0.19), and `happened` names an event with `repeat: once`.
-29. A `fail` is next to a `check`, and the `fail` of a trap next to a `save` (from 0.19). The `target` of a reaction in `on` (§10.16) is an object whose `parent` chain reaches the location, or a passage with the location as an end, and is not under `enter` or `rest`. The `name` of an action of a fixture or of an npc's `may` is unique within that object. (The schema checks that `fail` has a `check`, that `on` is on a location and that each effect has the fields of its `do`.)
+29. A `fail` is next to a `check`, and the `fail` of a trap next to a `save` (from 0.19). The `target` of a reaction in `on` (§10.16) is an object whose `parent` chain reaches the location, or a passage with the location as an end, and is not under `rest`. The `name` of an action of a fixture or of an npc's `may` is unique within that object. (The schema checks that `fail` has a `check` in an event or an action, that `on` is on a location, that a trigger's keys belong to its `do`, and that each effect has the fields of its `do`. It cannot see a trap's `save`.)
 
 ### 15.3 Warnings
 
@@ -1500,6 +1496,7 @@ A document with warnings is conforming. Linters SHOULD report them; editors SHOU
 8. A location with no `name` that is not a part of a named group (from 0.12, §7.7): it can only be shown as "Location".
 9. Two or more encounter tables with `travel` (from 0.15, after §11) in one place, that is, with the same `parent` (§10.8). The first counts (§13.11).
 10. Two passages named by one `legend` list (from 0.16, §8.7) on the same side of the same cell. Consumers draw both.
+11. An effect that can never apply (from 0.19, §10.13): `lock` or `close` of a passage of nature `opening` (§9.4), `light` or `put-out` of a light source that is `fixed` (§10.11). Its branch would never be written (PLAY.md §6.6).
 
 ### 15.4 Reference tools
 
@@ -1703,8 +1700,8 @@ A full example world, *Brackenford*, written for this format, is in [`examples/b
 | **Cylinder**, **sphere** | Hex maps that join up with themselves (§8.10) |
 | **Defeated** | A mob or npc that is dead, unconscious or captured; what a mob carries is then reachable (§10.1) |
 | **Document** | Something handed to the players, which they keep; the clues it holds are learned by reading it (§10.10) |
-| **Effect** | One thing that happens: a play action without its party, `show` or `roll` (§10.13) |
 | **Door** | A passage drawn on a cell with an outer edge, other than stairs and the like going up or down (§8.7) |
+| **Effect** | One thing that happens: a play action without its party, `show` or `roll` (§10.13) |
 | **Light** | How lit a place is (`bright`, `dim`, `dark`, `daylight`, §7.8), or what a source gives (§10.11, §13.12) |
 | **Light source** | A fixture or loot with a `light`: a lamp, a brazier, a fireplace (§10.11) |
 | **Leftover** | What remains of the progress towards the next roll when a journey ends; kept per party in play (PLAY.md §8.2) |
@@ -1725,7 +1722,6 @@ A full example world, *Brackenford*, written for this format, is in [`examples/b
 | **Log** | The ordered actions of a game; the truth, from which a game's copy and the parties derive (PLAY.md) |
 | **Party** | Characters who act together, with a place, a clock and what they know (PLAY.md §4) |
 | **Play** | What happens in a game: its characters, parties and log (PLAY.md) |
-| **Variant** | Text for a place or a side that is shown instead of its `description` when a condition holds (§10.18) |
 | **World as prepared** | A world as its author published it, before anyone plays; a game never changes it (§5.3) |
 | **Reaction** | `if`, `check`, `then` and `fail`: what happens, under what condition, with what check (§10.13) |
 | **Root** | The one location without a parent |
@@ -1735,3 +1731,4 @@ A full example world, *Brackenford*, written for this format, is in [`examples/b
 | **Template** | An object made to be reused, with `template: true` (§11) |
 | **Trigger** | The `when` of an event or a trap: what makes it happen (§10.14) |
 | **Unbounded** | A location with `bounded: false`, left freely into its neighbours (§7.5) |
+| **Variant** | Text for a place or a side that is shown instead of its `description` when a condition holds (§10.18) |

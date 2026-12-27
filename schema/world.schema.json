@@ -147,7 +147,7 @@
           },
           "additionalProperties": false
         },
-        { "type": "object", "required": ["has_item"], "properties": { "has_item": { "type": "string", "minLength": 1 } }, "additionalProperties": false },
+        { "type": "object", "required": ["has"], "properties": { "has": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
         { "type": "object", "required": ["known"], "properties": { "known": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
         { "type": "object", "required": ["first_visit"], "properties": { "first_visit": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
         { "type": "object", "required": ["at"], "properties": { "at": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
@@ -169,8 +169,9 @@
         { "type": "object", "required": ["do", "loot"], "properties": { "do": { "const": "take" }, "loot": { "$ref": "#/$defs/id" }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
         { "type": "object", "required": ["do", "trap"], "properties": { "do": { "enum": ["trigger", "arm", "disarm"] }, "trap": { "$ref": "#/$defs/id" }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
         { "type": "object", "required": ["do", "event"], "properties": { "do": { "const": "happen" }, "event": { "$ref": "#/$defs/id" }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
-        { "type": "object", "required": ["do", "target"], "properties": { "do": { "enum": ["kill", "revive", "knock-out", "wake", "capture", "release", "remove"] }, "target": { "$ref": "#/$defs/id" }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do", "target"], "properties": { "do": { "enum": ["kill", "revive", "knock-out", "wake", "capture", "release"] }, "target": { "$ref": "#/$defs/id" }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
         { "type": "object", "required": ["do", "target", "attitude"], "properties": { "do": { "const": "set-attitude" }, "target": { "$ref": "#/$defs/id" }, "attitude": { "$ref": "#/$defs/attitude" }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do", "object"], "properties": { "do": { "const": "remove" }, "object": { "$ref": "#/$defs/id" }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
         { "type": "object", "required": ["do", "object", "parent"], "properties": { "do": { "const": "place" }, "object": { "$ref": "#/$defs/id" }, "parent": { "$ref": "#/$defs/id" }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
         { "type": "object", "required": ["do", "target"], "properties": { "do": { "const": "find" }, "target": { "$ref": "#/$defs/id" }, "side": { "enum": ["a", "b"] }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
         { "type": "object", "required": ["do", "target"], "properties": { "do": { "const": "see" }, "target": { "$ref": "#/$defs/id" }, "ext": { "$ref": "#/$defs/ext" } }, "additionalProperties": false },
@@ -184,41 +185,27 @@
     "effects": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/effect" } },
 
     "trigger": {
-      "description": "Since 0.19. What sets an event or a trap off: a play action that was written, or one of three happenings (enter, blocked, clock). See SPEC.md §10.14.",
+      "description": "Since 0.19. What sets an event or a trap off: a play action that was written (a key left out matches any value), or one of three happenings (enter, blocked, clock). See SPEC.md §10.14.",
       "oneOf": [
         { "type": "object", "required": ["do", "place"], "properties": { "do": { "const": "enter" }, "place": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
         { "type": "object", "required": ["do", "passage"], "properties": { "do": { "const": "blocked" }, "passage": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
         { "type": "object", "required": ["do", "after"], "properties": { "do": { "const": "clock" }, "after": { "type": "number", "exclusiveMinimum": 0 } }, "additionalProperties": false },
-        {
-          "type": "object",
-          "required": ["do"],
-          "properties": {
-            "do": {
-              "description": "One play action, or several of which any will do.",
-              "oneOf": [{ "$ref": "#/$defs/logged" }, { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/logged" } }]
-            },
-            "passage": { "$ref": "#/$defs/id" },
-            "source": { "$ref": "#/$defs/id" },
-            "loot": { "$ref": "#/$defs/id" },
-            "trap": { "$ref": "#/$defs/id" },
-            "event": { "$ref": "#/$defs/id" },
-            "target": { "$ref": "#/$defs/id" },
-            "document": { "$ref": "#/$defs/id" },
-            "object": { "$ref": "#/$defs/id" },
-            "parent": { "$ref": "#/$defs/id" },
-            "to": { "$ref": "#/$defs/id" },
-            "table": { "$ref": "#/$defs/id" },
-            "attitude": { "$ref": "#/$defs/attitude" }
-          },
-          "additionalProperties": false
-        }
+        { "type": "object", "required": ["do"], "properties": { "do": { "oneOf": [{ "enum": ["open", "close", "lock", "unlock"] }, { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["open", "close", "lock", "unlock"] } }] }, "passage": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do"], "properties": { "do": { "oneOf": [{ "enum": ["light", "put-out"] }, { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["light", "put-out"] } }] }, "source": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do"], "properties": { "do": { "oneOf": [{ "enum": ["take"] }, { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["take"] } }] }, "loot": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do"], "properties": { "do": { "oneOf": [{ "enum": ["trigger", "arm", "disarm"] }, { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["trigger", "arm", "disarm"] } }] }, "trap": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do"], "properties": { "do": { "oneOf": [{ "enum": ["happen"] }, { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["happen"] } }] }, "event": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do"], "properties": { "do": { "oneOf": [{ "enum": ["encounter"] }, { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["encounter"] } }] }, "table": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do"], "properties": { "do": { "oneOf": [{ "enum": ["kill", "revive", "knock-out", "wake", "capture", "release", "see"] }, { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["kill", "revive", "knock-out", "wake", "capture", "release", "see"] } }] }, "target": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do"], "properties": { "do": { "oneOf": [{ "enum": ["set-attitude"] }, { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["set-attitude"] } }] }, "target": { "$ref": "#/$defs/id" }, "attitude": { "$ref": "#/$defs/attitude" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do"], "properties": { "do": { "oneOf": [{ "enum": ["find"] }, { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["find"] } }] }, "target": { "$ref": "#/$defs/id" }, "side": { "enum": ["a", "b"] } }, "additionalProperties": false },
+        { "type": "object", "required": ["do"], "properties": { "do": { "oneOf": [{ "enum": ["place"] }, { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["place"] } }] }, "object": { "$ref": "#/$defs/id" }, "parent": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do"], "properties": { "do": { "oneOf": [{ "enum": ["remove"] }, { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["remove"] } }] }, "object": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do"], "properties": { "do": { "oneOf": [{ "enum": ["give"] }, { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["give"] } }] }, "document": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do"], "properties": { "do": { "oneOf": [{ "enum": ["go"] }, { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["go"] } }] }, "to": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+        { "type": "object", "required": ["do"], "properties": { "do": { "oneOf": [{ "enum": ["wait"] }, { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["wait"] } }] } }, "additionalProperties": false }
       ]
     },
-    "logged": {
-      "enum": ["open", "close", "lock", "unlock", "light", "put-out", "take", "trigger", "arm", "disarm", "happen", "encounter", "kill", "revive", "knock-out", "wake", "set-attitude", "capture", "release", "place", "remove", "find", "see", "give", "go", "wait"],
-      "description": "Since 0.19. The play actions (PLAY.md §6) a trigger can wait for."
-    },
-
     "reaction-body": {
       "description": "Since 0.19. The part every reaction has. See SPEC.md §10.13.",
       "type": "object",
@@ -250,8 +237,8 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["when", "text"],
-        "properties": { "when": { "$ref": "#/$defs/condition" }, "text": { "$ref": "#/$defs/markdown" }, "append": { "type": "boolean", "default": false } },
+        "required": ["if", "text"],
+        "properties": { "if": { "$ref": "#/$defs/condition" }, "text": { "$ref": "#/$defs/markdown" }, "append": { "type": "boolean", "default": false } },
         "additionalProperties": false
       }
     },
@@ -403,9 +390,8 @@
         "variants": { "$ref": "#/$defs/variants" },
         "on": {
           "type": "object",
-          "description": "Since 0.19. What the place does when the party enters it or does something generic in it. See SPEC.md §10.16.",
+          "description": "Since 0.19. What the place does when the players do something generic in it. See SPEC.md §10.16.",
           "properties": {
-            "enter": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/reaction" } },
             "search": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/reaction" } },
             "listen": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/reaction" } },
             "rest": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/reaction" } },
@@ -610,6 +596,7 @@
     "event": {
       "allOf": [{ "$ref": "#/$defs/base" }],
       "anyOf": [{ "required": ["trigger"] }, { "required": ["from"] }, { "required": ["when"] }],
+      "dependentRequired": { "fail": ["check"] },
       "properties": {
         "type": { "const": "event" },
         "trigger": { "type": "string" },
