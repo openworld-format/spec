@@ -157,6 +157,7 @@ A game has **parties**. A party is a group of characters that act, move and know
 | `found` | What it has found: ids of hidden objects and of traps whose `detect` it has passed, and `<passage>:a` or `<passage>:b` for the hidden side of a passage found from that end (§6.5). |
 | `seen` | The ids of clues and places it has seen (§6.5). |
 | `given` | The ids of documents it was given (§6.5). |
+| `held` | The loot it took and still holds: a loot joins on its `take`, and leaves when any `place` moves it. It is what the condition `has` asks (SPEC §10.12). |
 | `first` | The locations it is on its **first visit** to: one joins when the party comes to be in it, or within it, and none of the party's `visited` (before this action) was in it or within it; it leaves when the party's place is outside it. Derived at replay, like the rest. It is what the condition `first_visit` asks (SPEC §10.12). |
 | `leftover` | What remains of the progress towards the next encounter roll when its last journey ended: a number, 0 ≤ r < 1 (§8.2). 0 at first. |
 
@@ -203,8 +204,8 @@ Each action below gives its fields, what it changes, and when it does not apply 
 | `remove-character` | `character` | The character leaves its party and the game **for good** (retired, deleted, the player gone; not because it died, §3.2). Its id is never reused, and it can no longer be named: a character that comes back is added again under a new id. When it was the party's **last** character, the party **ends**, as in a `join` (below). `party` is forbidden: the character says which. | The character is unknown or has already left. |
 | `set-characteristics` | `character`, `set`? (map), `unset`? (list of keys); at least one | Changes the character's characteristics: each key of `set` takes its value (replacing the old whole), each key of `unset` is removed. | The character is unknown. |
 | `form` | `party` (the new id), `characters` (one or more), `place`, `clock`? (default 0) | Forms a party of those characters, in `place`, with that clock; its `visited` is `[place]`; the rest is empty. | The id is a character's or a party's, even of one that ended; a character is unknown or already in a party; `place` is not a location a party can be in (§6.2). |
-| `split` | `party`, `new` (id), `characters` (one or more) | These characters leave `party` and form the party `new`: same place, clock, leftover and knowledge (`visited`, `found`, `seen`, `given`, copied). | `new` is taken; a character is not in `party`; all of them are (a party keeps one character at least). |
-| `join` | `party`, `with` | The party `with` ends and its characters join `party`. The knowledge is merged (the union of `visited`, `found`, `seen` and `given`; `visited` in the order of `party`'s, then `with`'s new ones). The clock is the **later** of the two, and so is the leftover of the party with the later clock (`party`'s when equal). The id `with` is never reused. | The two are the same, or not in the same place. |
+| `split` | `party`, `new` (id), `characters` (one or more) | These characters leave `party` and form the party `new`: same place, clock, leftover and knowledge (`visited`, `found`, `seen`, `given`, `first` and `held`, copied). | `new` is taken; a character is not in `party`; all of them are (a party keeps one character at least). |
+| `join` | `party`, `with` | The party `with` ends and its characters join `party`. The knowledge is merged (the union of `visited`, `found`, `seen`, `given`, `first` and `held`; `visited` in the order of `party`'s, then `with`'s new ones). The clock is the **later** of the two, and so is the leftover of the party with the later clock (`party`'s when equal). The id `with` is never reused. | The two are the same, or not in the same place. |
 
 A party that ended, in a `join` or because its last character left, can no longer be named, and its id is never reused. A character that left can no longer be named in `form`, `split`, `set-characteristics` or `add-character` either; the characters of a `join` or a `split` are those still in the game. A party that ended has no player view (§9).
 
@@ -311,26 +312,44 @@ A hidden thing found by one party is still hidden for the next (§4). A hidden s
 
 **A happening** is one of:
 
-- **an action** the host has just written, and that applied;
-- **`enter`**: after a `form`, or a `go` (also a `go` that an effect wrote), that gives the party a place, for each location the party has come to be in, or within, that it was not in or within before, from the outermost in;
-- **`blocked`**: the host sees the party try to open or cross a passage that is `locked`, `barred` or one-way against it (SPEC §10.14). Nothing is written;
+- **an action** the host has just written, and that applied. A `go` is first the action itself, then the `enter` of each location it brings the party into, then the `clock`, in that order;
+- **`enter`**: after a `form`, or a `go` (also one that an effect wrote), that gives the party a place, for each location the party has come to be in, or within, that it was not in or within before, from the outermost in. A `go` with `travel` enters only its destination (the places along the route are visited, not entered);
+- **`blocked`**: the party tries a passage and cannot pass it (below). Nothing is written;
 - **`clock`**: after a `go` or `wait`, for each `clock` trigger whose `after` is above the party's old clock and at most its new clock, from the least `after` up;
 - **a choice**: the players choose a generic action of a place (SPEC §10.16), a fixture action (§10.17), or the host has an npc do one of its `may` (§10.19).
 
-**Which reactions answer.** For an action, `enter`, `blocked` or `clock`: first the reactions of `on.enter` of each location entered, in the order of entering; then every event and trap whose `when` matches (SPEC §10.14), in the order of the objects of the world, once `from` is resolved (SPEC §11) and templates left out. For a choice: those of the thing chosen (SPEC §10.16, §10.17, §10.19).
+**Which reactions answer.** For an action, `enter`, `blocked` or `clock`: every event and trap whose `when` matches (SPEC §10.14), in the order of the objects of the world, once `from` is resolved (SPEC §11) and templates left out. For a choice: the reactions of the thing chosen. A search or a rest first has the host write the `wait` it took, and a search the `find`s it made (SPEC §10.16): the reactions that answer those actions go first, in the order they were written, then those of `on`.
+
+**The queue.** One happening or choice starts a **chain**, with one queue of reactions, first in, first out:
+
+1. The reactions that answer it join the queue, in the order above.
+2. The host takes the first and **tests its `if` then**, against the state at that moment, not before. It runs it.
+3. Each action that a run writes is a happening. The reactions that answer it join the **end** of the queue, behind those already waiting: when a reaction R1 writes an action that sets off R3 while R2 waits, R2 runs before R3.
+4. A reaction that has already run in the chain, or is already waiting, does not join again. So events that make each other happen end.
+5. The chain ends when the queue is empty.
 
 **Running a reaction**, for the party the happening is about:
 
 1. Test its `if`. When it does not hold, stop. An event with `repeat: once` that `happened`, and a trap that is not `armed`, stop too.
-2. An event: write `happen`. A trap: write `trigger`. (An event or a trap that the GM makes happen by writing `happen` or `trigger` themselves skips 1 and 2, and goes on from 3.)
-3. Take the branch. Without a `check`, it is `then`. With one, the **check** (SPEC §10.15): a condition is tested; an object `{ skill, dc }` is rolled by the host, by the rules of its game system; a text is put to the player or the DM. Passed is `then`, failed is `fail`. A trap's check is its `save`, when it has one. A branch that is missing does nothing.
-4. Run the effects of the branch, one after another, each against the state the one before left. A **play action** is written with `party`, when it applies (§5.2). A `show` is shown to the party: it is not written. A `roll` is rolled by the host, and the `encounter` it brings, if any, is written (§6.3). An effect that does not apply is left out, the rest go on, and the host SHOULD tell the DM or the author: the log has no failed actions (§5.1).
+2. An event starts by writing `happen`, a trap by writing `trigger`.
+3. Take the branch. Without a `check`, it is `then`. With one, the **check** (SPEC §10.15): a condition is tested; an object `{ skill, dc }` is rolled by the host, by the rules of its game system, for the character or the party as the host sees fit; a text is put to the player or the DM. Passed is `then`, failed is `fail`. A trap's check is its `save`, when it has one. A branch that is missing does nothing.
+4. **All or nothing.** The host takes the action of step 2 and the play actions of the branch, in order, and checks that each applies (§5.2), each against the state the ones before would leave. When every one applies, it writes them in order, shows each `show` at its place in the list, and makes each `roll`: the roll of §8.2 on the table (its `chance` too, if it has one), then the `encounter` that the result brings, if any (§6.3). When one does not apply, **none is written and nothing is shown**: the reaction does nothing, `fail` is not run in its place, and the host SHOULD tell the DM or the author. A state already so (§5.2) is not an error.
 
-The effect `happen` runs the event, and `trigger` the trap, from step 1: their `if`, their check, their effects. The other effects write one action.
+**`happen` and `trigger` that start a run.** The `happen` or `trigger` that a run writes in step 2 does not run that reaction again. A `happen` or `trigger` that **anything else** writes, an effect of another reaction or the GM, makes the event or the trap run, from step 3, with **no `if` test** and no check of `repeat` or `armed` beyond §6.3's own preconditions: whoever wrote it decided. It joins the queue as step 3 says; a reaction already waiting keeps its place and takes this mark. A `happen` of an event with `repeat: once` that `happened` already changes nothing and runs nothing.
 
-**What follows.** The actions written in step 2 and 4 are happenings. The reactions they set off run after the current one, in the order they were written. Each reaction runs **at most once** in one such chain, started by one happening or one choice, so that two events that make each other happen end.
+**Trying a passage.** When the party tries to open or cross a passage, the host does this, and raises `blocked` only when nothing lets the party pass:
 
-**Not in the log.** The texts shown, the rolls of checks, and what a person or a program said while playing an npc. A host MAY keep them elsewhere, as a transcript. What an npc does to the world is in the log as the actions of the `may` that allowed it.
+- `closed`: it writes `open`, and the party goes.
+- `locked`: if the party `has` (SPEC §10.12) a loot of the passage's `key`, it writes `unlock` and `open`. Else, if the passage has a `lock`, it runs that check as step 3 does: passed, it writes `unlock` and `open`; failed, `blocked`. With neither, `blocked`.
+- `barred`, or `flow` the other way: `blocked`.
+
+**Disarming.** The players may try to disarm a trap that is `armed` and that the party has found. The host runs its `disarm` check as step 3 does; without one, the party cannot. Passed, it writes `disarm`. Failed, nothing is written: whether a failure sets the trap off is the game's, and if it does the host writes `trigger`, which runs the trap.
+
+**Searching.** The host works out a search as SPEC §10.16 says, rolling the `discovery` and `detect` checks as step 3 does.
+
+**The npc.** The conversation is not the log's (SPEC §10.19). The host MAY write `set-attitude` for an npc **on that npc's own attitude** as the conversation goes, on the word of the DM or the program that plays it; any other change comes only through its `may`, which runs as a reaction.
+
+**Not in the log.** The texts shown, the rolls of checks, and what is said to an npc. A host MAY keep them elsewhere, as a transcript.
 
 ## 7. Replaying
 
@@ -451,7 +470,9 @@ A consumer that builds one MUST NOT show the players:
 
 - an object with `visibility: dm-only`, or one that is `hidden` and not in the party's `found` (a hidden clue that is in its `seen` is shown) (a child of such an object, or of one that is not shown, is not shown either);
 - a passage that is `hidden` and not in `found` (a hidden side, below, is another matter), and a side of a passage that is `hidden` from that end, until the party has found it from there (`<passage>:a` or `<passage>:b` in `found`) or the event that reveals it has `happened` (SPEC §9.2), or a passage with no side it can see;
-- `notes` and `discovery`, and the `detect`, `disarm`, `save`, `effect` and `trigger` of a trap that is not in `found`;
+- `notes`, `discovery` and `lock`, and the `detect`, `disarm`, `save`, `effect` and `trigger` of a trap that is not in `found`;
+- the structure a program runs (SPEC §10.12 to §10.19), which tells how the world works: the `when`, `if`, `check`, `then` and `fail` of events and traps, `on`, the `knows` and `may` of an npc, and the conditions and effects of the `actions` of a fixture. The players see the `name` and `about` of the actions offered to them (SPEC §10.17), not what they do or when they are offered. They see the **resolved text** of a place or a side for their party (SPEC §10.18), never the `variants`, nor the `description` it replaces;
+- anything that names a hidden thing the party has not found: such a name is in no text shown, and a `show` is shown only when it runs;
 - a clue that is not in `seen`, and a document that is not in `given`, unless it lies in plain view (its `visibility`, `parent` and `presence` as the world gives them);
 - an `npc` or a `mob` that has no `parent`, and what sits in it: their whereabouts are unknown.
 

@@ -8,8 +8,9 @@ Changes to play, version by version: [`PLAY.md`](PLAY.md) and [`schema/play.sche
 
 ### Added
 
-- **Running the reactions of the world** (§6.6): what a happening is (an action written, `enter`, `blocked`, `clock`, or a choice), which reactions answer and in what order, how one runs (`if`, the `happen` or `trigger` that goes first, the check, the effects), and how the effects become the actions of §6, written by the host for the party. `show` texts, the rolls of checks and what is said to an npc are not in the log. A reaction runs at most once in one chain. No new action: the effects are the actions that exist.
-- **`first`** in a party (§4): the locations it is on its first visit to. It is what the condition `first_visit` asks (SPEC §10.12).
+- **Running the reactions of the world** (§6.6): what a happening is (an action written, `enter`, `blocked`, `clock`, or a choice); which reactions answer; a first-in-first-out **queue** per chain (the `if` is tested when a reaction runs; a reaction that an action sets off goes to the end; none runs twice); how one runs; the effects of a branch written **all or nothing**; that a `happen` or `trigger` written by a run does not rerun it, and one written by an effect or the GM runs it with no `if` test; how a locked passage (`key`, then `lock`) and a trap's `disarm` are tried before `blocked`; an npc's own attitude. `show` texts, the rolls of checks and what is said to an npc are not in the log. No new action: the effects are the actions that exist.
+- **`first` and `held`** in a party (§4), copied by `split` and merged by `join`: the locations it is on its first visit to, and the loot it took and still holds. They are what the conditions `first_visit` and `has` ask (SPEC §10.12).
+- **The player view** (§9) leaves out the structure a program runs, and shows only the resolved text of a place for the party.
 - §7: a replay runs no reaction.
 
 ## 0.3.0 — 2026-12-25
