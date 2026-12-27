@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: vault-door
+type: passage
+name: Iron door
+nature: door
+a: hall
+b: vault
+closure: locked
+# no `lock`: the party opens it with the key, or the lever does
+key: [vault-key]
+side_a:
+  direction: e
+  label: the iron door by the lever
+  description: A door of iron bars set in the stone.
+  variants:
+    - if: { object: vault-door, closure: locked }
+      text: The iron door is bolted from the other side.
+    - if: { object: vault-door, closure: [open, closed] }
+      text: The iron door stands free of its bolt.
+side_b: { direction: w }

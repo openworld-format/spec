@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: vault
+type: location
+name: The vault
+parent: crypt
+description: A small vault with a stone chest.
+contents:
+  - id: crypt-hoard
+    type: loot
+    name: The hoard
+    container: stone chest
+    coins: { gp: 120 }

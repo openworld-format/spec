@@ -1,6 +1,6 @@
 # OpenWorld Play — specification
 
-Version 0.3.0 (draft) · for [OpenWorld Format](SPEC.md) 0.18 · [changes](CHANGELOG-PLAY.md) · machine-readable schema in [`schema/play.schema.json`](schema/play.schema.json) · reference implementation in [openworld-core](https://github.com/openworld-format/core) (`openworld-core/play`)
+Version 0.4.0 (draft) · for [OpenWorld Format](SPEC.md) 0.19 · [changes](CHANGELOG-PLAY.md) · machine-readable schema in [`schema/play.schema.json`](schema/play.schema.json) · reference implementation in [openworld-core](https://github.com/openworld-format/core) (`openworld-core/play`)
 
 ## Contents
 
@@ -31,7 +31,7 @@ Three things keep the layers apart:
 2. **A game's copy** of it (SPEC §5.3). The same format, made for one game, saying how things are **now**: a door opened, a trap disarmed, a chest taken, a group of goblins dead. Several parties of one game act in the same copy, so the second finds the room the first one looted. Two games in one world are two copies.
 3. **The play**, a file of this format: the **log** of the actions taken in one game, and the characters. The log is the truth. The game's copy is the world as prepared with the log replayed on it, and so are the parties and what they know; a saved copy is a cache that can always be rebuilt.
 
-Beside them stands the **host**: the application or the person that plays the game (a virtual tabletop, a viewer, a game master with a notebook). The rules, the dice, combat, hit points, inventories and what follows from the characters' characteristics (the party moves at its slowest character's pace, sees with its best darkvision) belong to the host. It reports **outcomes** to play as actions.
+Beside them stands the **host**: the application or the person that plays the game (a virtual tabletop, a viewer, a game master with a notebook). The rules, the dice, combat, hit points, inventories and what follows from the characters (the party moves at its slowest character's pace, sees with its best darkvision) belong to the host, which keeps its own record of each character, as it keeps the stat block of a creature. It reports **outcomes** to play as actions.
 
 **No game system in play.** An action is a **fact** ("the trap was disarmed"), never an attempt ("tries to disarm"). Where the world asks for dice (the encounter tables), the host rolls them and the results are written in the log, so that replaying it gives the same game.
 
@@ -55,7 +55,7 @@ Beside them stands the **host**: the application or the person that plays the ga
 | Clues seen, documents given | The party | §4 |
 | Visited, where it is | The party | §4 |
 | The clock; the leftover of the journey | The party | §4 |
-| The characters and their characteristics | Play | §3.2; combining them into a party's is the host's |
+| The characters (an id, a name, a link to the host's record) | Play | §3.2; what they can do and how they combine into a party's is the host's |
 | The cost of a kind of ground | The world | SPEC §13.10 |
 | Routes, encounters on a journey, how lit a cell is | Computation of play | §8 |
 | What a party carries; combat; rules | The host | |
@@ -79,9 +79,9 @@ A consumer MAY support only part of play (for instance, only the log of the worl
 
 - the state attributes: `closure`, `armed`, `light.lit`, `count`, `quantity`, `parent`, `taken`, `alive`, `conscious`, `happened`, `used`, `attitude`, `captured`;
 - objects added by actions (§6.4): a group that split in two, a mob an encounter brought, an NPC the GM made up;
-- the absence of `parent` on an `npc` or a `mob` whose whereabouts nobody knows.
+- the absence of `parent` on an `npc` or a `mob` whose whereabouts nobody knows, and on a `loot` that is gone.
 
-Nothing else changes, and no object is ever removed: ids are never reused (SPEC §4.1). The copy's `version` is the later of the world's own and `"0.18"`, because it may hold attributes of 0.18.
+Nothing else changes, and no object is ever removed: ids are never reused (SPEC §4.1). The copy's `version` is the later of the world's own and `"0.19"`, because it may hold attributes of 0.18 and 0.19 (a parentless loot, SPEC §5.3, is allowed only from 0.19).
 
 A consumer that has the world as prepared and the log can always build the copy (§7). A saved copy says how many actions it applied (`game.applied`), so that a consumer can tell that it lags behind the log, and replay the rest.
 
@@ -94,10 +94,10 @@ A play file is one JSON document (RFC 8259), UTF-8, whose name SHOULD end in `.p
 ```json
 {
   "format": "openworld-play",
-  "play": "0.3",
-  "world": { "title": "Brackenford", "version": "0.18", "sha256": "2f0d…aa0" },
+  "play": "0.4",
+  "world": { "title": "Brackenford", "version": "0.19", "sha256": "2f0d…aa0" },
   "start": "08:00",
-  "characters": [ { "id": "tamsin", "name": "Tamsin Reed", "characteristics": { "pace": { "size": 24, "unit": "mi" } } } ],
+  "characters": [ { "id": "tamsin", "name": "Tamsin Reed", "ext": { "my-host": { "sheet": "c-17" } } } ],
   "log": [ { "do": "form", "party": "company", "characters": ["tamsin"], "place": "bf-cave-mouth" } ]
 }
 ```
@@ -129,19 +129,16 @@ The new world's `title` MAY differ from the old one, **when the GM asks for it**
 
 ### 3.2 Characters
 
-A **character** is `{ id, name, characteristics? }`:
+A **character** is `{ id, name, ext? }`:
 
 - `id` is an id (SPEC §4.1), unique among the characters and parties of the file. (The ids of play and the ids of the world are separate: a character and a place may share one. The ids of objects that actions add, §6.4, are world ids.)
-- `characteristics` is a map of key to value, which the host fills. Two keys have a meaning on which tools agree; every other key is the host's, and play carries it unread:
+- `ext` is where a host links its own record of the character, as the `catalog` hint of a mob links a stat block (SPEC §4.6). Its keys are namespaces and its values are objects of any shape (SPEC §4.7): `{ "my-host": { "sheet": "c-17" } }`. Play carries it and reads none of it.
 
-| Key | Value | Meaning |
-| --- | --- | --- |
-| `pace` | `{ size, unit }` | How far the character travels in a day on open ground: a distance, as a grid size (SPEC §4.8). |
-| `darkvision` | `{ size, unit }` | How far the character sees in the dark. |
+**Play agrees on no characteristics.** What a character can do (how far it travels in a day, what it sees in the dark, how it fights) depends on the game system and is the host's, as the statistics of a creature are: the world names the creature, a catalog says what it is. Play does not keep them. The host gives what a computation needs **with the action or the call that needs it**: the pace of a party with the `travel` of a `go` (§6.2), and the lights its party carries and what its characters can see in the dark when it works out the light of a place (§8.4).
+
+*Deprecated in 0.4.0.* `characteristics` (on a character and in `add-character`) and the action `set-characteristics` are still read, so that a play file of 0.3 stays valid: a minor version only adds. A host no longer writes them, and a tool ignores them: no computation uses them, and it MUST NOT take a pace or a darkvision from them. **Ignoring is not dropping**: a replay keeps `characteristics` on the characters that an `add-character` or a `set-characteristics` gave them, carried unread, as play always carried the keys it does not know. There is no action to set `ext` after the character is added. A host that stored its own link there (a character id of its own, say) moves it to `ext`.
 
 **Characters do not die in play.** Play keeps no life or death for a character: no action says that one died, and none brings one back. A character who dies stays in the game, in its party; the host keeps death on its side (a character sheet), as it keeps hit points. `remove-character` (§6.1) is for a character who **leaves for good**: retired, deleted, the player gone. A character who comes back after leaving (a player returns, a retired character is taken up again) is added again with `add-character` under a **new id**, since an id is never reused.
-
-Play does not combine characteristics. The pace of a party is its slowest character's, and its darkvision its best one's, **as the host works them out**; the host gives them with the actions that need them (a journey carries its pace, §6.2; the lights a party carries come with the party, §8.4).
 
 ## 4. Parties
 
@@ -157,6 +154,8 @@ A game has **parties**. A party is a group of characters that act, move and know
 | `found` | What it has found: ids of hidden objects and of traps whose `detect` it has passed, and `<passage>:a` or `<passage>:b` for the hidden side of a passage found from that end (§6.5). |
 | `seen` | The ids of clues and places it has seen (§6.5). |
 | `given` | The ids of documents it was given (§6.5). |
+| `held` | The loot it took and still holds: a loot joins on its `take`, and leaves when any `place` moves it, when a `remove` takes it away, or when **another party** takes it: a `take` moves the loot from the `held` of the party that held it to the taker's. For an **effect**, a `take` of a loot another party holds is impossible (§6.6); a `take` the GM writes (§6.3 allows it) moves it. It is what the condition `has` asks (SPEC §10.12). |
+| `first` | The locations it is on its **first visit** to: one joins when the party comes to be in it, or within it, and none of the party's `visited` (before this action) was in it or within it; it leaves when the party's place is outside it. Derived at replay, like the rest. It is what the condition `first_visit` asks (SPEC §10.12). |
 | `leftover` | What remains of the progress towards the next encounter roll when its last journey ended: a number, 0 ≤ r < 1 (§8.2). 0 at first. |
 
 Knowing is not changing: what a party found is **not** found for the next one. What a party knows can be taken back (`forget`, §6.5), for a mistake of the GM's. Opening a door is the world's (the copy); knowing that there is a secret door behind the tapestry is the party's.
@@ -175,6 +174,7 @@ The `log` is a list of **actions**, in order. Each is a JSON object with:
 | `party` | id | REQUIRED, except in `set-characteristics` and `remove-character`, where it is forbidden, and in `add-character`, where it is OPTIONAL (§6.1). The party that acts: the one the action is **about**. In `form` it is the id of the new party. |
 | *others* | | The fields of the action (§6). |
 | `note` | string | OPTIONAL. For people. No tool reads it, and a tool that rewrites a log SHOULD keep it. |
+| `cause` | `{ chain, by }` | OPTIONAL. Why the action was written, when a reaction of the world wrote it (§6.6): `chain` is an id shared by all the actions one chain of reactions wrote, made by the host and unique in the log; `by` is a string saying what started it, such as `event:alarm`, `fixture:lever:Pull the lever`, `trap:bone-snare`, `npc:brother-alder:Give the iron key`, `on:search:hall`. A replay ignores it entirely (§7). It is meant for the actions a reaction wrote, but **any action may carry it** (a GM may tag one). `by` is free text for people and tools: the forms above are examples, not a grammar. It is for a host that shows why an action is there, or undoes a whole chain. |
 
 No other key is allowed. Each action is a **fact**: it says what is now so, not what was tried. A log has no "failed to open"; the host writes `open` when the door opened.
 
@@ -198,12 +198,12 @@ Each action below gives its fields, what it changes, and when it does not apply 
 
 | Action | Fields | What it does | Does not apply when |
 | --- | --- | --- | --- |
-| `add-character` | `character` (id), `name`, `characteristics`?, `party`? | Adds a character to the game. Without `party`, in no party; with it, the character joins that party (its `characters` gain it) at once, with what the party knows. | The id is already a character's or a party's, even of a character who left; `party` is not formed or has ended. |
+| `add-character` | `character` (id), `name`, `ext`?, `party`?, and `characteristics`? (deprecated, §3.2) | Adds a character to the game. Without `party`, in no party; with it, the character joins that party (its `characters` gain it) at once, with what the party knows. | The id is already a character's or a party's, even of a character who left; `party` is not formed or has ended. |
 | `remove-character` | `character` | The character leaves its party and the game **for good** (retired, deleted, the player gone; not because it died, §3.2). Its id is never reused, and it can no longer be named: a character that comes back is added again under a new id. When it was the party's **last** character, the party **ends**, as in a `join` (below). `party` is forbidden: the character says which. | The character is unknown or has already left. |
-| `set-characteristics` | `character`, `set`? (map), `unset`? (list of keys); at least one | Changes the character's characteristics: each key of `set` takes its value (replacing the old whole), each key of `unset` is removed. | The character is unknown. |
+| `set-characteristics` | `character`, `set`? (map), `unset`? (list of keys); at least one | *Deprecated in 0.4.0 (§3.2): a host no longer writes it, a tool ignores what it sets.* Changes the character's characteristics: each key of `set` takes its value (replacing the old whole), each key of `unset` is removed. | The character is unknown. |
 | `form` | `party` (the new id), `characters` (one or more), `place`, `clock`? (default 0) | Forms a party of those characters, in `place`, with that clock; its `visited` is `[place]`; the rest is empty. | The id is a character's or a party's, even of one that ended; a character is unknown or already in a party; `place` is not a location a party can be in (§6.2). |
-| `split` | `party`, `new` (id), `characters` (one or more) | These characters leave `party` and form the party `new`: same place, clock, leftover and knowledge (`visited`, `found`, `seen`, `given`, copied). | `new` is taken; a character is not in `party`; all of them are (a party keeps one character at least). |
-| `join` | `party`, `with` | The party `with` ends and its characters join `party`. The knowledge is merged (the union of `visited`, `found`, `seen` and `given`; `visited` in the order of `party`'s, then `with`'s new ones). The clock is the **later** of the two, and so is the leftover of the party with the later clock (`party`'s when equal). The id `with` is never reused. | The two are the same, or not in the same place. |
+| `split` | `party`, `new` (id), `characters` (one or more) | These characters leave `party` and form the party `new`: same place, clock, leftover and knowledge (`visited`, `found`, `seen`, `given` and `first`, copied; `held` stays with `party`, which keeps the id: the host writes a `take` for `new` when its characters carry something). | `new` is taken; a character is not in `party`; all of them are (a party keeps one character at least). |
+| `join` | `party`, `with` | The party `with` ends and its characters join `party`. The knowledge is merged (the union of `visited`, `found`, `seen`, `given`, `first` and `held`; `visited` in the order of `party`'s, then `with`'s new ones). The clock is the **later** of the two, and so is the leftover of the party with the later clock (`party`'s when equal). The id `with` is never reused. | The two are the same, or not in the same place. |
 
 A party that ended, in a `join` or because its last character left, can no longer be named, and its id is never reused. A character that left can no longer be named in `form`, `split`, `set-characteristics` or `add-character` either; the characters of a `join` or a `split` are those still in the game. A party that ended has no player view (§9).
 
@@ -274,11 +274,11 @@ These changes follow SPEC: for `closure`, §9.1; the traps, §10.5; the sources 
 | `split-group` | `group`, `new` (id), `entries`, `away`? | Some members of a group part ways and become a new object (below). | See below; `away: true` on a loot. |
 | `add` | `object` | Adds a new object to the copy. | See below. |
 | `place` | `object`, `parent` | `parent` of the object becomes `parent`. A loot that was taken is no longer: `taken` becomes `false`. | The object is a location, a passage or a template; `parent` is not an allowed parent for it (SPEC §6.3), or would make a cycle. |
-| `remove` | `object` | The object has no `parent` now: its whereabouts are unknown. What sits in it goes with it. | The object is not a mob or an npc. |
+| `remove` | `object` | The object has no `parent` now: a mob or an npc is nowhere, its whereabouts unknown; a loot is **gone** (sold, lost, given away, used up) and leaves every party's `held`. What sits in it goes with it. | The object is not a mob, an npc or a loot. |
 
 **One object is one group in one condition.** A mob has one `alive`, one `conscious`, one `attitude`, one `captured`, whatever its `creatures` are. So when the members of a group part ways, play splits it. `split-group` takes `group` (a mob, or a loot), `new` (the id of the new object) and `entries`: a list of `{ name, n }`, each naming an entry of the group's `creatures` (or `items`) by its `name`, and how many of it (`n` ≥ 1, at most its `count` or `quantity`) leave.
 
-- The new object is a copy of the group, apart from `id`, and from `creatures` (or `items`), which hold only what left, each with its `count` (or `quantity`) set to `n`. It has the group's `parent`, or none when `away` is `true`, which only a mob may have (a loot with no parent breaks SPEC §15.2, rule 3). It keeps the group's `alive`, `conscious`, `attitude` and `captured`. It has no `from`: the group is resolved first (SPEC §11), and both objects then say their `creatures` (or `items`) themselves. A new loot gets no `coins` and no `light`: they stay with the original.
+- The new object is a copy of the group, apart from `id`, and from `creatures` (or `items`), which hold only what left, each with its `count` (or `quantity`) set to `n`. It has the group's `parent`, or none when `away` is `true`, which only a mob may have (a loot that is gone is `remove`d, which leaves it without a parent, SPEC §5.3). It keeps the group's `alive`, `conscious`, `attitude` and `captured`. It has no `from`: the group is resolved first (SPEC §11), and both objects then say their `creatures` (or `items`) themselves. A new loot gets no `coins` and no `light`: they stay with the original. When the original is `taken`, the new loot is `taken` too and joins the `held` of the party that holds the original.
 - The group keeps the rest: its entries are reduced by `n`, and an entry that no one is left of is removed. It keeps its own `from`, if it has one, and now says its `creatures` (or `items`) itself, which replace the template's whole (SPEC §11).
 - What sits in the group (its loot, its clues) stays with it.
 - It does not apply when the object is not a mob or a loot, `new` is taken, an `entries` name is not in the group or is named twice, an `n` is above what there is, or the split would leave the group empty (nothing to keep, or nothing to part: someone must stay, someone must go).
@@ -289,7 +289,7 @@ Then the host says what became of each, with ordinary actions: `kill` the one, `
 
 **`add`** puts an object that did not exist in the copy, such as a mob an encounter brought that is not an instance of a template, or an NPC the GM improvises. `object` is an object as SPEC §6 defines it, complete, with its own `id` and attributes, which MUST follow the world schema, SPEC §15.2, and be a contained object (SPEC §6.1): not a location, not a passage, not a template. It may have `from`. Its `parent`, when it has one, follows SPEC §6.3; an `npc` or a `mob` MAY have none. It does not apply when the id is taken, the object breaks one of those rules, or its `parent` or `from` does not exist. What sits in it is added by the actions after: `add` again, with this object as `parent`.
 
-**`place` and `remove`** move what moves. A mob that fled has no `parent`: it is listed for the GM, not drawn, not a root, not a template; a later `place` puts it in a location again, when the GM decides it comes back. The same goes for an NPC who has gone nobody knows where.
+**`place` and `remove`** move what moves. A mob that fled has no `parent`: it is listed for the GM, not drawn, not a root, not a template; a later `place` puts it in a location again, when the GM decides it comes back. The same goes for an NPC who has gone nobody knows where. A loot with no `parent` is gone: it is not drawn, gives no light and is in no `held`; a later `place` brings it back, no longer `taken`.
 
 ### 6.5 Knowledge
 
@@ -304,6 +304,76 @@ Then the host says what became of each, with ordinary actions: `kill` the one, `
 
 A hidden thing found by one party is still hidden for the next (§4). A hidden side that the party **opens from the other end** (SPEC §9.2, `revealed_by: other-side`) is found by it: the host writes `find` with the side. A hidden side whose `revealed_by` is an event is revealed when the event `happened` (§6.3), for everyone, which is why such an event SHOULD be `repeat: once`.
 
+### 6.6 Running the reactions of the world
+
+*Since 0.4.0, with SPEC 0.19.* A world MAY say, beside its prose, what happens when something is done in it: conditions, effects, triggers (SPEC §10.12 to §10.19). A **host** runs them. They are not actions and have no place in the log: **what they cause is written as the actions of §6**, by the host, for the party, and a replay applies those like any other (§7) and runs no reaction, rolls no check and asks nothing. So the log stays the truth and a replay stays the same.
+
+**A happening** is one of:
+
+- **an action** the host has just written, and that applied. A `go` is first the action itself, then the `enter` of each location it brings the party into, then the `clock`, in that order;
+- **`enter`**: after a `form`, or a `go` (also one that an effect wrote), that gives the party a place, for each location the party has come to be in, or within, that it was not in or within before, from the outermost in. A `go` with `travel` enters only its destination (the places along the route are visited, not entered);
+- **`blocked`**: the party tries a passage and cannot pass it (below). Nothing is written;
+- **`clock`**: after a `go` or `wait`, for each `clock` trigger whose `after` is above the party's old clock and at most its new clock, from the least `after` up;
+- **a choice**: the players choose a generic action of a place (SPEC §10.16), a fixture action (§10.17), or the host has an npc do one of its `may` (§10.19).
+
+**Which reactions answer.** For an action, `enter`, `blocked` or `clock`: every event and trap whose `when` matches (SPEC §10.14), in the order of the objects of the world, once `from` is resolved (SPEC §11) and templates left out. For a choice: the reactions of the thing chosen. A search or a rest first has the host write the `wait` it took, and a search the `find`s it made (SPEC §10.16): the reactions that answer those actions go first, in the order they were written, then those of `on`.
+
+**The queue.** One happening or choice starts a **chain**, with one queue of reactions, first in, first out:
+
+1. The reactions that answer it join the queue, in the order above.
+2. The host takes the first and **tests its `if` then**, against the state at that moment, not before. It runs it.
+3. Each action that a run writes is a happening. The reactions that answer it join the **end** of the queue, behind those already waiting: when a reaction R1 writes an action that sets off R3 while R2 waits, R2 runs before R3.
+4. A reaction that has already run in the chain, or is already waiting, does not join again. So events that make each other happen end.
+5. The chain ends when the queue is empty.
+
+**Running a reaction**, for the party the happening is about:
+
+1. Test its `if`. When it does not hold, stop. An event with `repeat: once` that `happened`, and a trap that is not `armed`, stop too.
+2. An event starts by writing `happen`, a trap by writing `trigger`.
+3. Take the branch. Without a `check`, it is `then`. With one, the **check** (SPEC §10.15): a condition is tested; an object `{ skill, dc }` is rolled by the host, by the rules of its game system, for the character or the party as the host sees fit; a text is put to the player or the DM. Passed is `then`, failed is `fail`. A trap's check is its `save`, when it has one. A branch that is missing does nothing.
+4. **Skipped, or impossible.** The host takes the action of step 2 and the play actions of the branch, in order, and sorts each, against the state the ones before it would leave, as one of three: it **applies** (it changes something); it **changes nothing** (it would leave things as they already are); or it is **impossible**. For an effect, the table below decides which is which. A skipped effect is never written, so the refusal of `trigger` or `disarm` on a trap that is not armed (§6.3) never arises from an effect. An effect that changes nothing is **skipped**: no action is written, and the rest go on. When one is impossible, **none is written and nothing is shown**: the reaction does nothing, `fail` is not run in its place, and the host SHOULD tell the DM or the author. Otherwise it writes the actions that apply, in order, shows each `show` at its place in the list, and makes each `roll`. **A `roll` is rolled during the check**, before anything is written: the roll of §8.2 on the table (its `chance` too, if it has one), and the `encounter` that the result brings, if any (§6.3), counts as one of the actions checked. An `encounter` that cannot be placed is impossible, and the dice are not used again.
+
+| Effect | Changes nothing when | Impossible when |
+| --- | --- | --- |
+| `open` | `closure` is `open` | `closure` is `locked` or `barred` |
+| `close` | `closure` is `closed` | `closure` is `locked` or `barred`; the passage is an `opening` |
+| `lock` | `closure` is `locked` | `closure` is `open` or `barred`; the passage is an `opening` |
+| `unlock` | `closure` is neither `locked` nor `barred` | |
+| `light`, `put-out` | it is already lit, or already out | it has no `light`, or is `fixed` |
+| `take` | the party already holds the loot (`held`, §4) | another party holds it |
+| `trigger` | the trap is not `armed` | |
+| `arm`, `disarm` | the trap is already so | |
+| `happen` | the event has `repeat: once` and `happened` | |
+| `kill`, `revive`, `knock-out`, `wake`, `capture`, `release`, `set-attitude` | it is already so | the object is not a mob or an npc |
+| `remove` | the object has no `parent` | the object is not a mob, an npc or a loot |
+| `place` | its `parent` is already that, and it is not a loot that is `taken` or in a party's `held` (putting a taken key back where it lay makes it untaken and takes it out of `held`: that applies) | the `parent` is not allowed for it (SPEC §6.3), it would make a cycle, or the object is a location, a passage or a template |
+| `find` | the id is already in `found` | the target is a location, or, without `side`, a passage that is not itself hidden (§6.5) |
+| `see` | the id is already in `seen` | the target is neither a clue nor a location |
+| `give` | the id is already in `given` | |
+| `go` | `to` is the party's place and the clock does not move | `to` is not a place a party can be in (§6.2) |
+| `wait`, `show` | never | |
+| `roll` | never | the entry's `encounter` cannot be placed |
+
+An id that does not exist, or that is of the wrong type for the effect, is impossible for every effect. A trap that is not armed, triggered by a lever together with the door it opens, is therefore not an error: the door opens and the needle does not fire.
+
+**`happen` and `trigger` that start a run.** The `happen` or `trigger` that a run writes in step 2 does not run that reaction again. A `happen` or `trigger` that **anything else** writes, an effect of another reaction or the GM, makes the event or the trap run, from step 3, with **no `if` test**: whoever wrote it decided. It joins the queue as step 3 of **The queue** above says (the list that begins "The reactions that answer it join the queue", not step 3 of running a reaction); a reaction already waiting keeps its place and takes this mark. A `happen` of an event with `repeat: once` that `happened`, and a `trigger` of a trap that is not `armed`, change nothing (step 4): they are skipped and run nothing.
+
+**Trying a passage.** When the party tries to open or cross a passage, the host does this, and raises `blocked` only when nothing lets the party pass:
+
+- `closed`: it writes `open`, and the party goes.
+- `locked`: if the party `has` (SPEC §10.12) a loot of the passage's `key`, it writes `unlock` and `open`. Else, if the passage has a `lock`, it runs that check as step 3 does: passed, it writes `unlock` and `open`; failed, `blocked`. With neither, `blocked`.
+- `barred`, or `flow` the other way: `blocked`.
+
+**Disarming.** The players may try to disarm a trap that is `armed` and that the party has found. The host runs its `disarm` check as step 3 does; without one, the party cannot. Passed, it writes `disarm`. Failed, nothing is written: whether a failure sets the trap off is the game's, and if it does the host writes `trigger`, which runs the trap.
+
+**Searching.** The host works out a search as SPEC §10.16 says, rolling the `discovery` and `detect` checks as step 3 does.
+
+**The npc.** The conversation is not the log's (SPEC §10.19). The host MAY write `set-attitude` for an npc **on that npc's own attitude** as the conversation goes, on the word of the DM or the program that plays it; any other change comes only through its `may`, which runs as a reaction.
+
+**`cause`.** A host SHOULD write `cause` (§5.1) on every action a reaction writes, with one `chain` for the whole chain (the queue above) and, in `by`, what started it. A replay does not read it, so it never changes a game.
+
+**Not in the log.** The texts shown, the rolls of checks, and what is said to an npc. A host MAY keep them elsewhere, as a transcript.
+
 ## 7. Replaying
 
 *The reference implementation is `openworld-core/play`. What follows is what a consumer does.*
@@ -311,11 +381,11 @@ A hidden thing found by one party is still hidden for the next (§4). A hidden s
 **Replay.** From the world as prepared `W` and a play file `P`:
 
 1. Check that `P.world` is `W` (§3.1). If not, stop.
-2. Start a **copy** of `W`, with `game: { of: { title, version, sha256 }, applied: 0 }` in its world info (`of` is `P.world`) and the version raised to `"0.18"` when it was earlier. **Before raising it, every attribute whose default differs between the world's version and 0.18 is written explicitly in the copy**, so that nothing changes meaning: a door's `closure` in a world before 0.4 (`open` by default then, `closed` since), for instance. Resolve nothing else: the copy holds the objects as `W` does, templates included.
+2. Start a **copy** of `W`, with `game: { of: { title, version, sha256 }, applied: 0 }` in its world info (`of` is `P.world`) and the version raised to `"0.19"` when it was earlier. **Before raising it, every attribute whose default differs between the world's version and 0.18 is written explicitly in the copy**, so that nothing changes meaning: a door's `closure` in a world before 0.4 (`open` by default then, `closed` since), for instance. Resolve nothing else: the copy holds the objects as `W` does, templates included.
 3. Add the characters of `P.characters` as `add-character` actions, then apply each action of `P.log` in order (§6), counting `applied`.
 4. The result is the **game**: the copy, the characters, the parties (§4) and, when an action did not apply, the index and reason of the first one that did not (§5.2). The copy and the parties are those after the last action that applied.
 
-Replaying is deterministic: the same world and the same log give the same copy and the same parties, bit for bit, since no action asks for chance (§6.2) and the clock is added in the order of the log, as IEEE 754 double-precision numbers.
+Replaying is deterministic: the same world and the same log give the same copy and the same parties, bit for bit, since no action asks for chance (§6.2) and the clock is added in the order of the log, as IEEE 754 double-precision numbers. A replay runs **no reaction** of the world (§6.6): what they caused is already in the log. It reads neither `cause` nor `note`.
 
 **What a consumer offers a host**, beyond replay:
 
@@ -323,6 +393,7 @@ Replaying is deterministic: the same world and the same log give the same copy a
 - **Journey**: the rolls a `go` with `travel` would make (§8.2), without dice: for each, the table, the die of its chance (m sides), and its own die, in order, so that the host rolls them and writes the action.
 - The computations of §8: a route, the encounters of a journey, the time of day of a party, the light of a plan.
 - **The player view** of a party (§9).
+- **The reactions** a happening sets off (§6.6): which reactions answer, and in which order. A consumer that computes them reports them; the host rolls, asks and writes the actions.
 - **Converting** old play state (§10).
 
 A consumer that saves the copy writes the `.owf` file with `game.applied` set, and keeps the log: the log is the truth.
@@ -335,7 +406,7 @@ These are computed from a game's copy and the parties of a game; a world as prep
 
 The world gives ground and distances; **who travels** is play's and the host's. The quickest way between two places on a hex map, with its distance and time, is measured as follows, so that tools agree. A `go` with `travel` (§6.2) uses it, and so SHOULD any consumer that shows a route. Nothing here is written in the world.
 
-- **The traveller** is given by the `travel` of the `go` (§6.2), or by the host that shows a route: a **pace** (a distance per day on open ground, above 0), a **slow factor** (how many times slower on `difficult` and `wade` ground; a number of 1 or more; its rules are the game system's, SPEC §7.6) and whether they **can swim**: cross `swim` ground. The pace of a party is the host's to make from the pace of its characters (§3.2); play does not combine them.
+- **The traveller** is given by the `travel` of the `go` (§6.2), or by the host that shows a route: a **pace** (a distance per day on open ground, above 0), a **slow factor** (how many times slower on `difficult` and `wade` ground; a number of 1 or more; its rules are the game system's, SPEC §7.6) and whether they **can swim**: cross `swim` ground. The pace of a party is the host's to make from its characters' records (§3.2); it comes with the action that needs it, and play does not combine them.
 - **The map** is one assembled level (SPEC §13.6) of one location, with the neighbours SPEC §8.10 gives if it has a `surface`. Cells exist where a location holds them (SPEC §8.2, a site's `origin` or `footprint`, the parts of groups, SPEC §7.7). A route lies on one level and never changes it. When both ends are on several maps (a place within a placed place is on its ancestors' maps too), it lies on the **nearest** map: going up from the start through the places that hold it, itself first, the first map on which both ends have a cell on a common level. An end with cells on several levels (a group; the map's own location, whose shape is part of every level) uses the level of the other end; when both have several, the first level, in the order `levels` declares, on which both have a cell. A cell held by a child placed on the map is the child's, even when the map's own shape covers it too (SPEC §8.6); that shape holds only the cells no child covers, and between a cell of it and a cell of a child there is a wall unless a passage joins them (the map's location is not a neighbour of its children, SPEC §7.5).
 - **How a cell moves** and **the cost of a step**, by the kind of ground of the cell entered, are those of SPEC §13.10: `open` 1; `difficult` and `wade` the slow factor; `swim` 1 for a traveller who can swim and not possible for one who cannot; `impassable` not possible. The cell the route starts on costs nothing, whatever it is.
 - **A step** goes from a cell to a neighbour, across one side. It is possible when the cell entered exists, moves in a way the traveller can enter, and the side is not a wall (SPEC §8.3): both cells are in one location; or in two unbounded neighbours (SPEC §7.5); or the side holds a passage (SPEC §8.7) with one end in the first location or in a place within it, and the other in the second or in a place within it (SPEC §7.4, "to it or into it"; for the map's own location, in it itself), that can be crossed from the first (`flow`, SPEC §13.2) and that has no hidden side (SPEC §9.2) and no `length` (its ends are not side by side, SPEC §8.9). A passage with `up` or `down` as the direction of either of its sides is never used, even one drawn in a wall (stairs that go `down` from one end and leave `e` at the other) or between two rooms of one level. Closed, locked or barred doors count as passable: a route measures distance, not the state of the doors.
@@ -378,7 +449,7 @@ Three rolls, two of them in the forest; the leftover of the party for its next j
 
 ### 8.3 Time of day
 
-A party's **time of day** is `(start + clock) mod 1440`, in minutes since midnight, where `start` is the `start` of the play file (§3.1), else the world's `dawn` (SPEC §5.2, default `06:00`), and `clock` the party's clock, in minutes. It is **night** for the party when its time of day is before the world's `dawn` or at or after its `dusk`; **day** otherwise. A location whose `light` is `daylight` (SPEC §7.8) is `bright` by day and `dark` by night for that party, and a consumer that shows how lit a place is does so **per party**: two parties of one game may be one in the day and the other in the night.
+A party's **time of day** is `(start + clock) mod 1440`, in minutes since midnight, where `start` is the `start` of the play file (§3.1), else the world's `dawn` (SPEC §5.2, default `06:00`), and `clock` the party's clock, in minutes. It is **night** for the party when its time of day is before the world's `dawn` or at or after its `dusk`; **day** otherwise. The `light` of a location (SPEC §7.8) has a half for the day and a half for the night, and the half that applies to a party is the one of its time: `daylight` is `bright` by day and `dark` by night, `{ night: dim }` is dim by night and what the places above give by day. A consumer that shows how lit a place is does so **per party**: two parties of one game may be one in the day and the other in the night.
 
 Because the clock moves by the hours a party actually travelled (§6.2) and by `wait`, a host that wants nights to fall must write the rests: a `wait` of eight hours for a night's sleep. Play does not invent them.
 
@@ -387,10 +458,11 @@ Because the clock moves by the hours a party actually travelled (§6.2) and by `
 A consumer that shows how lit the cells of a plan are SHOULD compute it as follows, so that tools agree. It works on a game's copy (SPEC §5.3), where which sources burn and which doors are open are written (`lit`, `closure`, `taken`), and for one party: what that party has found, whether it is day for it (§8.3) and the lights it carries, which the host gives. Without a party (a world as prepared) the party's inputs are left out.
 
 - **Levels of light**, darkest first: `dark`, `dim`, `bright`.
-- **A cell's own level** is the `light` (SPEC §7.8) of the location that holds it (§8.1: a cell of a child placed on the map belongs to the child; the map's own shape holds the others). `daylight` is first made `bright` or `dark` by the time of day of the party (§8.3); without a party, it is shown as unstated. A cell whose light is **unstated** stays unstated, whatever burns near it. Light set on a place does not spill into its neighbours: only sources spread.
-- **A source** is a fixture or loot with a `light` (SPEC §10.11) that burns (its `lit`, in the game's copy, default true) and, for a loot, has not been taken (`taken`). It raises cells to `bright` within its `bright` reach and to `dim` within its `dim` reach, and never lowers any: the level of a cell is the highest of its own and of all that reach it. A cell with an unstated light is never raised. The reaches are those of SPEC §10.11, converted to the unit of the grid.
+- **A cell's own level** is the `light` (SPEC §7.8) of the location that holds it (§8.1: a cell of a child placed on the map belongs to the child; the map's own shape holds the others). The location's `light` is first resolved to one level by the **half** for the time of day of the party (SPEC §7.8, §8.3), each half inherited on its own; without a party, a place whose two halves differ is shown as unstated. A cell whose light is **unstated** stays unstated, whatever burns near it. Light set on a place does not spill into its neighbours: only sources spread.
+- **A source** is a fixture or loot with a `light` (SPEC §10.11) that burns (its `lit`, in the game's copy, default true) and, for a loot, has not been taken (`taken`). It raises cells to `bright` within its `bright` reach and to `dim` within its `dim` reach, and never lowers any: the level of a cell is the highest of its own and of all that reach it. On a plan, a cell with an unstated light is never raised (a rule for drawing it). The reaches are those of SPEC §10.11, converted to the unit of the grid.
 - **Where a source is.** On the cells of every character whose legend value is it or a list that contains it (SPEC §8.2); every such cell is a source of its own, with the reaches of the object. An object not drawn is at the **middle cell** of its location (SPEC §13.1), found as §8.1 finds the middle cell of a place, with every cell counting as one the traveller can enter. A group (SPEC §7.7) covers the cells of its parts, so an object of the group that is not drawn is at the middle cell of those cells; when its parts lie on several levels, of its cells on the first level, in the order `levels` declares, that has any. A source drawn on the map's own shape, on a cell that a placed child covers, is on that cell, where its character is drawn; whose cell it is matters only for the cell's own level of light. An object whose parent is another object (a lantern in a chest, a torch an npc carries) is where its nearest ancestor object that is drawn is, else as above. Nothing else is asked of containers and carriers: a closed chest does not hide the lantern in it (give it `lit: false`). A source whose location has no cell is nowhere, and lights nothing.
 - **Lights the party carries.** The host gives, with the party, the lights that burn on it: a list of objects `{ source?, bright?, dim?, unit? }` as SPEC §10.11 says them (`lit` and `fixed` are not asked: what is given burns). Each is a source at the **middle cell** of the party's place, found as for an object that is not drawn. A party with no place has none. What they are made of (a torch, a spell) and when they run out are the host's.
+- **What the party sees.** The condition `can_see` (SPEC §10.12) asks whether at least one character of the party can see at its place. **The host decides it**, from the light at the place (above, at its middle cell), the lights the party carries and the rules of its game system: darkvision (the host gives how far its characters see in the dark, as it gives the lights, and a viewer asks its page), blindness, magical darkness. A host with no rules on sight falls back on the light (a place or cell whose light is unstated, where the party carries lights, counts as at least the level of those lights): the party sees when the light at its place is `dim` or `bright`, the lights it carries counted. That light is the level at the middle cell of the place, when it has cells; a place with no cells has its own `light` (SPEC §7.8), raised by the carried lights the host gives, as SPEC §10.12 says. A host that runs a `light` or a `can_see` condition MUST count the lights its party carries, or ask the player or the DM.
 - **One level.** A source lights the level (SPEC §13.6) its cells are on: for a location with an `origin`, its parent's level it is on; for the location whose own shape is the map, each of that map's levels in turn. It lights no other.
 - **Distance** is from the centre of the cell of the source to the centre of the other cell, in the grid's unit, with the centres of SPEC Appendix B (`(cx, cy)` times `grid.size`). A cell is **within** a reach when its distance is at most the reach; for `bright`, only a reach above 0 lights.
 - **What stops it.** A side of a cell on the assembled level is **open to light**, or **closed**. It is open when the cells on both of its sides exist (they are part of a location, not `#`, not beyond the drawing) and:
@@ -422,19 +494,21 @@ A consumer that builds one MUST NOT show the players:
 
 - an object with `visibility: dm-only`, or one that is `hidden` and not in the party's `found` (a hidden clue that is in its `seen` is shown) (a child of such an object, or of one that is not shown, is not shown either);
 - a passage that is `hidden` and not in `found` (a hidden side, below, is another matter), and a side of a passage that is `hidden` from that end, until the party has found it from there (`<passage>:a` or `<passage>:b` in `found`) or the event that reveals it has `happened` (SPEC §9.2), or a passage with no side it can see;
-- `notes` and `discovery`, and the `detect`, `disarm`, `save`, `effect` and `trigger` of a trap that is not in `found`;
+- `notes`, `discovery` and `lock`, and the `detect`, `disarm`, `save`, `effect` and `trigger` of a trap that is not in `found`;
+- the structure a program runs (SPEC §10.12 to §10.19), which tells how the world works: the `when`, `if`, `check`, `then` and `fail` of events and traps, `on`, the `knows` and `may` of an npc, and the conditions and effects of the `actions` of a fixture. The players see the `name` and `about` of the actions offered to them (SPEC §10.17), not what they do or when they are offered. They see the **resolved text** of a place or a side for their party (SPEC §10.18), never the `variants`, nor the `description` it replaces;
+- the text of a `show`, which is shown only when it runs;
 - a clue that is not in `seen`, and a document that is not in `given`, unless it lies in plain view (its `visibility`, `parent` and `presence` as the world gives them);
-- an `npc` or a `mob` that has no `parent`, and what sits in it: their whereabouts are unknown.
+- an `npc`, a `mob` or a `loot` that has no `parent`, and what sits in it: their whereabouts are unknown, or the loot is gone.
 
 It SHOULD show the places the party has `visited` and the exits of the place it is in, and it MAY show how things are now in them (the doors open, the creatures dead, the loot taken), since the copy says so. What the players know of the world beyond what they have visited is the host's to decide.
 
-In detail: a **trap** is shown only once it is in `found`. A document or clue that is not `hidden` and has no `presence` is shown where it lies; a document's `text` only once the document is in `given`. A **defeated** mob or npc (SPEC §10.1: dead, unconscious or captured) stays in the view, **where it is**, like a dead one, and its state is shown (`alive`, `conscious`, `captured`, and its `attitude`): a living creature knocked out or tied up is still there, and the players can see that it is. A defeated **mob's** loot appears under that place once the party has found it, or when it is not `hidden`. A loot is never shown only because it is `taken`: that never reveals a hidden loot to a party that did not find it. A party that has **ended** (§6.1) has no player view. The view gives the party's **`night`** (a boolean, §8.3) and **no clock** and no count of days: how long the game has gone on is not for the players to read.
+In detail: a **trap** is shown only once it is in `found`. A document or clue that is not `hidden` and has no `presence` is shown where it lies; a document's `text` only once the document is in `given`. A **defeated** mob or npc (SPEC §10.1: dead, unconscious or captured) stays in the view, **where it is**, like a dead one, and its state is shown (`alive`, `conscious`, `captured`, and its `attitude`): a living creature knocked out or tied up is still there, and the players can see that it is. A defeated **mob's** loot appears under that place once the party has found it, or when it is not `hidden`. A loot is never shown only because it is `taken`: that never reveals a hidden loot to a party that did not find it. A party that has **ended** (§6.1) has no player view. When a `variants` text uses `can_see` or `light` (SPEC §10.18), a consumer that builds the view takes the carried lights, and what the characters can see, from the host, as §8.4 does; without them it uses the fallback of §8.4 (the light at the place is `dim` or `bright`, no carried lights). The view gives the party's **`night`** (a boolean, §8.3) and **no clock** and no count of days: how long the game has gone on is not for the players to read.
 
 One **share** of a player view is one party's: a link, or a screen, for the players of that party. A game with two parties has two.
 
 ## 10. Converting the play state of 0.16 and earlier
 
-*Informative.* Up to 0.16 the viewer, the site's shares and L'Auberge kept play state under the keys of SPEC's Appendix A. Such a state is converted **once** into a log: one action for each key, at clock 0, into **one party**. A converter writes the play file as follows.
+*Informative.* Up to 0.16 the viewer, the site's shares and the hosts that used them kept play state under the keys of SPEC's Appendix A. Such a state is converted **once** into a log: one action for each key, at clock 0, into **one party**. A converter writes the play file as follows.
 
 - **The world** is the one the state was kept for; `world` takes its title, version and hash. A converter that has neither the bytes nor the hash leaves `sha256` out, and the host adds it before writing the play (§3.1).
 - **The characters.** The old state has none: one character, `{ id: "the-party", name: "The party" }`, for the host to rename, and one party, `{ id: "party" }` (characters and parties share one pool of ids, §3.2, so they differ).
@@ -466,11 +540,11 @@ A place that is a `passages` shell (§6.2) is replaced by the one SPEC §13.4 gi
 
 ## 11. Versioning
 
-Play has its own version, `<major>.<minor>.<patch>`, in the header of this document; it is **0.3.0**. It is not the version of the format (SPEC §16.1). A play file says `"play": "<major>.<minor>"`.
+Play has its own version, `<major>.<minor>.<patch>`, in the header of this document; it is **0.4.0**. It is not the version of the format (SPEC §16.1). A play file says `"play": "<major>.<minor>"`.
 
 - A **patch** version only clarifies. A **minor** version only adds: new optional keys, new actions, new named characteristics. A log valid in `x.y` is valid in `x.(y+1)`. Before 1.0 this is not guaranteed: a `0.y` version MAY change or remove anything, and says so in [CHANGELOG-PLAY.md](CHANGELOG-PLAY.md).
 - A consumer MUST read a file of the version it implements. It SHOULD read one of the same major version and a higher minor, and then **stops at the first action it does not know** (§5.2): what an unknown action changes cannot be guessed, and what follows would rest on it. It MAY refuse a different major version, and SHOULD say why.
-- A play file applies to a world of any version this document's consumers read: a world of an earlier version is raised to 0.18 in the copy (§7), which is how a play of a 0.16 world is made (§10).
+- A play file applies to a world of any version this document's consumers read: a world of an earlier version is raised to 0.19 in the copy (§7), which is how a play of a 0.16 world is made (§10).
 
 ---
 

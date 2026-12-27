@@ -12,7 +12,7 @@ const found = [
   ["SPEC.md, header", spec.match(/^Version (\d+\.\d+) \(draft\)/m)?.[1]],
   ...[...spec.matchAll(/^\s*"?version"?: "(\d+\.\d+)"/gm)].map((m, i) => [`SPEC.md, example ${i + 1}`, m[1]]),
   ["README.md", read("README.md").match(/the specification, version (\d+\.\d+)/)?.[1]],
-  ["CHANGELOG.md, top entry", read("CHANGELOG.md").match(/^## (\d+\.\d+) —/m)?.[1]],
+  ["CHANGELOG.md, top entry", read("CHANGELOG.md").match(/^## (?:Unreleased \()?(\d+\.\d+)(?: —|\))/m)?.[1]],
   ["package.json", JSON.parse(read("package.json")).version.split(".").slice(0, 2).join(".")],
   ["examples/morgansfort/world.yaml", read("examples/morgansfort/world.yaml").match(/^version: "(\d+\.\d+)"/m)?.[1]],
   ["examples/brackenford/world.yaml", read("examples/brackenford/world.yaml").match(/^version: "(\d+\.\d+)"/m)?.[1]],
@@ -23,7 +23,7 @@ const found = [
 const playDeclared = read("PLAY.md").match(/^Version (\d+\.\d+)\.\d+ \(draft\)/m)?.[1];
 if (!playDeclared) { console.error("PLAY.md does not say which version it is (\"Version x.y.z (draft)\")"); process.exit(1); }
 const playFound = [
-  ["CHANGELOG-PLAY.md, top entry", read("CHANGELOG-PLAY.md").match(/^## (\d+\.\d+)\.\d+ —/m)?.[1]],
+  ["CHANGELOG-PLAY.md, top entry", read("CHANGELOG-PLAY.md").match(/^## (?:Unreleased \()?(\d+\.\d+)\.\d+(?: —|\))/m)?.[1]],
   ...fs.readdirSync(new URL("../examples/", import.meta.url)).filter((f) => f.endsWith(".play.json"))
     .map((f) => [`examples/${f}`, JSON.parse(read(`examples/${f}`)).play]),
 ];
