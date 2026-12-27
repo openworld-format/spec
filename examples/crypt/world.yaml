@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../schema/file.schema.json
+format: openworld
+version: "0.19"
+world:
+  title: The Ogre's Crypt
+  system: dnd5e
+  description: |-
+    A tiny crypt, written to show how a world can be run by a program with no DM (SPEC §10.12 to §10.20): a place that reacts when the party enters, rests, listens and searches; a door that a lever unlocks; text that depends on state; an NPC with what he knows and what he may do.
+
+    Every structured field sits beside the prose a person reads. Creature and item names refer to the System Reference Document 5.1 by Wizards of the Coast LLC, licensed under CC BY 4.0. Released under the Creative Commons Attribution 4.0 International License.

@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: ossuary-arch
+type: passage
+name: Arch to the ossuary
+nature: opening
+a: hall
+b: ossuary
+side_a: { direction: s, label: the low arch behind the altar }
+side_b: { direction: n }

@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../../schema/file.schema.json
+id: ossuary
+type: location
+name: The ossuary
+parent: crypt
+light: dark
+description: |
+  > [!read]
+  > Shelves of bones climb the walls. In the middle, a heap of rags and straw breathes.
+variants:
+  - when: { light: dark }
+    text: |
+      > [!read]
+      > Darkness. You smell dust and something heavy, and hear it breathe.
+contents:
+  - id: ogre
+    type: mob
+    name: The sleeper
+    visibility: hidden
+    attitude: wary
+    creatures:
+      - { name: Ogre, catalog: "srd-5.1:ogre" }
+    behavior: Sleeps. Wakes angry if disturbed, and flees the brazier's light.
+
+  - id: bone-snare
+    type: trap
+    name: Snare of bones
+    trigger: Stepping through the arch
+    effect: A loop of bone and sinew snaps tight around the ankle.
+    detect: { skill: Perception, dc: 13 }
+    when: { do: enter, place: ossuary }
+    if: { not: { known: bone-snare } }
+    save: { skill: Agility, dc: 12 }
+    then:
+      - { do: show, text: "Your foot comes down on a loop of sinew, and you step out of it in time." }
+    fail:
+      - { do: show, text: "A loop of bone and sinew snaps tight around your ankle.", ext: { dnd5e: { damage: 1d6 piercing } } }
+
+  - id: ogre-wakes
+    type: event
+    name: The ogre wakes
+    trigger: The party enters the ossuary
+    effect: The ogre opens one eye.
+    when: { do: enter, place: ossuary }
+    if:
+      all:
+        - { object: ogre, is: alive }
+        - { object: ogre, is: wary }
+    then:
+      - { do: find, target: ogre }
+      - { do: show, text: "*The heap of rags sits up. It is an ogre, and it is not pleased.*" }
+      - { do: set-attitude, target: ogre, attitude: hostile }

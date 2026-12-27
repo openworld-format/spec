@@ -19,7 +19,7 @@
     "examples/*.play.json"
   ],
   "scripts": {
-    "check": "node scripts/versions.mjs && node scripts/schemas.mjs && node scripts/play.mjs && openworld-validator examples/brackenford --out examples/brackenford.owf && openworld-validator examples/morgansfort --out examples/morgansfort.owf",
+    "check": "node scripts/versions.mjs && node scripts/schemas.mjs && node scripts/play.mjs && node scripts/rules.mjs && openworld-validator examples/brackenford --out examples/brackenford.owf && openworld-validator examples/morgansfort --out examples/morgansfort.owf && openworld-validator examples/crypt --out examples/crypt.owf",
     "example": "node scripts/examples/brackenford.mjs examples/brackenford && openworld-validator examples/brackenford --out examples/brackenford.owf"
   },
   "devDependencies": {
