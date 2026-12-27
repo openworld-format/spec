@@ -2,6 +2,16 @@
 
 Changes to play, version by version: [`PLAY.md`](PLAY.md) and [`schema/play.schema.json`](schema/play.schema.json). Play's version is not the format's (SPEC.md §16.1), but each version of play names the format it needs. Before 1.0 a minor version MAY change or remove anything (PLAY.md §11).
 
+## Unreleased (0.4.0)
+
+*Exploratory draft, on the branch `feature/rules-in-the-world`.* With OpenWorld Format 0.19.
+
+### Added
+
+- **Running the reactions of the world** (§6.6): what a happening is (an action written, `enter`, `blocked`, `clock`, or a choice), which reactions answer and in what order, how one runs (`if`, the `happen` or `trigger` that goes first, the check, the effects), and how the effects become the actions of §6, written by the host for the party. `show` texts, the rolls of checks and what is said to an npc are not in the log. A reaction runs at most once in one chain. No new action: the effects are the actions that exist.
+- **`first`** in a party (§4): the locations it is on its first visit to. It is what the condition `first_visit` asks (SPEC §10.12).
+- §7: a replay runs no reaction.
+
 ## 0.3.0 — 2026-12-25
 
 With OpenWorld Format 0.18.

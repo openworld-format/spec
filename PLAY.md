@@ -157,6 +157,7 @@ A game has **parties**. A party is a group of characters that act, move and know
 | `found` | What it has found: ids of hidden objects and of traps whose `detect` it has passed, and `<passage>:a` or `<passage>:b` for the hidden side of a passage found from that end (§6.5). |
 | `seen` | The ids of clues and places it has seen (§6.5). |
 | `given` | The ids of documents it was given (§6.5). |
+| `first` | The locations it is on its **first visit** to: one joins when the party comes to be in it, or within it, and none of the party's `visited` (before this action) was in it or within it; it leaves when the party's place is outside it. Derived at replay, like the rest. It is what the condition `first_visit` asks (SPEC §10.12). |
 | `leftover` | What remains of the progress towards the next encounter roll when its last journey ended: a number, 0 ≤ r < 1 (§8.2). 0 at first. |
 
 Knowing is not changing: what a party found is **not** found for the next one. What a party knows can be taken back (`forget`, §6.5), for a mistake of the GM's. Opening a door is the world's (the copy); knowing that there is a secret door behind the tapestry is the party's.
@@ -304,6 +305,33 @@ Then the host says what became of each, with ordinary actions: `kill` the one, `
 
 A hidden thing found by one party is still hidden for the next (§4). A hidden side that the party **opens from the other end** (SPEC §9.2, `revealed_by: other-side`) is found by it: the host writes `find` with the side. A hidden side whose `revealed_by` is an event is revealed when the event `happened` (§6.3), for everyone, which is why such an event SHOULD be `repeat: once`.
 
+### 6.6 Running the reactions of the world
+
+*Since 0.4.0, with SPEC 0.19.* A world MAY say, beside its prose, what happens when something is done in it: conditions, effects, triggers (SPEC §10.12 to §10.19). A **host** runs them. They are not actions and have no place in the log: **what they cause is written as the actions of §6**, by the host, for the party, and a replay applies those like any other (§7) and runs no reaction, rolls no check and asks nothing. So the log stays the truth and a replay stays the same.
+
+**A happening** is one of:
+
+- **an action** the host has just written, and that applied;
+- **`enter`**: after a `form`, or a `go` (also a `go` that an effect wrote), that gives the party a place, for each location the party has come to be in, or within, that it was not in or within before, from the outermost in;
+- **`blocked`**: the host sees the party try to open or cross a passage that is `locked`, `barred` or one-way against it (SPEC §10.14). Nothing is written;
+- **`clock`**: after a `go` or `wait`, for each `clock` trigger whose `after` is above the party's old clock and at most its new clock, from the least `after` up;
+- **a choice**: the players choose a generic action of a place (SPEC §10.16), a fixture action (§10.17), or the host has an npc do one of its `may` (§10.19).
+
+**Which reactions answer.** For an action, `enter`, `blocked` or `clock`: first the reactions of `on.enter` of each location entered, in the order of entering; then every event and trap whose `when` matches (SPEC §10.14), in the order of the objects of the world, once `from` is resolved (SPEC §11) and templates left out. For a choice: those of the thing chosen (SPEC §10.16, §10.17, §10.19).
+
+**Running a reaction**, for the party the happening is about:
+
+1. Test its `if`. When it does not hold, stop. An event with `repeat: once` that `happened`, and a trap that is not `armed`, stop too.
+2. An event: write `happen`. A trap: write `trigger`. (An event or a trap that the GM makes happen by writing `happen` or `trigger` themselves skips 1 and 2, and goes on from 3.)
+3. Take the branch. Without a `check`, it is `then`. With one, the **check** (SPEC §10.15): a condition is tested; an object `{ skill, dc }` is rolled by the host, by the rules of its game system; a text is put to the player or the DM. Passed is `then`, failed is `fail`. A trap's check is its `save`, when it has one. A branch that is missing does nothing.
+4. Run the effects of the branch, one after another, each against the state the one before left. A **play action** is written with `party`, when it applies (§5.2). A `show` is shown to the party: it is not written. A `roll` is rolled by the host, and the `encounter` it brings, if any, is written (§6.3). An effect that does not apply is left out, the rest go on, and the host SHOULD tell the DM or the author: the log has no failed actions (§5.1).
+
+The effect `happen` runs the event, and `trigger` the trap, from step 1: their `if`, their check, their effects. The other effects write one action.
+
+**What follows.** The actions written in step 2 and 4 are happenings. The reactions they set off run after the current one, in the order they were written. Each reaction runs **at most once** in one such chain, started by one happening or one choice, so that two events that make each other happen end.
+
+**Not in the log.** The texts shown, the rolls of checks, and what a person or a program said while playing an npc. A host MAY keep them elsewhere, as a transcript. What an npc does to the world is in the log as the actions of the `may` that allowed it.
+
 ## 7. Replaying
 
 *The reference implementation is `openworld-core/play`. What follows is what a consumer does.*
@@ -315,7 +343,7 @@ A hidden thing found by one party is still hidden for the next (§4). A hidden s
 3. Add the characters of `P.characters` as `add-character` actions, then apply each action of `P.log` in order (§6), counting `applied`.
 4. The result is the **game**: the copy, the characters, the parties (§4) and, when an action did not apply, the index and reason of the first one that did not (§5.2). The copy and the parties are those after the last action that applied.
 
-Replaying is deterministic: the same world and the same log give the same copy and the same parties, bit for bit, since no action asks for chance (§6.2) and the clock is added in the order of the log, as IEEE 754 double-precision numbers.
+Replaying is deterministic: the same world and the same log give the same copy and the same parties, bit for bit, since no action asks for chance (§6.2) and the clock is added in the order of the log, as IEEE 754 double-precision numbers. A replay runs **no reaction** of the world (§6.6): what they caused is already in the log.
 
 **What a consumer offers a host**, beyond replay:
 
@@ -323,6 +351,7 @@ Replaying is deterministic: the same world and the same log give the same copy a
 - **Journey**: the rolls a `go` with `travel` would make (§8.2), without dice: for each, the table, the die of its chance (m sides), and its own die, in order, so that the host rolls them and writes the action.
 - The computations of §8: a route, the encounters of a journey, the time of day of a party, the light of a plan.
 - **The player view** of a party (§9).
+- **The reactions** a happening sets off (§6.6): which reactions answer, and in which order. A consumer that computes them reports them; the host rolls, asks and writes the actions.
 - **Converting** old play state (§10).
 
 A consumer that saves the copy writes the `.owf` file with `game.applied` set, and keeps the log: the log is the truth.
