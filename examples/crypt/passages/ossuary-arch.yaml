@@ -13,10 +13,11 @@ contents:
     name: Snare of bones
     trigger: Stepping through the arch
     effect: A loop of bone and sinew snaps tight around the ankle.
-    # on the arch: found by searching the arch, then disarmed or stepped round
+    # on the arch: found by searching the arch, then disarmed; a trap that is found does not go off
     detect: { skill: Perception, dc: 13 }
     disarm: { skill: Dexterity, dc: 12 }
     when: { do: enter, place: ossuary }
+    if: { not: { known: bone-snare } }
     save: { skill: Dexterity, dc: 12 }
     then:
       - { do: show, text: "Your foot comes down on a loop of sinew, and you step out of it in time." }

@@ -12,6 +12,8 @@ const read = (f) => JSON.parse(fs.readFileSync(new URL(`../${f}`, import.meta.ur
 const ajv = new Ajv2020({ strict: false, allErrors: true });
 const validate = ajv.compile(read("schema/world.schema.json"));
 
+// the minor version as an integer: "0.19" is 19, "0.20" is 20 (not the number 0.2)
+const minor = (v) => Number(String(v).split(".")[1]);
 let failed = 0;
 const fail = (file, msg) => { console.error(`${file}: ${msg}`); failed++; };
 
@@ -70,7 +72,7 @@ function checkWorld(world) {
     || ((o.type === "event" || o.type === "trap") && ["when", "if", "check", "then", "fail"].some((k) => typeof o[k] === "object"))
     || [o.side_a, o.side_b].some((s) => s?.variants)
     || ["discovery", "detect", "disarm", "save", "lock"].some((f) => isCondition(o[f]));
-  if (Number(world.version) < 0.19) {
+  if (minor(world.version) < 19) {
     for (const o of world.objects) if (uses(o)) err(o, `uses the structure of 0.19 under version ${world.version}`);
     return { errors, warnings };
   }
@@ -189,7 +191,7 @@ const dir = new URL("../examples/", import.meta.url);
 for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".owf"))) {
   const world = read(`examples/${f}`);
   const file = `examples/${f}`;
-  if (Number(world.version) >= 0.19 && !validate(world)) { fail(file, validate.errors.map((e) => `${e.instancePath} ${e.message}`).join("; ")); continue; }
+  if (minor(world.version) >= 19 && !validate(world)) { fail(file, validate.errors.map((e) => `${e.instancePath} ${e.message}`).join("; ")); continue; }
   const { errors, warnings } = checkWorld(world);
   for (const e of errors) fail(file, e);
   for (const w of warnings) console.warn(`${file}: warning ${w}`);

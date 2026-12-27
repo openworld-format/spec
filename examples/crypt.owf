@@ -528,6 +528,11 @@
         "do": "enter",
         "place": "ossuary"
       },
+      "if": {
+        "not": {
+          "known": "bone-snare"
+        }
+      },
       "save": {
         "skill": "Dexterity",
         "dc": 12

@@ -1182,7 +1182,7 @@ The effects of a list run in order. **The play actions of a branch are all or no
 | fixture (§10.17) | `actions` | the players choose that action |
 | npc (§10.19) | `may` | the host has the npc do it |
 
-A `then` that shows the text of an outcome is how a door that will not open, a trap that goes off, and a search that finds something or nothing are told: no field of its own.
+An author SHOULD NOT name, in a `show` or a variant, a hidden thing that the players may not yet have found: the text is shown as written. The order in which reactions run across files follows the order of the objects of the world, which §14.3 gives (the code-point order of the paths, then the nesting). A `then` that shows the text of an outcome is how a door that will not open, a trap that goes off, and a search that finds something or nothing are told: no field of its own.
 
 ### 10.14 Triggers
 
@@ -1252,7 +1252,7 @@ The text of a location is worked out each time the host shows it, for the party 
 1. The **base** is the `text` of the first variant, in order, that has no `append` and whose `if` holds. When none does, it is the `description`.
 2. Then each variant with `append: true` whose `if` holds follows, in order, after the base.
 
-For a side, the same with the side's `description`. A variant replaces the `description` whole, read-aloud callout included, so it brings its own `> [!read]` (§4.2); the callout in a `text` is read aloud like any. `notes` do not change. Because a consumer from before 0.19 shows only the `description`, the `description` SHOULD be a text that stands alone.
+For a side, the same with the side's `description`. A variant SHOULD NOT name a hidden thing that the players may not yet have found: its text is shown as written. A variant replaces the `description` whole, read-aloud callout included, so it brings its own `> [!read]` (§4.2); the callout in a `text` is read aloud like any. `notes` do not change. Because a consumer from before 0.19 shows only the `description`, the `description` SHOULD be a text that stands alone.
 
 ```yaml
 description: |
@@ -1722,8 +1722,8 @@ A full example world, *Brackenford*, written for this format, is in [`examples/b
 | **Log** | The ordered actions of a game; the truth, from which a game's copy and the parties derive (PLAY.md) |
 | **Party** | Characters who act together, with a place, a clock and what they know (PLAY.md §4) |
 | **Play** | What happens in a game: its characters, parties and log (PLAY.md) |
-| **World as prepared** | A world as its author published it, before anyone plays; a game never changes it (§5.3) |
 | **Reaction** | `if`, `check`, `then` and `fail`: what happens, under what condition, with what check (§10.13) |
+| **World as prepared** | A world as its author published it, before anyone plays; a game never changes it (§5.3) |
 | **Root** | The one location without a parent |
 | **Shape** | A location's text floor plan (§8) |
 | **Side** | A passage as seen from one end (§9.2) |
