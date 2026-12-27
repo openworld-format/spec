@@ -32,7 +32,12 @@ const bad = [
   ["has_item, which no longer exists", wrap({ ...room, variants: [{ if: { has_item: "Lantern" }, text: "t" }] })],
   ["remove with target", wrap({ ...room, on: { rest: [{ then: [{ do: "remove", target: "x" }] }] } })],
   ["a trigger with a key that is not its action's", wrap({ id: "e", type: "event", when: { do: "open", loot: "x" } })],
-  ["a state that does not exist", wrap({ ...room, variants: [{ if: { object: "x", is: "sleepy" }, text: "t" }] })],
+  ["the old is word list", wrap({ ...room, variants: [{ if: { object: "x", is: "dead" }, text: "t" }] })],
+  ["an object condition with no attribute", wrap({ ...room, variants: [{ if: { object: "x" }, text: "t" }] })],
+  ["an attribute that does not exist", wrap({ ...room, variants: [{ if: { object: "x", sleepy: true }, text: "t" }] })],
+  ["alive as a word", wrap({ ...room, variants: [{ if: { object: "x", alive: "yes" }, text: "t" }] })],
+  ["a light with a half that is not a level", wrap({ ...room, light: { day: "blazing" } })],
+  ["an empty light object", wrap({ ...room, light: {} })],
   ["a variant without text", wrap({ ...room, variants: [{ if: { night: true } }] })],
   ["a knows entry with a fact and a clue", wrap({ id: "n", type: "npc", knows: [{ fact: "f", clue: "c" }] })],
   ["a trigger that is not an action", wrap({ id: "e", type: "event", when: { do: "teleport" } })],
@@ -47,12 +52,12 @@ const TYPES = {
 };
 const CREATURE_TARGETS = new Set(["kill", "revive", "knock-out", "wake", "capture", "release", "set-attitude"]);
 const CONTAINED = ["mob", "loot", "clue", "npc", "trap", "fixture", "event", "encounter-table", "service", "document"];
-const STATES = {
-  passage: ["open", "closed", "locked", "barred"],
-  mob: ["alive", "dead", "conscious", "unconscious", "captured", "defeated", "hostile", "wary", "neutral", "friendly", "allied"],
-  trap: ["armed", "disarmed"], fixture: ["lit", "unlit"], loot: ["taken", "lit", "unlit"], event: ["happened"],
+// the attributes a condition may test, by type of object
+const ATTRS = {
+  passage: ["closure"], mob: ["alive", "conscious", "captured", "attitude", "defeated"], npc: ["alive", "conscious", "captured", "attitude", "defeated"],
+  trap: ["armed"], fixture: ["lit"], loot: ["taken", "lit"], event: ["happened"],
 };
-STATES.npc = STATES.mob;
+
 
 // returns { errors, warnings } for the rules of §15.2 (26 to 29) and the warning 11 of §15.3
 function checkWorld(world) {
@@ -71,6 +76,7 @@ function checkWorld(world) {
   const uses = (o) => ["on", "variants", "actions", "knows", "may"].some((k) => k in o)
     || ((o.type === "event" || o.type === "trap") && ["when", "if", "check", "then", "fail"].some((k) => typeof o[k] === "object"))
     || [o.side_a, o.side_b].some((s) => s?.variants)
+    || (o.type === "location" && typeof o.light === "object")
     || ["discovery", "detect", "disarm", "save", "lock"].some((f) => isCondition(o[f]));
   if (minor(world.version) < 19) {
     for (const o of world.objects) if (uses(o)) err(o, `uses the structure of 0.19 under version ${world.version}`);
@@ -80,14 +86,15 @@ function checkWorld(world) {
   const condition = (o, c) => {
     for (const [k, v] of Object.entries(c)) {
       if (k === "all" || k === "any") v.forEach((x) => condition(o, x));
+      else if (k === "closure" || k === "attitude" || (k !== "object" && typeof v === "boolean" && "object" in c)) continue;
       else if (k === "not") condition(o, v);
       else if (k === "object") {
         const t = byId.get(v);
         if (!t) err(o, `condition names ${v}, which does not exist`);
-        else for (const s of [].concat(c.is)) {
-          if (!(STATES[t.type] ?? []).includes(s)) err(o, `${v} is a ${t.type}, which is never ${s}`);
-          if (s === "happened" && (t.repeat ?? "once") !== "once") err(o, `${v} can happen again: it is never "happened"`);
-          if ((s === "lit" || s === "unlit") && !t.light) err(o, `${v} gives no light`);
+        else for (const a of Object.keys(c).filter((k) => k !== "object")) {
+          if (!(ATTRS[t.type] ?? []).includes(a)) err(o, `${v} is a ${t.type}, which has no ${a}`);
+          if (a === "happened" && (t.repeat ?? "once") !== "once") err(o, `${v} can happen again: it is never "happened"`);
+          if (a === "lit" && !t.light) err(o, `${v} gives no light`);
         }
       } else if (TYPES[k]) need(o, v, TYPES[k], `condition ${k}`);
       else if (k === "known" && !byId.has(v)) err(o, `condition names ${v}, which does not exist`);
@@ -164,6 +171,8 @@ const show = { do: "show", text: "x" };
 const world = (extra, version = "0.19") => ({ format: "openworld", version, world: { title: "t" }, objects: [...good, ...extra] });
 const loc = (o) => good.map((g) => (g.id === "r" ? { ...g, ...o } : g));
 const wrongs = [
+  ["rule 26: a light by day and night under 0.18", { ...world([]), version: "0.18", objects: loc({ light: { night: "dim" } }) }],
+  ["rule 28: lit of something that gives no light", { ...world([]), objects: loc({ variants: [{ if: { object: "key", lit: true }, text: "t" }] }) }],
   ["rule 26: variants under 0.18", { ...world([]), version: "0.18", objects: loc({ variants: [{ if: { night: true }, text: "t" }] }) }],
   ["rule 26: a condition as a check under 0.18", { ...world([]), version: "0.18", objects: good.map((g) => (g.id === "door" ? { ...g, lock: { has: "key" } } : g)) }],
   ["rule 27: an id that does not exist", { ...world([]), objects: loc({ on: { rest: [{ then: [{ do: "unlock", passage: "nowhere" }] }] } }) }],
@@ -171,8 +180,8 @@ const wrongs = [
   ["rule 27: has names something that is not loot", { ...world([]), objects: loc({ variants: [{ if: { has: "ogre" }, text: "t" }] }) }],
   ["rule 27: find of something not hidden", { ...world([]), objects: loc({ on: { search: [{ then: [{ do: "find", target: "key" }] }] } }) }],
   ["rule 27: remove of a loot", { ...world([]), objects: loc({ on: { rest: [{ then: [{ do: "remove", object: "key" }] }] } }) }],
-  ["rule 28: a state that does not fit", { ...world([]), objects: loc({ variants: [{ if: { object: "door", is: "alive" }, text: "t" }] }) }],
-  ["rule 28: happened of an event that repeats", { ...world([]), objects: loc({ variants: [{ if: { object: "tick", is: "happened" }, text: "t" }] }) }],
+  ["rule 28: a state that does not fit", { ...world([]), objects: loc({ variants: [{ if: { object: "door", alive: true }, text: "t" }] }) }],
+  ["rule 28: happened of an event that repeats", { ...world([]), objects: loc({ variants: [{ if: { object: "tick", happened: true }, text: "t" }] }) }],
   ["rule 29: a target outside the place", { ...world([]), objects: good.map((g) => (g.id === "s" ? { ...g, on: { search: [{ target: "key", then: [show] }] } } : g)) }],
   ["rule 29: a target of rest", { ...world([]), objects: loc({ on: { rest: [{ target: "key", then: [show] }] } }) }],
   ["rule 29: a fail with no save on a trap", { ...world([]), objects: good.map((g) => (g.id === "snare" ? { id: "snare", type: "trap", fail: [show] } : g)) }],

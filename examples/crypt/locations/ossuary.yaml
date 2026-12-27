@@ -8,7 +8,7 @@ description: |
   > [!read]
   > Shelves of bones climb the walls. In the middle, a heap of rags and straw breathes.
 variants:
-  - if: { light: dark }
+  - if: { can_see: false }
     text: |
       > [!read]
       > Darkness. You smell dust and something heavy, and hear it breathe.
@@ -30,8 +30,8 @@ contents:
     when: { do: enter, place: ossuary }
     if:
       all:
-        - { object: ogre, is: alive }
-        - { object: ogre, is: wary }
+        - { object: ogre, alive: true }
+        - { object: ogre, attitude: wary }
     then:
       - { do: find, target: ogre }
       - { do: show, text: "*The heap of rags sits up. It is an ogre, and it is not pleased.*" }

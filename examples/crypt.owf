@@ -32,7 +32,7 @@
         {
           "if": {
             "object": "ogre",
-            "is": "dead"
+            "alive": false
           },
           "append": true,
           "text": "The silence is a different silence now."
@@ -75,7 +75,7 @@
           {
             "if": {
               "object": "ogre",
-              "is": "alive"
+              "alive": true
             },
             "then": [
               {
@@ -91,7 +91,7 @@
           {
             "if": {
               "object": "ogre",
-              "is": "dead"
+              "alive": false
             },
             "then": [
               {
@@ -107,7 +107,7 @@
             "if": {
               "not": {
                 "object": "altars-curse",
-                "is": "happened"
+                "happened": true
               }
             },
             "then": [
@@ -179,7 +179,7 @@
           "name": "Pull the lever",
           "if": {
             "object": "vault-door",
-            "is": "locked"
+            "closure": "locked"
           },
           "check": {
             "skill": "Strength",
@@ -193,6 +193,10 @@
             {
               "do": "unlock",
               "passage": "vault-door"
+            },
+            {
+              "do": "trigger",
+              "trap": "lever-needle"
             }
           ],
           "fail": [
@@ -206,7 +210,7 @@
           "name": "Push the lever back",
           "if": {
             "object": "vault-door",
-            "is": "closed"
+            "closure": "closed"
           },
           "then": [
             {
@@ -221,6 +225,43 @@
         }
       ],
       "parent": "hall"
+    },
+    {
+      "id": "lever-needle",
+      "type": "trap",
+      "name": "Needle in the lever",
+      "trigger": "Pulling the lever",
+      "effect": "A needle in the grip pricks the hand that pulls.",
+      "detect": {
+        "skill": "Perception",
+        "dc": 14
+      },
+      "disarm": {
+        "skill": "Dexterity",
+        "dc": 12
+      },
+      "save": {
+        "skill": "Dexterity",
+        "dc": 10
+      },
+      "then": [
+        {
+          "do": "show",
+          "text": "A needle in the grip pricks your palm, but you let go in time."
+        }
+      ],
+      "fail": [
+        {
+          "do": "show",
+          "text": "A needle in the grip pricks your palm, and the palm goes numb.",
+          "ext": {
+            "dnd5e": {
+              "condition": "poisoned"
+            }
+          }
+        }
+      ],
+      "parent": "lever"
     },
     {
       "id": "lost-purse",
@@ -257,7 +298,7 @@
           "clue": "ogre-lair-hint",
           "if": {
             "object": "brother-alder",
-            "is": [
+            "attitude": [
               "friendly",
               "allied"
             ]
@@ -270,7 +311,7 @@
           "about": "Only when he trusts the party.",
           "if": {
             "object": "brother-alder",
-            "is": [
+            "attitude": [
               "friendly",
               "allied"
             ]
@@ -287,7 +328,7 @@
           "about": "He shoots the bolt, if the door stands closed. He does it when he fears for the party.",
           "if": {
             "object": "vault-door",
-            "is": "closed"
+            "closure": "closed"
           },
           "then": [
             {
@@ -418,7 +459,7 @@
       "variants": [
         {
           "if": {
-            "light": "dark"
+            "can_see": false
           },
           "text": "> [!read]\n> Darkness. You smell dust and something heavy, and hear it breathe.\n"
         }
@@ -453,11 +494,11 @@
         "all": [
           {
             "object": "ogre",
-            "is": "alive"
+            "alive": true
           },
           {
             "object": "ogre",
-            "is": "wary"
+            "attitude": "wary"
           }
         ]
       },
@@ -575,14 +616,14 @@
           {
             "if": {
               "object": "vault-door",
-              "is": "locked"
+              "closure": "locked"
             },
             "text": "The iron door is bolted from the other side."
           },
           {
             "if": {
               "object": "vault-door",
-              "is": [
+              "closure": [
                 "open",
                 "closed"
               ]

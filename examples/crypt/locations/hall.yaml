@@ -13,7 +13,7 @@ variants:
     text: |
       > [!read]
       > The stair ends in a low hall. Cold air, a brazier burning by a stone altar, and an old man in a monk's robe who looks up and does not seem surprised.
-  - if: { object: ogre, is: dead }
+  - if: { object: ogre, alive: false }
     append: true
     text: The silence is a different silence now.
 on:
@@ -30,17 +30,17 @@ on:
         - { do: show, text: "The breathing goes on, slow and heavy." }
   rest:
     # resting here is never free: the host rolls the table, the log gets the entry that came up
-    - if: { object: ogre, is: alive }
+    - if: { object: ogre, alive: true }
       then:
         - { do: show, text: "You settle by the brazier. The old man watches the arch." }
         - { do: roll, table: crypt-wanderers }
-    - if: { object: ogre, is: dead }
+    - if: { object: ogre, alive: false }
       then:
         - { do: show, text: "You rest in the quiet." }
   search:
     # searching the altar sets off its curse, once; the altar has no check of its own
     - target: altar
-      if: { not: { object: altars-curse, is: happened } }
+      if: { not: { object: altars-curse, happened: true } }
       then:
         - { do: show, text: "Under the slab your fingers find a hollow, and in it something cold that takes hold of your wrist before you let go." }
         - { do: happen, event: altars-curse }
@@ -75,18 +75,34 @@ contents:
     interactions: Pulling it draws the bolt of the vault door.
     actions:
       - name: Pull the lever
-        if: { object: vault-door, is: locked }
+        if: { object: vault-door, closure: locked }
         check: { skill: Strength, dc: 12 }
         then:
           - { do: show, text: "The lever gives with a shriek. Behind the iron door a bolt draws back." }
           - { do: unlock, passage: vault-door }
+          # the needle trap may have been disarmed: then the effect changes nothing and is skipped
+          - { do: trigger, trap: lever-needle }
         fail:
           - { do: show, text: "The lever will not move. Rust holds it fast." }
       - name: Push the lever back
-        if: { object: vault-door, is: closed }
+        if: { object: vault-door, closure: closed }
         then:
           - { do: show, text: "The bolt slides home." }
           - { do: lock, passage: vault-door }
+    contents:
+    - id: lever-needle
+      type: trap
+      name: Needle in the lever
+      trigger: Pulling the lever
+      effect: A needle in the grip pricks the hand that pulls.
+      # no `when`: the lever's action sets it off, if it is still armed
+      detect: { skill: Perception, dc: 14 }
+      disarm: { skill: Dexterity, dc: 12 }
+      save: { skill: Dexterity, dc: 10 }
+      then:
+        - { do: show, text: "A needle in the grip pricks your palm, but you let go in time." }
+      fail:
+        - { do: show, text: "A needle in the grip pricks your palm, and the palm goes numb.", ext: { dnd5e: { condition: poisoned } } }
 
   - id: lost-purse
     type: loot
@@ -109,16 +125,16 @@ contents:
       - fact: The crypt was sealed a generation ago. The ogre came after, by the old drain.
       - fact: The brazier has never gone out in his time.
       - clue: ogre-lair-hint
-        if: { object: brother-alder, is: [friendly, allied] }
+        if: { object: brother-alder, attitude: [friendly, allied] }
     may:
       - name: Give the iron key
         about: Only when he trusts the party.
-        if: { object: brother-alder, is: [friendly, allied] }
+        if: { object: brother-alder, attitude: [friendly, allied] }
         then:
           - { do: take, loot: vault-key }
       - name: Bar the vault
         about: He shoots the bolt, if the door stands closed. He does it when he fears for the party.
-        if: { object: vault-door, is: closed }
+        if: { object: vault-door, closure: closed }
         then:
           - { do: lock, passage: vault-door }
       - name: Turn on the party

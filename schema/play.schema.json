@@ -43,8 +43,15 @@
       "additionalProperties": false
     },
 
+    "ext": {
+      "description": "Since 0.4.0. Where a host links its own record of a character. Keys are namespaces, values objects of any shape. PLAY.md §3.2.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "additionalProperties": { "type": "object" }
+    },
+
     "characteristics": {
-      "description": "A map the host fills. Named keys the tools agree on: pace (a distance per day on open ground) and darkvision (a distance). PLAY.md §3.2.",
+      "description": "Deprecated in 0.4.0, still read: a host no longer writes it and tools ignore it. A host's own link to a character moves to ext. PLAY.md §3.2.",
       "type": "object",
       "properties": {
         "pace": { "$ref": "#/$defs/distance" },
@@ -58,6 +65,7 @@
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "name": { "type": "string", "minLength": 1 },
+        "ext": { "$ref": "#/$defs/ext" },
         "characteristics": { "$ref": "#/$defs/characteristics" }
       },
       "additionalProperties": false
@@ -114,6 +122,7 @@
         "do": { "const": "add-character" },
         "character": { "$ref": "#/$defs/id" },
         "name": { "type": "string", "minLength": 1 },
+        "ext": { "$ref": "#/$defs/ext" },
         "characteristics": { "$ref": "#/$defs/characteristics" },
         "party": { "$ref": "#/$defs/id", "description": "Since 0.2. The character joins this party at once." },
         "note": { "$ref": "#/$defs/note" }
@@ -132,6 +141,7 @@
       "additionalProperties": false
     },
     "set-characteristics": {
+      "description": "Deprecated in 0.4.0, still read: a host no longer writes it and tools ignore it. PLAY.md §3.2.",
       "type": "object",
       "required": ["do", "character"],
       "anyOf": [{ "required": ["set"] }, { "required": ["unset"] }],

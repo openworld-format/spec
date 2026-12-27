@@ -13,8 +13,8 @@ side_a:
   label: the iron door by the lever
   description: A door of iron bars set in the stone.
   variants:
-    - if: { object: vault-door, is: locked }
+    - if: { object: vault-door, closure: locked }
       text: The iron door is bolted from the other side.
-    - if: { object: vault-door, is: [open, closed] }
+    - if: { object: vault-door, closure: [open, closed] }
       text: The iron door stands free of its bolt.
 side_b: { direction: w }

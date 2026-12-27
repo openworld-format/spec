@@ -33,6 +33,7 @@ const bad = [
   ["go with travel and minutes", { do: "go", party: "p", to: "x", minutes: 5, travel: { pace: { size: 24, unit: "mi" }, day: 8 } }],
   ["an action without its party", { do: "open", passage: "x" }],
   ["forget without its target", { do: "forget", party: "p" }],
+  ["add-character with a badly named ext namespace", { do: "add-character", character: "c", name: "C", ext: { "My Host": {} } }],
   ["an unknown attitude", { do: "set-attitude", party: "p", target: "x", attitude: "cross" }],
 ];
 const base = { format: "openworld-play", play: "0.3", world: { title: "t", version: "0.17", sha256: "0".repeat(64) } };

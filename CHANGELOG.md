@@ -10,8 +10,9 @@ A structured version of what the prose fields say, beside them, so that a progra
 
 ### Added
 
-- **Conditions** (§10.12): an object with one key: `all`, `any`, `not`, `object` with `is` (the state of a passage, a mob or npc, a trap, a light source, a loot, an event), `has` (this party took the loot and still holds it, by id), `known`, `first_visit`, `at`, `light`, `night`.
+- **Conditions** (§10.12): an object with one key: `all`, `any`, `not`, `object` with the **world's own attributes** (`{ object: ogre, alive: false }`, `{ object: door, closure: [open, closed] }`: `alive`, `conscious`, `captured`, `attitude`, `armed`, `lit`, `taken`, `happened`, `closure`, and the derived `defeated`; a list is one of its values, several attributes all hold), `has` (this party took the loot and still holds it; for a unique object only, never a kind of thing), `known`, `first_visit`, `at`, `light` (literal light), `can_see` (at least one character of the party can see at its place; the runnable form of "automatic if the party carries a light"), `night`.
 - **Effects** (§10.13): `do` and the fields of the play action of that name, without `party` (`open`, `close`, `lock`, `unlock`, `light`, `put-out`, `take`, `trigger`, `arm`, `disarm`, `happen`, `kill`, `revive`, `knock-out`, `wake`, `set-attitude`, `capture`, `release`, `place`, `remove` (on `object`), `find`, `see`, `give`, `go`, `wait`), and two that are not actions: `show` (Markdown for the player) and `roll` (an encounter table). An effect MAY carry `ext`.
+- **Light by day and by night** (§7.8): `light` may also be `{ day?, night? }`, each `bright`, `dim` or `dark`; a half left out is inherited from the nearest location above that gives that half, each on its own; `daylight` is `{ day: bright, night: dark }`. A place is affected by the time of day when its resolved halves differ. Old worlds mean the same.
 - **Reactions** (§10.13): `if`, `check`, `then`, `fail`. On an **event** (with `when`) and a **trap** (with `when`; its `save` is the check). The prose `trigger` and `effect` stay.
 - **Triggers** (§10.14): `when`, a play action (or a list) with the values to match, or `enter` (a place), `blocked` (a passage) or `clock` (`after` minutes). A key left out matches any value; the keys must belong to the `do`.
 - **Runnable checks** (§4.3, §10.15): a check can now also be a condition, passed or failed with no roll. A text check stays valid; a host asks the player or the DM. The `{ skill, dc }` form is as before; the format defines no skills.
@@ -19,11 +20,11 @@ A structured version of what the prose fields say, beside them, so that a progra
 - **`actions`** on a fixture (§10.17): named reactions the players can choose. `interactions` stays.
 - **`variants`** on a location and on a side (§10.18): `{ if, text, append? }`. The first variant without `append` whose `if` holds replaces the `description`; those with `append` follow.
 - **`knows` and `may`** on an npc (§10.19): what it can reveal (a `fact`, or a `clue`, each with an optional `if`) and what it is allowed to cause (named reactions). The conversation itself is outside the format.
-- **Running them** (PLAY.md §6.6, pointed to by §10.20): a host runs reactions; what they cause is written as ordinary actions of the log, all of a branch or none, and a replay runs none. A locked passage is tried through its `key` and `lock` before `blocked` is raised; a trap through its `disarm`.
+- **Running them** (PLAY.md §6.6, pointed to by §10.20): a host runs reactions; what they cause is written as ordinary actions of the log, an effect that changes nothing is skipped and an impossible one voids the branch, and a replay runs none. A locked passage is tried through its `key` and `lock` before `blocked` is raised; a trap through its `disarm`.
 - An npc's conversation may change the npc's own `attitude`; anything else only through `may` (§10.19).
 - §15.3, warning 11: an effect that can never apply.
-- §15.2, rules 26 to 29: the 0.19 structure not under an earlier version; ids and types of what conditions, effects, triggers and `target` name; states that fit their object; `fail` next to a `check`, `target` of a reaction, unique action names.
-- The example `examples/crypt` shows a trigger on entering, a door unlocked by a fixture action, a description that depends on state, an npc with `knows` and `may`, and a place that answers `rest`, `listen` and `search`.
+- §15.2, rules 26 to 29: the 0.19 structure not under an earlier version; the object form of `light` too; ids and types of what conditions, effects, triggers and `target` name; attributes that fit their object's type; `fail` next to a `check`, `target` of a reaction, unique action names.
+- The example `examples/crypt` shows a trigger on entering, a door unlocked by a fixture action, a lever that also triggers a needle trap that may have been disarmed, a description that depends on state, an npc with `knows` and `may`, and a place that answers `rest`, `listen` and `search`.
 
 ### Changed
 

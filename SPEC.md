@@ -148,7 +148,7 @@ A **check** says how something is found, opened, avoided or resisted. It is eith
 
 - an object `{ skill, dc, note? }`: `skill` is a non-empty string in the author's language, `dc` an integer ≥ 0, `note` a string. Example: `{ skill: Investigation, dc: 15 }`;
 - or a non-empty string when the structure does not fit. Example: `"automatic if the party carries a light"`;
-- or, from 0.19, a **condition** (§10.12), which is passed when it holds and failed when it does not, with no roll. Example: `{ has: iron-key }`.
+- or, from 0.19, a **condition** (§10.12), which is passed when it holds and failed when it does not, with no roll. Example: `{ can_see: true }`, which is the runnable form of the text example above.
 
 A program can run the object form and the condition form, and not the text (§10.15).
 
@@ -324,7 +324,7 @@ A location is any place that can be visited.
 | --- | --- | --- |
 | `access` | `open` (default), `passages` | How its children are reached (§7.2) |
 | `conditions` | list of strings | Fog, magical silence, bitter cold… Free text. How hard the ground is to cross is its `ground` and `terrain`, and (from 0.15) how lit it is is its `light`, not conditions. |
-| `light` | `bright`, `dim`, `dark`, `daylight` | How lit the place is (§7.8). Inherited in its own way (§7.8). Since 0.15. |
+| `light` | `bright`, `dim`, `dark`, `daylight`, or (from 0.19) `{ day?, night? }` | How lit the place is (§7.8). Inherited in its own way (§7.8). Since 0.15. |
 | `shape` | string | Text floor plan (§8) |
 | `legend` | map of one character → id, or (from 0.16) → list of ids | What the non-built-in characters of `shape` stand for (§8.2) |
 | `terrain` | map of one character → kind of ground | Cells of `shape` of another kind than the location's ground: rubble, water, a cliff (§8.8). Since 0.4. |
@@ -512,10 +512,13 @@ origin: { x: 12, y: 9 }
 | `bright` | Lit well: a hall of torches, a lit street |
 | `dim` | Twilight, a few embers, moonlight |
 | `dark` | No light at all |
-| `daylight` | Lit by the sun: bright by day and dark by night. Which of the two is the consumer's (it knows the time of day: for a party, PLAY.md §8.3). |
+| `daylight` | Lit by the sun: the same as `{ day: bright, night: dark }` |
+| `{ day?, night? }` (from 0.19) | How lit it is by day and by night: each half is `bright`, `dim` or `dark` |
 
-- A location without `light` has that of the **nearest location above it that says one** (its group included, §7.7), else its light is **unstated**: the world says nothing about it, and consumers show the place as they always did.
-- What a party brings (the light it carries, its darkvision) belongs to the host, and whether it is day or night for it follows from its clock and the world's `day` (§5.2, PLAY.md §8.3). So do the rules of the game system on what one can see in each kind of light.
+- A plain value (`bright`, `dim`, `dark`) sets both halves.
+- A half left out is that of the **nearest location above it that gives that half** (its group included, §7.7). The two halves are inherited each on its own: a vale that is `daylight`, a tavern in it with `{ night: dim }` (bright by day, from the vale), a cave in it that is `dark` (both halves). When no location above gives a half, that half is **unstated**: the world says nothing about it, and consumers show the place as they always did.
+- A place is **affected by the time of day** when its two halves, once resolved, differ. Which half applies to a party follows from its clock and the world's `day` (§5.2, PLAY.md §8.3). A consumer with no party shows a place whose halves differ as unstated.
+- What a party brings (the light it carries, its darkvision) belongs to the host. So do the rules of the game system on what one can see in each kind of light (the condition `can_see`, §10.12).
 - Lamps, candles, fireplaces and the like are objects, not values of `light` (§10.11). How a source adds to the light of a place on a plan is told in PLAY.md §8.4 (§13.12).
 
 ## 8. Floor plans: shape, scale, orientation
@@ -1106,36 +1109,40 @@ A **condition** is an object with one key. (It has nothing to do with the `condi
 | `all` | list of conditions | every one of them is true |
 | `any` | list of conditions | at least one is true |
 | `not` | condition | it is false |
-| `object`, with `is` | an id, and a state or a list of states | the object is in that state, or in one of them |
+| `object`, with attributes | an id, and one or more attributes of that object, each with a value or a list of values | the object has each attribute with that value, or one of those values (several attributes: all hold) |
 | `has` | loot id | the party took the loot and still holds it |
 | `known` | id | the party has visited, found, seen or been given it |
 | `first_visit` | location id | the party is on its first visit there |
 | `at` | location id | the party's place is that location or is within it |
-| `light` | `dark`, `dim`, `bright`, or a list of them | the light at the party's place is one of them |
+| `light` | `dark`, `dim`, `bright`, or a list of them | the light at the party's place, at its time of day, is one of them |
+| `can_see` | boolean | at least one character of the party can see at its place (`true`), or none can (`false`) |
 | `night` | boolean | it is night for the party (`true`), or day (`false`) |
 
-States, by type of object. Each is how the object is **now** (§5.3), for the whole game:
+The attributes are the world's own, with the names and the kinds of value they have in the object's type. A list of values means one of them; it is for `closure` and `attitude`, the others are booleans.
 
-| Object | States |
+| Object | Attributes |
 | --- | --- |
-| passage | `open`, `closed`, `locked`, `barred`: its `closure` |
-| mob, npc | `alive`, `dead` (`alive` is `false`), `conscious`, `unconscious`, `captured`, `defeated` (§10.1); and `hostile`, `wary`, `neutral`, `friendly`, `allied`, its `attitude` (an npc without one is `neutral`; a mob without one is none of them) |
-| trap | `armed`, `disarmed` |
-| fixture or loot with a `light` | `lit`, `unlit` (§10.11) |
-| loot | `taken` |
+| passage | `closure`: `open`, `closed`, `locked`, `barred` (§9.1) |
+| mob, npc | `alive`, `conscious`, `captured` (§10.1, §10.4); `attitude`: `hostile`, `wary`, `neutral`, `friendly`, `allied`; and `defeated` (§10.1), the one derived term: `true` when `alive` is `false`, or `conscious` is `false`, or `captured` is `true` |
+| trap | `armed` (§10.5) |
+| fixture or loot with a `light` | `lit` (§10.11) |
+| loot | `taken` (§10.2) |
 | event | `happened`, only for an event with `repeat: once` (§10.7) |
 
-- **`has` and `taken`.** `{ object: key, is: taken }` is the world's flag: some party took it, and it says nothing of which. `{ has: key }` is the party's: **this party** took it (a `take` of its in the log) and **still holds** it (no later `place` of it moved it away). It is derived from the log, like the rest of what a party knows (PLAY.md §4, `held`), and names an id, never an item name. Use `has` for a key, a lantern, a letter.
+Each is how the object is **now** (§5.3), for the whole game, with its default when absent (§6.4): an absent `alive` is `true`; an absent `attitude` is `neutral` for an npc, and for a mob matches no value. Examples: `{ object: ogre, alive: false }` (the ogre is dead), `{ object: innkeeper, attitude: [friendly, allied] }`, `{ object: vault-door, closure: [open, closed] }`, `{ object: ogre, alive: true, attitude: wary }` (both).
+
+- **`has` and `taken`.** `{ object: key, taken: true }` is the world's flag: some party took it, and it says nothing of which. `{ has: key }` is the party's: **this party** took it (a `take` of its in the log) and **still holds** it (no later `place` of it moved it away). It is derived from the log, like the rest of what a party knows (PLAY.md §4, `held`), and names an id, never an item name. `has` is for a **unique** object only: a key to one room, a named artifact. An author SHOULD NOT use it for a kind of thing (a lantern, a torch, a rope): a party with another lantern would not pass. What a kind of thing does for the party is measured by the format (`light`, `can_see`), or stays prose.
 - `known` is true when the id is in the party's `visited`, `found`, `seen` or `given` (PLAY.md §4). For a passage, finding one of its hidden sides counts.
 - `first_visit` is true from the time the party first comes to be in the location, or within it, until its place is outside it. It is a fact of the party's log, not of the world (PLAY.md §4, `first`).
-- `light` is the level of light at the party's place: its own `light` (§7.8), `daylight` made `bright` or `dark` by the party's time of day (PLAY.md §8.3). On a plan, PLAY.md §8.4 raises it at the middle cell of the place by the sources that burn and the lights the party carries; **a place with no cells has only its own `light`**. The lights a party carries count only when the host gives them, as §8.4 says. A place whose light is unstated matches none.
-- What needs a party (`has`, `known`, `first_visit`, `at`, `light`, `night`) is false for a consumer that has none, such as a viewer of a world as prepared.
+- `light` is the level of **literal light** at the party's place: its own `light` (§7.8), the half for the party's time of day (PLAY.md §8.3), raised, on a plan, at the middle cell of the place by the sources that burn and by the lights the party carries (PLAY.md §8.4). A place with no cells has only its own `light`, raised by the lights the party carries. A host that runs a `light` or a `can_see` condition **MUST count the lights its party carries**, or ask the player or the DM. A place whose light is unstated matches none. Use `light` for what light itself does (a creature that flees bright light).
+- `can_see` is what the party can make out: **at least one of its characters can see at its place**. The host decides it from the light at the place, the lights the party carries and its game system (darkvision, blindness, magical darkness). A host with no rules on sight falls back on the light: the party sees when the light at its place is `dim` or `bright`, carried lights counted. `{ can_see: true }` is the runnable form of the text "automatic if the party carries a light" (§4.3).
+- What needs a party (`has`, `known`, `first_visit`, `at`, `light`, `can_see`, `night`) is false for a consumer that has none, such as a viewer of a world as prepared.
 
 ```yaml
 if:
   all:
-    - { object: ogre, is: dead }
-    - not: { has: lantern }
+    - { object: ogre, alive: false }
+    - { can_see: false }
 ```
 
 ### 10.13 Effects and reactions
@@ -1172,7 +1179,7 @@ A **reaction** is what holds effects. All of its keys are optional but one of `t
 | `then` | list of effects | Run when `if` holds and the check, if any, is passed. |
 | `fail` | list of effects | Run when `if` holds and the check is failed. Only with a `check`. |
 
-The effects of a list run in order. **The play actions of a branch are all or nothing**: the host checks that every one of them applies, each after the ones before it, before it writes any (PLAY.md §6.6). When one does not, none is written, no `show` of the branch is shown, and nothing happens: `fail` is for a failed check and is not run in its place. Where a reaction sits:
+The effects of a list run in order. **An effect that would change nothing is skipped, and the rest go on**: a trap that is not armed is not triggered, a door already open is not opened again. **An effect that is impossible voids the whole branch** (a lock on an opening, a loot another party holds, an id of the wrong type): the host checks every effect, each after the ones before it, before it writes any, and when one is impossible none is written, no `show` of the branch is shown, and nothing happens. `fail` is for a failed check and is not run in its place. PLAY.md §6.6 says which is which, effect by effect. So a lever can open the drawbridge and also trigger a needle trap that may have been disarmed. Where a reaction sits:
 
 | Where | Fields | It runs when |
 | --- | --- | --- |
@@ -1205,7 +1212,7 @@ A trap that goes off on entering a room has `when: { do: enter, place: room }`. 
 
 1. a **text**, such as `"automatic if the party carries a light"`. A program cannot run it;
 2. an **object** `{ skill, dc, note? }`. The host rolls it, by the rules of its game system. `skill` is the author's word, `dc` the difficulty, both as the system says them; this format has no list of skills and does not say how a roll is made, or who rolls it for a party: that is the host's. A host that does not know the skill treats it as a text;
-3. a **condition** (§10.12), such as `{ has: iron-key }`. It needs no roll: it is passed when it holds and failed when it does not.
+3. a **condition** (§10.12), such as `{ can_see: true }`, the runnable form of the text above, or `{ has: iron-key }`. It needs no roll: it is passed when it holds and failed when it does not.
 
 Forms 2 and 3 are **runnable**. For a check of form 1 the host asks the player, or the DM, whether it was passed, and goes on with the answer. It is not an error, and a world may keep all its checks as text.
 
@@ -1263,7 +1270,7 @@ variants:
     text: |
       > [!read]
       > Your torches shiver as you step down. Something has scratched the walls from the inside.
-  - if: { object: ogre, is: dead }
+  - if: { object: ogre, alive: false }
     append: true
     text: The ogre lies where it fell.
 ```
@@ -1272,7 +1279,7 @@ variants:
 
 *Since 0.19.* Two attributes of an `npc` (§10.4) say what a program, or a DM who wants it said, may let the npc reveal and cause.
 
-**`knows`** is a list of what the npc can reveal. Each entry has exactly one of `fact` (Markdown: something the npc can say, which is not an object) or `clue` (the id of a clue, usually one the npc carries, §6.3), and an optional `if` (condition): "only if friendly" is `{ object: innkeeper, is: [friendly, allied] }`. Without `if`, it can always be revealed. When the npc reveals a clue, the host writes `see`. A clue that is the child of the npc, and is in no entry, is something it can reveal with no condition.
+**`knows`** is a list of what the npc can reveal. Each entry has exactly one of `fact` (Markdown: something the npc can say, which is not an object) or `clue` (the id of a clue, usually one the npc carries, §6.3), and an optional `if` (condition): "only if friendly" is `{ object: innkeeper, attitude: [friendly, allied] }`. Without `if`, it can always be revealed. When the npc reveals a clue, the host writes `see`. A clue that is the child of the npc, and is in no entry, is something it can reveal with no condition.
 
 **`may`** is a list of what the npc is allowed to cause, each a reaction (§10.13) with a `name` and an `about`, as a fixture action has (§10.17): "give the key" with `if` friendly and `then: [{ do: take, loot: cellar-key }]`; "turn hostile" with `then: [{ do: set-attitude, target: innkeeper, attitude: hostile }]`; "open the vault" (`unlock`); "raise the alarm" (`happen`). Each runs only when the host has the npc do it, and then as any reaction does (PLAY.md §6.6).
 
@@ -1378,7 +1385,7 @@ Measuring a route moved to play in 0.17 (PLAY.md §8.1): who travels, and when, 
 
 - **How a cell moves** is its `terrain` kind (§8.8), else its location's `ground` (a part's is its group's, §7.7), else `open`; kinds are the built-in ones and the world's own (§7.6). A road (`_`) changes nothing.
 - **Cost of a step**, in cells, by the cell entered: `open` 1; `difficult` and `wade` the traveller's **slow factor**, a number of 1 or more (its rules are the game system's, §7.6); `swim` 1 for a traveller who can swim and not possible for one who cannot; `impassable` not possible.
-- **Units.** `ft`, `mi`, `m` and `km` convert into one another (1 mi = 5280 ft, 1 ft = 0.3048 m, 1 km = 1000 m). The distances of light (§10.11) and the pace of a traveller (PLAY.md §3.2) are converted with them to the unit of the grid (§4.8); any other unit is known only when it is the grid's own.
+- **Units.** `ft`, `mi`, `m` and `km` convert into one another (1 mi = 5280 ft, 1 ft = 0.3048 m, 1 km = 1000 m). The distances of light (§10.11) and the pace of a traveller (PLAY.md §6.2) are converted with them to the unit of the grid (§4.8); any other unit is known only when it is the grid's own.
 
 ### 13.11 Encounters on a journey
 
@@ -1477,9 +1484,9 @@ These rules need the whole world. A document that breaks one is not conforming.
 23. `game` (from 0.17, §5.3) is on the world, not on a location, and a world as prepared (without `game`) has no `npc` or `mob` without a `parent`. In a game's copy, `game.of.sha256` is 64 lowercase hexadecimal digits.
 24. The attributes added in 0.17 (`taken`, `alive`, `captured`, `happened`, `used`, `day`, `game`, and `attitude` on a mob, or `wary` or `allied` as a value) are not used in a world that declares an earlier version. The `used` of an encounter table (§10.8) is only in `sequence` mode, has no index repeated and none at or above the number of its entries once `from` is resolved (§11).
 25. `conscious` (from 0.18) is not used in a world that declares an earlier version.
-26. The structure of §10.12 to §10.19 (from 0.19: `when`, `if`, `check`, `then` and `fail` on an event or a trap, `on`, `variants`, `actions`, `knows`, `may`, and a check that is a condition) is not used in a world that declares an earlier version.
-27. Every id in a condition, an effect, a trigger, a `target` of a reaction and a `clue` of `knows` exists, and is of a type the key needs (from 0.19, once `from` is resolved): `passage` a passage; `source` a fixture or a loot with a `light`; `loot` and `has` a loot; `trap` a trap; `event` an event; `document` a document; `table` an encounter table; `place`, `first_visit`, `at` and `to` a location that is not a template; `clue` a clue; the `target` of `kill`, `revive`, `knock-out`, `wake`, `capture`, `release` and `set-attitude` a mob or an npc, that of `find` a hidden object, a trap or a passage, and that of `see` a clue or a location; the `object` of `remove` a mob or an npc, that of `place` a contained object, and the `parent` of `place` as PLAY.md §6.4 asks. The `object` of a condition has a type that has the state (§10.12). In a trigger, each key belongs to the action named by `do`.
-28. The state of `is` fits the type of the object (§10.12, from 0.19), and `happened` names an event with `repeat: once`.
+26. The structure of §10.12 to §10.19 and the object form of `light` (§7.8) (from 0.19: `when`, `if`, `check`, `then` and `fail` on an event or a trap, `on`, `variants`, `actions`, `knows`, `may`, and a check that is a condition) is not used in a world that declares an earlier version.
+27. Every id in a condition, an effect, a trigger, a `target` of a reaction and a `clue` of `knows` exists, and is of a type the key needs (from 0.19, once `from` is resolved): `passage` a passage; `source` a fixture or a loot with a `light`; `loot` and `has` a loot; `trap` a trap; `event` an event; `document` a document; `table` an encounter table; `place`, `first_visit`, `at` and `to` a location that is not a template; `clue` a clue; the `target` of `kill`, `revive`, `knock-out`, `wake`, `capture`, `release` and `set-attitude` a mob or an npc, that of `find` a hidden object, a trap or a passage, and that of `see` a clue or a location; the `object` of `remove` a mob or an npc, that of `place` a contained object, and the `parent` of `place` as PLAY.md §6.4 asks.  In a trigger, each key belongs to the action named by `do`.
+28. Each attribute of an `object` condition exists on the type of that object, with a value of its kind (§10.12, from 0.19); `happened` names an event with `repeat: once`, and `lit` an object with a `light`.
 29. A `fail` is next to a `check`, and the `fail` of a trap next to a `save` (from 0.19). The `target` of a reaction in `on` (§10.16) is an object whose `parent` chain reaches the location, or a passage with the location as an end, and is not under `rest`. The `name` of an action of a fixture or of an npc's `may` is unique within that object. (The schema checks that `fail` has a `check` in an event or an action, that `on` is on a location, that a trigger's keys belong to its `do`, and that each effect has the fields of its `do`. It cannot see a trap's `save`.)
 
 ### 15.3 Warnings
@@ -1702,7 +1709,7 @@ A full example world, *Brackenford*, written for this format, is in [`examples/b
 | **Document** | Something handed to the players, which they keep; the clues it holds are learned by reading it (§10.10) |
 | **Door** | A passage drawn on a cell with an outer edge, other than stairs and the like going up or down (§8.7) |
 | **Effect** | One thing that happens: a play action without its party, `show` or `roll` (§10.13) |
-| **Light** | How lit a place is (`bright`, `dim`, `dark`, `daylight`, §7.8), or what a source gives (§10.11, §13.12) |
+| **Light** | How lit a place is (`bright`, `dim`, `dark`, `daylight`, or by day and by night, §7.8), or what a source gives (§10.11, §13.12) |
 | **Light source** | A fixture or loot with a `light`: a lamp, a brazier, a fireplace (§10.11) |
 | **Leftover** | What remains of the progress towards the next roll when a journey ends; kept per party in play (PLAY.md §8.2) |
 | **Entry room** | Where a party going to a `passages` location without a passage is put: its `entry`, or the room chosen as §7.2 says |
