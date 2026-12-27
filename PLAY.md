@@ -505,7 +505,7 @@ One **share** of a player view is one party's: a link, or a screen, for the play
 
 ## 10. Converting the play state of 0.16 and earlier
 
-*Informative.* Up to 0.16 the viewer, the site's shares and L'Auberge kept play state under the keys of SPEC's Appendix A. Such a state is converted **once** into a log: one action for each key, at clock 0, into **one party**. A converter writes the play file as follows.
+*Informative.* Up to 0.16 the viewer, the site's shares and the hosts that used them kept play state under the keys of SPEC's Appendix A. Such a state is converted **once** into a log: one action for each key, at clock 0, into **one party**. A converter writes the play file as follows.
 
 - **The world** is the one the state was kept for; `world` takes its title, version and hash. A converter that has neither the bytes nor the hash leaves `sha256` out, and the host adds it before writing the play (§3.1).
 - **The characters.** The old state has none: one character, `{ id: "the-party", name: "The party" }`, for the host to rename, and one party, `{ id: "party" }` (characters and parties share one pool of ids, §3.2, so they differ).

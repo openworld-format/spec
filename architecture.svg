@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="650" viewBox="0 0 680 650" role="img">
 <title>OpenWorld Format architecture</title>
-<desc>Converter and editor write the world (SPEC). The host reads the world and the game's copy, and writes actions to the play file's log (PLAY). Core replays world plus log into the game's copy and each party's player view.</desc>
+<desc>Converter and editor write the world (SPEC). The host, outside the format, reads the world and the game's copy, and writes actions to the play file's log (PLAY). Core replays world plus log into the game's copy and each party's player view.</desc>
 <style>
 text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; dominant-baseline: central; }
 .th { font-size: 14px; font-weight: 600; }
@@ -11,11 +11,13 @@ text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Ar
 .teal rect { fill: #E1F5EE; stroke: #0F6E56; } .teal .th { fill: #085041; } .teal .ts { fill: #0F6E56; }
 .purple rect { fill: #EEEDFE; stroke: #534AB7; } .purple .th { fill: #3C3489; } .purple .ts { fill: #534AB7; }
 .gray rect { fill: #EFEFEF; stroke: #5E5E5E; } .gray .th { fill: #444444; } .gray .ts { fill: #5E5E5E; }
+.host rect { fill: none; stroke: #5E5E5E; } .host .th { fill: #444444; } .host .ts { fill: #5E5E5E; }
 .legend { fill: #5E5E5E; }
 @media (prefers-color-scheme: dark) {
   .teal rect { fill: #085041; stroke: #5DCAA5; } .teal .th { fill: #E1F5EE; } .teal .ts { fill: #9FE1CB; }
   .purple rect { fill: #3C3489; stroke: #AFA9EC; } .purple .th { fill: #EEEDFE; } .purple .ts { fill: #CECBF6; }
   .gray rect { fill: #444444; stroke: #B3B3B3; } .gray .th { fill: #EFEFEF; } .gray .ts { fill: #D1D1D1; }
+  .host rect { fill: none; stroke: #B3B3B3; } .host .th { fill: #EFEFEF; } .host .ts { fill: #D1D1D1; }
   .legend { fill: #D1D1D1; }
 }
 </style>
@@ -67,9 +69,9 @@ text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Ar
 <text class="ts mid" x="490" y="438">Only what a party knows</text>
 </g>
 <line class="arr" x1="190" y1="456" x2="190" y2="488" marker-end="url(#arrow)"/>
-<g class="purple">
-<rect x="60" y="490" width="560" height="100" rx="8" stroke-width="0.5"/>
-<text class="th mid" x="340" y="512">Host: the game</text>
+<g class="host">
+<rect x="60" y="490" width="560" height="100" rx="8" stroke-width="1" stroke-dasharray="6 4"/>
+<text class="th mid" x="340" y="512">Host: the game, outside the format</text>
 <text class="ts mid" x="340" y="534">A viewer, a virtual tabletop, a solo crawler</text>
 <text class="ts mid" x="340" y="554">Rules, dice, stat blocks, character sheets, NPC talk</text>
 <text class="ts mid" x="340" y="574">Runs reactions, writes their outcomes as actions</text>
@@ -82,4 +84,6 @@ text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Ar
 <text class="ts legend" x="222" y="623">Programs</text>
 <g class="gray"><rect x="320" y="616" width="14" height="14" rx="3" stroke-width="0.5"/></g>
 <text class="ts legend" x="342" y="623">Derived by replay</text>
+<g class="host"><rect x="480" y="616" width="14" height="14" rx="3" stroke-width="1" stroke-dasharray="3 2"/></g>
+<text class="ts legend" x="502" y="623">Not covered here</text>
 </svg>
